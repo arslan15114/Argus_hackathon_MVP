@@ -10,12 +10,13 @@ Every alert has `status = requires_review`. Imagery shows physical change only; 
 
 ## Team and roles
 
-| Member | Role |
-|---|---|
-| [name] | [role, e.g. change detection and time series] |
-| [name] | [role, e.g. dashboard and 3D site view] |
-| [name] | [role, e.g. validation and evidence sheets] |
-| [name] | [role, e.g. pitch and documentation] |
+| Member | Role | In this project |
+|---|---|---|
+| **Arslan Djemilov** | Team lead, AI/ML engineer | Change detection, time-series confirmation and dating, dashboard and 3D site view |
+| **Sardorbek Bozorov** | Analyst, product manager, mathematician | Priority score, inspector scenario, 26-point sample check and evidence audit, pitch |
+
+Arslan has two years of AI/ML experience, won the SQB and GDB hackathons, and works at SQB as an AI engineer and
+product owner on an AI product for the bank.
 
 ## What it does
 
