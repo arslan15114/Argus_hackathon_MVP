@@ -40,7 +40,8 @@ A static page in [`app/`](app/), no server-side code:
 - **Timeline.** Under the map: the NDVI series of the selected site, the seasonal peaks the rule uses, both image dates and the dated onset. Selecting a year shows that season on the map.
 - **Queue.** Every site with a five-bar glyph of its yearly peaks, filters, keyboard stepping (`J`/`K`).
 - **Dossier.** A one-sentence verdict, a suggested next step (rule-based), an AI reading of the sub-metre frames (top 60), before/after imagery with capture dates, the score composition and the record.
-- **Site in 3D.** For the top 60 sites: the sub-metre frame as ground, the surroundings dimmed, the site boundary raised as a lit outline; before/after toggle.
+- **Site in 3D (the 4D dossier).** For the top 60 sites: every sub-metre capture since 2022 (usually five dates) as the ground of a 3D scene that can be stepped through or played in time, the surroundings dimmed, the site boundary raised as a lit outline, the start-date colours as an optional overlay, and structure footprints raised where they were outlined.
+- **Three languages.** English, Russian and Uzbek (switch in the top bar; the Uzbek text was machine-translated and should be checked by a native speaker).
 - **Triage.** *Plan a visit* / *Not construction* with a note, kept in the browser; *Export visit list* writes a CSV for the field team. The exported `status` is always `requires_review`.
 - **Sample check.** All 34 reference points with their evidence sheets and our reading of each.
 
@@ -165,8 +166,13 @@ cd app && python3 -m http.server 8000
 - **Detection, dating and ranking use no machine-learned model.** They are the transparent rules above and can be reproduced with the commands in "Reproduce".
 - **AI readings of the top 60 sites.** A vision-language model (Claude) was shown the before/after sub-metre frames of each of the 60 highest-priority sites and wrote what is visible, the likely activity and what to check on site. Result: 47 described as construction-related (15 buildings, 23 earthworks, 7 roads, 1 paving, 1 quarry), 11 as farmland cleared with no construction visible, 2 as unclear; see `outputs/ai_site_readings.json`. These readings are shown in the dossier with a label, do not change rank or status, and have not been checked by an expert.
 - **Suggested next step** in the dossier is rule-based (onset recency, size, confidence), not generated.
-- **Optional 3D structures.** `src/buildings_sam.py` outlines roof-like shapes on the newer sub-metre frame with Segment Anything for the 3D view (13 sites, 55 footprints). Footprints are raised 6 m for visibility; height is not measured, and some footprints are slabs or pads rather than buildings.
+- **Optional 3D structures.** `src/buildings_sam.py` outlines roof-like shapes on the newer sub-metre frame with Segment Anything for the 3D view (sites that the AI reading describes as buildings). Height is not measured: a vision-language model estimated the typical number of storeys per site from the imagery, and the scene draws 3.2 m per storey (foundations and slabs are drawn 1 m high). Some footprints are slabs or pads rather than buildings.
 - The code, the visual readings of the evidence sheets and this README were produced with an AI coding assistant (Claude).
+
+## Documents for the team (in Russian)
+
+- [`docs/DEFENSE_QA_RU.md`](docs/DEFENSE_QA_RU.md): questions the jury may ask, with answers.
+- [`docs/SUBMISSION_CHECKLIST_RU.md`](docs/SUBMISSION_CHECKLIST_RU.md): what the challenge requires and what is left to do.
 
 ## Team
 

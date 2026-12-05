@@ -1,7 +1,7 @@
 """Per-site evidence for the dashboard and for our own precision audit.
 
   app/data/series.json                NDVI series (site median) for every candidate site
-  app/data/hires/<site_id>_a.jpg/_b.jpg   sub-metre imagery before / after with the site outline (top-N sites)
+  app/data/hires/<site_id>_<k>.jpg    every sub-metre capture since 2022, oldest first (top-N sites)
   app/data/hires.json                 capture dates and providers of those frames
 
 Sub-metre imagery: Esri World Imagery Wayback, capture date read from tile metadata.
@@ -48,9 +48,9 @@ def series_json(gdf):
 
 
 def hires_for(row):
-    """Clean sub-metre frames for the dashboard (outline is drawn by the page) and one annotated before|after sheet per site
-    in work/ai_input/ (input for the visual briefs)."""
-    c = row.geometry.representative_point(); lon, lat = TO_LL.transform(c.x, c.y)
+    """Every sub-metre capture of the site since 2022 (at most 5, evenly spread), as clean 1024 px frames.
+    The page draws the outline itself. hires.json: {half_m, cx, cy, frames: [{date, provider, res}], a: index of the
+    last frame on or before Period 1, b: index of the newest frame}."""
     minx, miny, maxx, maxy = row.geometry.bounds
     cx, cy = (minx + maxx) / 2, (miny + maxy) / 2                       # frame is centred on the bounding box
     lon, lat = TO_LL.transform(cx, cy)
@@ -60,28 +60,29 @@ def hires_for(row):
     except Exception: return None
     if not frames: return None
     before = [f for f in frames if f["src_date"] <= P1]
-    fb, fa = (before[-1] if before else frames[0]), frames[-1]
-    info = {"half_m": round(half), "cx": round(cx, 1), "cy": round(cy, 1)}
-    k = 1024 / (2 * half)
-    def ring(coords, kk): return [((x - cx + half) * kk, (cy - y + half) * kk) for x, y in coords]
-    polys = [row.geometry] if row.geometry.geom_type == "Polygon" else list(row.geometry.geoms)
-    sheet = Image.new("RGB", (1290, 676), (255, 255, 255)); ds = ImageDraw.Draw(sheet)
-    for n, (tag, f) in enumerate((("a", fb), ("b", fa))):
+    first = before[-1] if before else frames[0]
+    sel = [f for f in frames if f["src_date"] >= first["src_date"]]
+    older = [f for f in frames if "2022-01-01" <= f["src_date"] < first["src_date"]]
+    sel = older[-1:] + sel                                              # one earlier frame for context when it exists
+    if len(sel) > 5:
+        idx = sorted(set([0, len(sel) - 1] + [round(k * (len(sel) - 1) / 4) for k in range(5)]))
+        if sel.index(first) not in idx: idx = sorted(set(idx[:-2] + [sel.index(first), len(sel) - 1]))
+        sel = [sel[k] for k in idx]
+    info = {"half_m": round(half), "cx": round(cx, 1), "cy": round(cy, 1), "frames": []}
+    for f in sel:
         im = None
         for zz in range(z, 15, -1):                                     # some releases have no tiles at the deepest zoom: step down until the frame is complete
             try: cand, mpp = wayback.mosaic(lon, lat, zz, f["rel"], half_m=half)
             except Exception: continue
             g = np.asarray(cand.convert("L").resize((64, 64)))
             if cand.size[0] >= 16 and (g < 8).mean() < 0.03: im = cand; break
-        if im is None: return None
-        im = im.resize((1024, 1024), Image.LANCZOS)
-        im.save(os.path.join(HI, f"{row.site_id}_{tag}.jpg"), quality=86)
-        info[tag] = {"date": f["src_date"], "provider": f["provider"], "res": f["res"]}
-        sm = im.resize((640, 640), Image.LANCZOS); d = ImageDraw.Draw(sm)
-        for pg in polys: d.line(ring(pg.exterior.coords, 640 / (2 * half)), fill=(255, 212, 0), width=3)
-        sheet.paste(sm, (n * 650, 36)); ds.text((n * 650 + 4, 10), f"{'BEFORE' if n == 0 else 'AFTER'}  captured {f['src_date']}  ({2 * round(half)} m across, north up)", fill=(0, 0, 0))
-    os.makedirs(os.path.join(WORK, "ai_input"), exist_ok=True)
-    sheet.save(os.path.join(WORK, "ai_input", f"{row.site_id}.jpg"), quality=85)
+        if im is None: continue
+        k = len(info["frames"])
+        im.resize((1024, 1024), Image.LANCZOS).save(os.path.join(HI, f"{row.site_id}_{k}.jpg"), quality=80)
+        info["frames"].append({"date": f["src_date"], "provider": f["provider"], "res": f["res"]})
+    if len(info["frames"]) < 2: return None
+    dates = [f["date"] for f in info["frames"]]
+    info["a"] = max([k for k, d in enumerate(dates) if d <= P1] or [0]); info["b"] = len(dates) - 1
     return info
 
 

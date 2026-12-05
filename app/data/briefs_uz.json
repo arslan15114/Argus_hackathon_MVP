@@ -1,0 +1,362 @@
+{
+  "CHG-0001": {
+    "seen": "2022-yil avgustda butun kadr sug‘oriladigan ekin maydoni edi. 2025-yil sentabrga kelib yangi yo‘llar to‘ri yerni uchastkalarga bo‘lgan, bir nechta yirik binolar majmuasi qurilmoqda, ulardan biri gumbazli dumaloq inshoot. Qolgan uchastkalarning aksariyati yalang yoki ekilmagan.",
+    "likely": "qurilayotgan yirik yangi shahar tumani",
+    "check": "Qaysi uchastkalarda qurilish faol ketayotganini va yangi yo‘llar to‘ri kadrdan tashqarida qayergacha davom etishini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0002": {
+    "seen": "2023-yil fevralda haydalgan dala. 2025-yil noyabrga kelib g‘arbiy yarmida ichki ko‘chalari bor ko‘p qavatli turar joy binolari qatorlari turibdi, sharqiy yarmi esa tuproq uyumlari bor qazilgan yalang yer.",
+    "likely": "ko‘p qavatli turar joy qurilishi",
+    "check": "G‘arbiy binolar bitgan-bitmaganini va qazilgan sharqiy qismda nima rejalashtirilganini tekshiring.",
+    "kind": "buildings"
+  },
+  "CHG-0003": {
+    "seen": "2022-yil noyabrda uchish-qo‘nish yo‘lagidan janubda yovvoyi o‘t bosgan, jarchalar o‘ygan yer. 2025-yil noyabrga kelib hudud texnika izlari bor tekislangan yalang yer, g‘arbiy chetida to‘q sariq tuproq uyumi, shimoliy chekkasi bo‘ylab devorli yangi yo‘l o‘tgan.",
+    "likely": "maydonni tekislash va yer ishlari",
+    "check": "Tekislash hali davom etayotgan-etmayotganini va tozalangan yer nimaga tayyorlanayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0004": {
+    "seen": "2022-yil noyabrda bo‘yida daraxtlar o‘sgan soy yonidagi o‘tloq. 2025-yil sentabrga kelib dala tuproq uyumlari bor tekislangan yalang yer, uning janubi-sharqiy cheti bo‘ylab qoplamali yangi yo‘l o‘tgan.",
+    "likely": "yangi yo‘l yonida maydonni tekislash",
+    "check": "Yalang yer yo‘l ishlaridan qolganmi yoki alohida qurilishga tayyorgarlikmi, shuni tekshiring.",
+    "kind": "earthworks"
+  },
+  "CHG-0005": {
+    "seen": "2023-yil fevralda bo‘yida daraxtlar o‘sgan ariqli ochiq o‘tloq. 2025-yil noyabrga kelib devor bilan o‘ralgan maydonda qurilayotgan yirik karkasli bino, shimoliy chetida ko‘k tomli uzun bostirma va yalang yerda taxlangan materiallar bor.",
+    "likely": "qurilayotgan yirik bino",
+    "check": "Karkasli bino nima ekanini va yalang sharqiy qismda ish ketayotgan-ketmayotganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0006": {
+    "seen": "2023-yil fevralda o‘t yamoqlari va izlar bor, sirti buzilgan yer. 2025-yil noyabrga kelib yirik chuqur kotlovanda to‘q yashil o‘simlik va turib qolgan suv bor, atrofi yalang tuproq, janubi-sharqiy tomoni bo‘ylab yuk mashinalari va ekskavatorlar turibdi.",
+    "likely": "suv turib qolgan kotlovan",
+    "check": "Kotlovan chuqurlashtirilayotganini, quritilayotganini yoki ko‘milayotganini va u nima uchun kerakligini tekshiring.",
+    "kind": "earthworks"
+  },
+  "CHG-0007": {
+    "seen": "2023-yil fevralda magistral yo‘l bilan sanoat hududi orasidagi yosh daraxt qatorlari bor o‘tloq tasma. 2025-yil noyabrga kelib bu devor bilan o‘ralgan yalang yer, magistral tomonida qurilayotgan past, tomsiz inshootlar qatori turibdi.",
+    "likely": "kam qavatli binolar qurilishi",
+    "check": "Inshootlar qatori nima ekanini va bo‘sh g‘arbiy hovlida ham qurilish bor-yo‘qligini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0008": {
+    "seen": "2023-yil martda ekin uchastkalari orasidagi dala chegarasi. 2025-yil sentabrga kelib tekislangan yalang yerning keng tasmasi dalalar bo‘ylab sharqdan g‘arbga, daryo yaqinidagi sirti buzilgan yer tomon cho‘zilgan.",
+    "likely": "yangi yo‘l yoki kanal trassasi",
+    "check": "Tasma yo‘l yoki kanal ekanini va daryogacha davom etish-etmasligini aniqlang.",
+    "kind": "road"
+  },
+  "CHG-0009": {
+    "seen": "2023-yil fevralda bir joyida kichik uyumlar to‘plangan yashil o‘tloq. 2025-yil noyabrga kelib shimoliy qismida beton plita va ikkita poydevor to‘ri bor, janubiy qismi esa qator-qator to‘kilgan tuproq yoki shag‘al uyumlari bilan qoplangan yalang yer.",
+    "likely": "bino poydevorlari va grunt to‘kish",
+    "check": "Poydevorlarda nima qurilayotganini va to‘kilgan uyumlar keyingi tekislash uchun ekan-emasligini tekshiring.",
+    "kind": "buildings"
+  },
+  "CHG-0010": {
+    "seen": "2023-yil martda qalin yashil ekin dalasi. 2025-yil sentabrda shu dala och jigarrang yalang tuproq, unda qisqa qatorlar va bir xil oraliqdagi ko‘ndalang chiziqlardan iborat muntazam to‘r ko‘rinadi. Bino yoki texnika ko‘rinmaydi.",
+    "likely": "muntazam to‘rli yalang dala, maqsadi noaniq",
+    "check": "To‘r ekin qatorlarimi, sug‘orish yo‘laklarimi yoki qurilma o‘rnatish uchun chizilgan razmetkami, joyida tekshiring.",
+    "kind": "unclear"
+  },
+  "CHG-0011": {
+    "seen": "2023-yil martda qishloq yo‘li bilan daryo o‘zani orasidagi qisman o‘t bosgan uchastka. 2025-yil sentabrga kelib butun uchastka tekislangan yalang yer, shimoliy qismida ikkita uzun parallel beton tasma yotqizilgan.",
+    "likely": "maydonni tekislash, ilk beton tasmalar",
+    "check": "Beton tasmalar nima uchun ekanini va boshqa qurilish ishlari boshlangan-boshlanmaganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0012": {
+    "seen": "2023-yil fevralda bog‘ bilan haydalgan yer orasidagi dala cheti. 2025-yil noyabrga kelib yonida qoramtir ariq yoki devor bo‘lgan tor qoplamali tasma dala orqali o‘tib, janubga, yaqin binolar tomon buriladi.",
+    "likely": "qoplamali yangi yo‘lak yoki ariq",
+    "check": "Bu kirish yo‘li yoki qoplamali suv arig‘i ekanini va qayerga olib borishini aniqlang.",
+    "kind": "road"
+  },
+  "CHG-0013": {
+    "seen": "2023-yil fevralda qishloq chetidagi ekin dalalari. 2025-yil noyabrga kelib g‘arbiy qismida tomi yopilgan tutash uylar qatorlari turibdi, sharqiy qismida esa shunday binolarning tomi qisman yopilgan uchta uzun qatori, yonida tuproq uyumlari bor yalang yer joylashgan.",
+    "likely": "kam qavatli tutash uylar qurilishi",
+    "check": "Sharqiy qatorlar qanchalik bitganini va qurilish yonidagi yalang yerga o‘tish-o‘tmasligini tekshiring.",
+    "kind": "buildings"
+  },
+  "CHG-0014": {
+    "seen": "2022-yil noyabrda turar joy hududi yonidagi haydalgan ekin maydoni. 2025-yil noyabrga kelib uchastka texnika izlari kesib o‘tgan tekislangan yalang yer, sharqiy tomonida qator-qator to‘kilgan tuproq uyumlari, g‘arbida to‘g‘ri to‘rtburchak to‘kma maydoncha bor.",
+    "likely": "maydonni tekislash va grunt to‘kish",
+    "check": "Grunt hali ham tashib kelinayotgan-kelinmayotganini va tekislangan uchastka nimaga tayyorlanayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0015": {
+    "seen": "2023-yil fevralda magistral yo‘l yonidagi yashil o‘tloq. 2025-yil noyabrga kelib kontur va uning atrofidagi kengroq hudud tekislangan yalang yer, ikkita yer qazish mashinasi ishlamoqda, janubiy tomoni bo‘ylab yangi yo‘l o‘tgan.",
+    "likely": "maydonni tekislash va yer ishlari",
+    "check": "Tekislangan hudud qayergacha cho‘zilganini va unda nima rejalashtirilganini tekshiring.",
+    "kind": "earthworks"
+  },
+  "CHG-0016": {
+    "seen": "2023-yil fevralda bog‘ qatorlari. 2025-yil noyabrga kelib daraxtlar yo‘q, kontur to‘kilgan tuproq yoki qurilish qoldiqlarining kulrang uyumlari bilan qoplangan, atrofida yalang yer va texnika izlari bor.",
+    "likely": "tozalangan bog‘ yeriga tuproq yoki qurilish qoldiqlarini to‘kish",
+    "check": "Qanday material to‘kilayotganini, to‘kish davom etayotgan-etmayotganini va qurilish ishlari boshlanayotgan-boshlanmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0017": {
+    "seen": "2023-yil fevralda aerodrom perronidan shimolda o‘tloq, kichik uchastkalar va tarqoq bostirmalar. 2025-yil noyabrga kelib tekislangan yerda tomi yopilgan yirik binolar majmuasi, angar kattaligidagi bino, perronning yangi qoplamasi va kirish yo‘llari turibdi.",
+    "likely": "aeroportning yirik binolar majmuasi va perronni kengaytirish",
+    "check": "Qaysi binolar bitganini, ular nima uchun ishlatilishini va yalang yerda ish davom etayotgan-etmayotganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0018": {
+    "seen": "2023-yil fevralda yashil ekin dalasi. 2025-yil noyabrga kelib dala yalang, kontur orqali diagonal bo‘ylab suv to‘lgan uzun xandaq qazilgan, uning ikki tomonida tuproq uyumlari bor.",
+    "likely": "xandaq qazish va maydonni tekislash",
+    "check": "Xandaq nima uchunligini (poydevor, kanal yoki kommunikatsiyalar) va ish davom etayotgan-etmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0019": {
+    "seen": "2022-yil avgustda magistral yo‘l yonidagi bog‘. 2025-yil sentabrga kelib yo‘l bo‘yidagi tasmada daraxtlar olib tashlangan, yer yalang va tekislangan, parallel haydash yoki tekislash chiziqlari bor. Inshootlar ko‘rinmaydi.",
+    "likely": "bog‘ olib tashlangan, qurilish ko‘rinmaydi",
+    "check": "Tozalangan tasma qayta ekilayotganini yoki qurilishga yoxud yo‘lni kengaytirishga tayyorlanayotganini aniqlang.",
+    "kind": "agriculture"
+  },
+  "CHG-0020": {
+    "seen": "2023-yil fevralda bog‘. 2025-yil noyabrga kelib konturda shisha tomli yirik bino, materiallar turgan devorli yalang hovli va g‘arbiy chetida kichik binolari bor qoplamali yo‘laklar joylashgan.",
+    "likely": "issiqxona tipidagi bino va devorli hudud qurilishi",
+    "check": "Shisha tomli bino nima ekanini va shimoldagi devorli hovlida ish hali davom etayotgan-etmayotganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0021": {
+    "seen": "2022-yil noyabrda haydalgan dala va kichik fermer hovlisining bir qismi. 2025-yil noyabrga kelib yerning ustki qatlami olinib, uzun tekislangan tasmaga aylantirilgan, unda yuk mashinalari va texnika turibdi, sal shimolda qoplamali yangi yo‘l o‘tgan.",
+    "likely": "maydonni tekislash va yer ishlari",
+    "check": "Tekislangan tasma nima uchunligini (yo‘l yoki qurilish uchastkasi) va ish davom etayotgan-etmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0022": {
+    "seen": "2022-yil noyabrda yosh daraxt qatorlari va yovvoyi o‘simliklar. 2025-yil noyabrga kelib daraxtlar yo‘q, kontur haydash chiziqlari bor bir xil yalang dala. Bino, texnika yoki yer ishlari ko‘rinmaydi.",
+    "likely": "bog‘ yoki ekin olib tashlangan, qurilish ko‘rinmaydi",
+    "check": "Yerda hali dehqonchilik qilinayotganini yoki u qurilish oldidan tozalanganini aniqlang.",
+    "kind": "agriculture"
+  },
+  "CHG-0023": {
+    "seen": "2023-yil fevralda siyrak o‘simlik va izlar bor notekis ochiq yer. 2025-yil noyabrga kelib konturni poydevor to‘rlari va qurilayotgan po‘lat yoki beton karkaslar egallagan, sharqda yana karkasli inshootlar bor.",
+    "likely": "bino qurilishi davom etmoqda, turi noaniq",
+    "check": "Nima qurilayotganini, nechta inshoot rejalashtirilganini va ishlar sharqqa qayergacha cho‘zilganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0024": {
+    "seen": "2023-yil fevralda magistral yo‘ldan shimolda yashil dalalar va o‘simlik bosgan tasma. 2025-yil noyabrga kelib tasma tekislangan yalang yer, sharqiy dalada yangi yirik ko‘p qavatli binolar va ochiq qurilish maydoni, g‘arbiy qismda yangi binolar majmuasi bor.",
+    "likely": "ko‘p qavatli binolar qurilishi va yo‘l bo‘yini tekislash",
+    "check": "Qaysi binolar bitganini, nimalar hali qurilayotganini va yo‘l bo‘yidagi tasmada yo‘l kengaytirilayotganini yoki ko‘kalamzorlashtirish ketayotganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0025": {
+    "seen": "2023-yil martda binolar orasidagi yashil hovli. 2025-yil sentabrga kelib yer yalang, kontur ichida past devorlar to‘ri yoki poydevor kataklaridan iborat ikkita blok turibdi.",
+    "likely": "boshlang‘ich bosqichdagi bino qurilishi",
+    "check": "Ikki to‘rsimon blokda nima qurilayotganini va ish hali davom etayotgan-etmayotganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0026": {
+    "seen": "2023-yil martda haydalgan ekin maydoni. 2025-yil sentabrga kelib dalalarni qazilgan kanali bor keng tekislangan yalang tasma kesib o‘tgan, texnika izlari va bir necha joyda to‘kilgan tuproq uyumlari bor.",
+    "likely": "keng ko‘lamli yer ishlari va tuproq to‘kish",
+    "check": "Tekislangan tasma va kanal nima uchunligini, to‘kilgan tuproq qayerdan kelayotganini va ish davom etayotgan-etmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0027": {
+    "seen": "2022-yil noyabrda bog‘ yonidagi dala cheti va daraxtlar qatori. 2025-yil noyabrga kelib kontur orqali qoplamali yangi yo‘l o‘tgan, bog‘ tozalanib yalang dalaga aylangan, yo‘ldan sharqda texnika turgan kichik hovli bor.",
+    "likely": "yangi yo‘l trassasi",
+    "check": "Yo‘l bitgan-bitmaganini, qayergacha cho‘zilganini va yonidagi texnika hovlisi nima uchun ishlatilishini aniqlang.",
+    "kind": "road"
+  },
+  "CHG-0028": {
+    "seen": "2023-yil martda yashil ekin dalasi. 2025-yil sentabrga kelib deyarli butun dala texnika izlari bor, sirti buzilgan yalang yer, to‘kilgan tuproq uyumlari katta maydonni egallagan, suv to‘lgan uzun tor kanal bor.",
+    "likely": "maydonni tekislash va tuproq to‘kish",
+    "check": "To‘kilgan tuproq manbasini, kanal nima uchunligini va qurilish rejalashtirilganini yoki boshlanayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0029": {
+    "seen": "2022-yil noyabrda sharqiy chetida uzun bostirmasi bor o‘t bosgan uchastkalar. 2025-yil noyabrga kelib yer egat chiziqlari bor yalang tuproq, bostirma yo‘q, sal sharqda tekislangan yo‘llar va texnika bor. Yangi binolar ko‘rinmaydi.",
+    "likely": "yerni tozalash, ehtimol maydon tayyorlash",
+    "check": "Tozalangan yer qurilishga tayyorlanayotgan-tayyorlanmayotganini va sharqdagi texnika nima qilayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0030": {
+    "seen": "2022-yil noyabrda samolyotlar perroni yonidagi kichik inshootlari bor o‘tloq. 2025-yil noyabrga kelib hudud xandaqlar va tuproq uyumlari bor qazilgan yalang yer, g‘arbiy chetida kichik yangi bino, qator turgan texnika yoki taxlangan materiallar bor.",
+    "likely": "aerodrom hududida qazish va maydon tayyorlash",
+    "check": "Qazilgan hududda nima qurilayotganini va qazish hali davom etayotgan-etmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0031": {
+    "seen": "2023-yil fevralda magistral yo‘lning shimoliy tomoni bo‘ylab o‘t bosgan yo‘l cheti. 2025-yil noyabrga kelib magistral kengaygan, yangi to‘q asfalt yotqizilgan, yo‘l chetidagi tasma yalang yoki qoplangan.",
+    "likely": "magistralni kengaytirish va qayta qoplash",
+    "check": "Yo‘lni kengaytirish tugaganini va qolgan yalang tasma ko‘kalamzorlashtirilayotganini yoki unda qurilish ketayotganini aniqlang.",
+    "kind": "road"
+  },
+  "CHG-0032": {
+    "seen": "2023-yil fevralda bo‘yida daraxtlar o‘sgan kanal bilan egri yo‘l orasidagi yovvoyi o‘simlik bosgan tasma. 2025-yil noyabrga kelib bu bo‘ylab iz o‘tgan tekislangan yalang yer, yonida qoplamali yangi piyodalar yo‘lagi bor kengaytirilgan yo‘l.",
+    "likely": "kengaytirilgan yo‘l yonida maydonni tekislash va yer ishlari",
+    "check": "Tekislash davom etayotgan-etmayotganini va tozalangan tasma nimaga tayyorlanayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0033": {
+    "seen": "2023-yil fevralda magistral yo‘lning shimoliy tomoni bo‘ylab yashil yo‘l cheti va dala chekkasi. 2025-yil noyabrga kelib magistral kengaygan, konturdagi tasmaning katta qismini yangi to‘q asfalt qoplagan.",
+    "likely": "magistralni kengaytirish va qayta qoplash",
+    "check": "Kengaytirish tugaganini va yangi qatnov qismi qo‘shni uchastkalarga qancha kirib borganini aniqlang.",
+    "kind": "road"
+  },
+  "CHG-0034": {
+    "seen": "2023-yil martda ochiq haydalgan dala. 2025-yil sentabrga kelib maydonni qator-qator joylashgan yigirmaga yaqin yirik, to‘q rangli, to‘g‘ri to‘rtburchak yopiq blok egallagan. Ular to‘r yopilgan issiqxonalar yoki qoplamali hovuzlarga o‘xshaydi, oralarida to‘g‘ri yo‘laklar bor.",
+    "likely": "to‘r yopilgan ekin bloklari yoki qoplamali hovuzlar",
+    "check": "To‘q rangli to‘g‘ri to‘rtburchak bloklar nima ekanini va g‘arbda yangilari qo‘shilayotgan-qo‘shilmayotganini aniqlang.",
+    "kind": "unclear"
+  },
+  "CHG-0035": {
+    "seen": "2022-yil avgustda qalin yashil ekin dalasi. 2025-yil sentabrda kontur ichidagi joy hali ham dala, o‘simlik qoplami siyrakroq va qisman qurigan, inshootlar yo‘q, lekin janub va g‘arbda yaqin joyda to‘kilgan tuproq uyumlari yotibdi.",
+    "likely": "ekin o‘zgargan, kontur ichida qurilish ko‘rinmaydi",
+    "check": "Konturdan janubdagi tuproq uyumlari shu dalaga yoyilayotgan-yoyilmayotganini tekshiring.",
+    "kind": "agriculture"
+  },
+  "CHG-0036": {
+    "seen": "2023-yil martda yashil ekin dalasi. 2025-yil sentabrga kelib tasma tekislangan yalang yer, unda kichik tuproq uyumlari qatorlari va janubiy cheti bo‘ylab to‘q rangli to‘g‘ri to‘rtburchak tekislangan maydon bor.",
+    "likely": "maydonni tekislash va yer ishlari",
+    "check": "Tekislangan tasma va tuproq uyumlari nima uchunligini va ish hali davom etayotgan-etmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0037": {
+    "seen": "2023-yil fevralda bog‘ yoki ko‘chatzor qatorlari. 2025-yil noyabrga kelib daraxtlar yo‘q, o‘rnida g‘arbda qator-qator kichik tuproq uyumlari, sharqda yirik tuproq uyumi va shimoli-sharqiy burchakda yangi tutash uylar bor.",
+    "likely": "tutash uylar qurilishi va yer ishlari",
+    "check": "Uy qatorlari tozalangan yerga va tuproq uyumi turgan joyga davom ettirilayotgan-ettirilmayotganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0038": {
+    "seen": "2022-yil noyabrda yo‘l bo‘yidagi bog‘li uylar. 2025-yil noyabrga kelib ularning aksariyati yo‘q, yer yalang va tekislangan, shimoli-g‘arbda devorli yangi qoplamali tasma, maydonda texnika bor.",
+    "likely": "binolarni buzib tozalash va maydonni tekislash",
+    "check": "Tozalangan yerda nima rejalashtirilganini va bu janubda qolgan uyga ta’sir qilish-qilmasligini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0039": {
+    "seen": "2023-yil martda yashil ekin maydoni. 2025-yil sentabrga kelib uzunligi taxminan 1 km bo‘lgan yangi to‘g‘ri qoplamali trassa dalalarni diagonal kesib, daryo qirg‘og‘igacha boradi, unda transport vositalari ko‘rinadi.",
+    "likely": "yangi yo‘l trassasi",
+    "check": "Bu avtomobil yo‘li yoki temir yo‘l ekanini va janubiy uchida daryo ustidan o‘tish joyi qurilayotgan-qurilmayotganini aniqlang.",
+    "kind": "road"
+  },
+  "CHG-0040": {
+    "seen": "2023-yil fevralda bog‘ qatorlari. 2025-yil noyabrga kelib butun konturni yassi tomli, hovuz yoki favvorali qoplamali hovlisi bor yirik tayyor binolar majmuasi egallagan.",
+    "likely": "yirik binolar majmuasi, bitgan ko‘rinadi",
+    "check": "Bino nima uchun ishlatilishini va atrofida yana qurilish ketayotgan-ketmayotganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0041": {
+    "seen": "2022-yil noyabrda yo‘l chorrahasi yonidagi xira yashil qoplamli haydalgan dala tasmasi. 2025-yil sentabrda shu tasma quruq yalang yer, inshoot, iz yoki texnika yo‘q.",
+    "likely": "ekilmagan yoki hosili yig‘ilgan dala, qurilish ko‘rinmaydi",
+    "check": "Tasma shunchaki ekilmay turibdimi yoki yo‘l yoxud qurilish ishlariga tayyorlanyaptimi, shuni tekshiring.",
+    "kind": "agriculture"
+  },
+  "CHG-0042": {
+    "seen": "2022-yil noyabrda yosh daraxt qatorlari. 2025-yil noyabrga kelib butun uchastkada daraxtlar olib tashlangan, yer haydalgan yalang tuproq, inshoot yoki texnika ko‘rinmaydi.",
+    "likely": "bog‘ yoki ekin olib tashlangan, qurilish ko‘rinmaydi",
+    "check": "Tozalangan uchastka qayta ekilayotganini yoki qurilishga tayyorlanayotganini aniqlang.",
+    "kind": "agriculture"
+  },
+  "CHG-0043": {
+    "seen": "2023-yil fevralda bog‘ qatorlari va o‘tloq, kichik bir joyining sirti buzilgan. 2025-yil noyabrga kelib konturning katta qismi qazilgan va tekislangan yalang yer, tuproq uyumlari, to‘g‘ri to‘rtburchak kotlovan va texnika izlari bor.",
+    "likely": "maydonni tekislash va qazish ishlari",
+    "check": "Nima qurilayotganini, qazilma qanchalik chuqurligini va ish davom etayotgan-etmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0044": {
+    "seen": "2023-yil martda kanal bo‘ylab yashil tasmasi bor yalang haydalgan dala. 2025-yil sentabrda dala ekilmagan, joy-joyida begona o‘t bor, inshootlar yo‘q, kanaldan shimolda, konturdan tashqarida esa tekislangan yer va tuproq uyumlari ko‘rinadi.",
+    "likely": "ekilmagan dala, qurilish ko‘rinmaydi",
+    "check": "Kanaldan shimoldagi yer ishlari shu dalaga o‘tayotgan-o‘tmayotganini tekshiring.",
+    "kind": "agriculture"
+  },
+  "CHG-0045": {
+    "seen": "2023-yil fevralda dala ariqlari bor yashil o‘tloq. 2025-yil noyabrga kelib butun hudud texnika izlari bor tekislangan yalang yer, yonida qoplamali yangi yo‘l va konturdan sal janubda elektr podstansiyasi bor.",
+    "likely": "maydonni tekislash va yer ishlari",
+    "check": "Tekislangan yer nimaga tayyorlanayotganini va ish hali ketayotgan-ketmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0046": {
+    "seen": "2022-yil noyabrda yashil ekin maydoni. 2025-yil noyabrga kelib tasma texnika izlari va kichik material uyumi bor tekislangan yalang yer, yonida, konturdan sal tashqarida yangi qurilgan sport maydonchalari bor.",
+    "likely": "yangi sport maydonchalari yonida maydonni tekislash va yer ishlari",
+    "check": "Tekislash hali davom etayotgan-etmayotganini va tozalangan tasmada nima rejalashtirilganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0047": {
+    "seen": "2023-yil fevralda magistral yo‘l yonidagi o‘t bosgan yo‘l cheti. 2025-yil noyabrga kelib uchburchak tekis, och rangli, tekislangan maydoncha, zichlangan yoki qattiq qoplamali ko‘rinadi, yonida kengaytirilgan magistral va beton maydon bor.",
+    "likely": "tekislangan qattiq qoplamali maydoncha, shag‘al yoki beton",
+    "check": "Qoplama turini, maydoncha bitgan-bitmaganini va nima uchun ishlatilishini aniqlang.",
+    "kind": "paved"
+  },
+  "CHG-0048": {
+    "seen": "2022-yil noyabrda buta bosgan pastqam yer. 2025-yil noyabrga kelib sanoat hovlisi yonida to‘qqiz gektarga yaqin yer yalang qumli tuproqqacha ochilgan, tashish yo‘llari, kesilgan chekkalar va tuproq uyumlari bor.",
+    "likely": "karyer yoki shag‘al qazib olish, ehtimol grunt to‘kish",
+    "check": "Bu yerda material qazib olinayotganini yoki to‘kilayotganini va ochilgan maydon qayergacha cho‘zilganini aniqlang.",
+    "kind": "quarry"
+  },
+  "CHG-0049": {
+    "seen": "2023-yil fevralda tuproq yo‘l kesib o‘tgan o‘tloq. 2025-yil noyabrga kelib butun uchastka bir tekis tekislangan yalang tuproq, bino yoki poydevor ko‘rinmaydi.",
+    "likely": "maydonni tekislash va yer ishlari",
+    "check": "Tekislash tugagan-tugamaganini va uchastka nimaga tayyorlanayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0050": {
+    "seen": "2023-yil fevralda o‘t yamoqlari bor, asosan sirti buzilgan yer. 2025-yil noyabrga kelib konturda ikki yangi beton yo‘l orasida suv turib qolgan kotlovan va texnika yurgan tuproq yo‘llar bor. Janubi-sharqda bino qurilmoqda.",
+    "likely": "faol qurilish maydonida qazish va yer ishlari",
+    "check": "Suv to‘lgan kotlovan nima uchunligini va qazish hali davom etayotgan-etmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0051": {
+    "seen": "2023-yil fevralda yashil o‘t qoplamli bog‘ yoki tok qatorlari. 2025-yil noyabrda shu qatorlar quruq jigarrang yerda hali ham turibdi. Kontur ichida qurilish ko‘rinmaydi.",
+    "likely": "bog‘ joyida, qurilish ko‘rinmaydi",
+    "check": "Bog‘ hali ham parvarish qilinayotganini va uchastkada qurilish boshlanmaganini tekshiring.",
+    "kind": "agriculture"
+  },
+  "CHG-0052": {
+    "seen": "2023-yil martda ochiq haydalgan dala. 2025-yil sentabrga kelib uzunligi taxminan 500 m bo‘lgan tor qoplamasiz tasma dalani diagonal kesib, sharqiy tomondagi uylar tomon boradi. Binolar ko‘rinmaydi.",
+    "likely": "ekin yerlari orqali o‘tgan yangi tuproq yo‘l yoki xandaq chizig‘i",
+    "check": "Tasma kirish yo‘li yoki yer ostidan o‘tkazilgan kommunikatsiya chizig‘i ekanini va qayerga olib borishini aniqlang.",
+    "kind": "road"
+  },
+  "CHG-0053": {
+    "seen": "2023-yil fevralda yo‘l yonidagi ekin maydoni. 2025-yil noyabrga kelib uchastka qurilish maydoni: beton poydevorlar va shakllanayotgan pastki qavat konstruksiyalari, taxlangan materiallar va tekislangan yer bor.",
+    "likely": "poydevor bosqichidagi bino qurilishi",
+    "check": "Nima qurilayotganini, necha qavat rejalashtirilganini va ish davom etayotgan-etmayotganini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0054": {
+    "seen": "2023-yil martda bog‘ yoki tok qatorlari. 2025-yil sentabrda qatorlar joyida, oralaridagi yer quruqroq. Kontur ichida qurilish ko‘rinmaydi.",
+    "likely": "bog‘ joyida, qurilish ko‘rinmaydi",
+    "check": "Bog‘dan hali foydalanilayotganini va tozalash yoki qurilish boshlanmaganini tekshiring.",
+    "kind": "agriculture"
+  },
+  "CHG-0055": {
+    "seen": "2023-yil martda sug‘oriladigan yashil ekin. 2025-yil sentabrda dala quruq va jigarrang, uni uzun to‘g‘ri ariq chiziqlari kesib o‘tgan. Kontur ichida qurilish ko‘rinmaydi, lekin sal sharqda uyum-uyum, sirti buzilgan yer bor.",
+    "likely": "quruq yoki ekilmagan dala, qurilish ko‘rinmaydi",
+    "check": "Dalada hali dehqonchilik qilinayotgan-qilinmayotganini va sharqdagi sirti buzilgan yer unga yoyilayotgan-yoyilmayotganini aniqlang.",
+    "kind": "agriculture"
+  },
+  "CHG-0056": {
+    "seen": "2022-yil noyabrda izlar va kichik bostirmalari bor ochiq o‘tloq yer. 2025-yil noyabrga kelib janubiy qismida ichki hovlilar, maysazorlar va qoplamali maydonlari bor yirik past binolardan iborat devorli majmua joylashgan. Shimoliy qismi tekislangan yalang yer.",
+    "likely": "yirik binolar majmuasi, asosan bitgan",
+    "check": "Majmua nima uchun ishlatilishini va shimoldagi tekislangan yer keyingi bosqich ekan-emasligini aniqlang.",
+    "kind": "buildings"
+  },
+  "CHG-0057": {
+    "seen": "2023-yil fevralda o‘t yamoqlari bor, sirti buzilgan yer. 2025-yil noyabrga kelib bu texnika izlari bor tekislangan qumli tuproq, shimoliy chetida oq tomli kichik inshoot turibdi. Sal sharqda juda katta yangi bino bor.",
+    "likely": "faol qurilish hududida maydonni tekislash",
+    "check": "Oq tomli inshoot nima ekanini va tekislangan yer yana qurilishga tayyorlanayotgan-tayyorlanmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0058": {
+    "seen": "2023-yil martda yashil ekin dalasi. 2025-yil sentabrga kelib o‘n gektarga yaqin yerning ustki qatlami olingan, tuproq yo‘llar, ko‘tarma yoki kanalga o‘xshash uzun egri to‘q tasma va to‘g‘ri to‘rtburchak och rangli uchastka bor. Binolar ko‘rinmaydi.",
+    "likely": "maydonni tekislash va yer ishlari, ehtimol kanal yoki ko‘tarma",
+    "check": "Egri tuproq inshooti nima ekanini va yer qazish ishlari dala bo‘ylab davom etayotgan-etmayotganini aniqlang.",
+    "kind": "earthworks"
+  },
+  "CHG-0059": {
+    "seen": "2022-yil noyabrda oralarida o‘t tasmalari bor daraxt qatorlari. 2025-yil noyabrda daraxt qatorlari saqlangan, oralaridagi yer quruqroq va jigarrangroq. Qurilish ko‘rinmaydi.",
+    "likely": "bog‘ yoki daraxt qatorlari saqlangan, qurilish ko‘rinmaydi",
+    "check": "Daraxt qatorlari butunligini va tozalash yoki qurilish boshlanmaganini tekshiring.",
+    "kind": "agriculture"
+  },
+  "CHG-0060": {
+    "seen": "2023-yil martda haydalgan dala. 2025-yil sentabrda yer quruq, siyrak begona o‘t bor, kontur ichida inshootlar yo‘q; g‘arbda tuproq yo‘l va tuproq uyumlari bor.",
+    "likely": "ekilmagan dala, qurilish ko‘rinmaydi",
+    "check": "Dala tashlab qo‘yilgan-qo‘yilmaganini va g‘arbdagi sirti buzilgan yer bu tomonga siljiyotgan-siljimayotganini tekshiring.",
+    "kind": "agriculture"
+  }
+}
