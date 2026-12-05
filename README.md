@@ -51,12 +51,27 @@ cd Argus_hackathon_MVP && docker compose up --build
 
 Open `http://localhost:8000`. The interface is in English, Russian and Uzbek (switch in the top bar).
 
-`docker compose up` starts two services:
+#### What happens on the first start
 
-| Service | What it does |
+`docker compose up` starts two services: `argus` serves the dashboard, and `frames` downloads the sharp imagery by itself. Nothing has to be run by hand.
+
+| When | What you see |
 |---|---|
-| `argus` | Serves the dashboard with the results committed in this repository. Works offline. |
-| `frames` | One-shot job, needs the internet once (about 15 minutes, 210 MB): downloads the sub-metre frames of the top 60 sites (3D dossier) and a sharp basemap of the whole area on five dates, 2022 to 2026, then exits. Afterwards the map is sharp, switches dates instantly and needs no internet. On later starts it finds the files and exits at once. |
+| Right after the build | The dashboard works at once on the Sentinel-2 data committed in this repository: the review queue, the greenness view, the vegetation chart, benchmarks and exports. The map shows Sentinel-2 at 10 m with the note "The sharp basemap is not loaded". |
+| During the next 15 minutes or so | `frames` downloads 210 MB once: a sharp basemap of the whole area on five dates (2022 to 2026) and the sub-metre frames of the top 60 sites. It needs the internet, with access to `wayback.maptiles.arcgis.com` and `metadata.maptiles.arcgis.com`. |
+| When its log ends with `done` | Reload the page. The whole map is sharp on every date, the film strip of dates appears under the map and the 3D dossier opens. The files stay in `app/data/`, so every later start is instant and needs no internet. |
+
+Check the download, or repeat it if the network failed:
+
+```bash
+docker compose logs frames
+```
+
+```bash
+docker compose run --rm frames
+```
+
+The sharp imagery is for display only and is not stored in this repository (Esri terms). Without it nothing in the results changes: detection, the queue, the metrics and the sample check use Sentinel-2 alone.
 
 To re-run the method inside the container, unpack the challenge data pack to `data/uzspace_ch2_new_tashkent_pack/` and use:
 
