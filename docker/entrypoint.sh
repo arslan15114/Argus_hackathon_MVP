@@ -66,7 +66,7 @@ case "$cmd" in
   healthcheck)
     # Used by the image HEALTHCHECK. Only a container that serves the dashboard is probed.
     [ -f /tmp/argus.serving ] || exit 0
-    exec python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:$PORT/data/meta.json', timeout=2)"
+    exec python -c "import socket; socket.create_connection(('127.0.0.1', $PORT), 3).close()"   # a bare connection: nothing is written to the access log
     ;;
 
   frames)
@@ -74,24 +74,27 @@ case "$cmd" in
     for a in "$@"; do
       case "$a" in --force) force=1 ;; *[!0-9]*|'') fail "frames: unknown argument '$a'" ;; *) n_top="$a" ;; esac
     done
+    # 1. the sharp basemap of the whole area: the larger gain, so it goes first. Finished dates are skipped.
+    say "sharp basemap of the whole area on five dates (about 150 MB; minutes on a fast line, longer on a slow one)"
+    if [ "$force" -eq 1 ]; then python src/basemap.py --force; else python src/basemap.py; fi
+    [ -f app/data/base.json ] && say "basemap ready: reload the dashboard page, the map is sharp now." \
+      || say "the basemap was not downloaded (no connection to the imagery archive?). The map keeps using Sentinel-2."
+    # 2. sub-metre frames of the top sites, for the 3D dossier. The index is written last, so it marks a finished download.
     have=$(frame_count)
-    if [ "$have" -gt 0 ] && [ "$force" -eq 0 ]; then
+    if [ -f "$FRAMES_INDEX" ] && [ "$have" -gt 0 ] && [ "$force" -eq 0 ]; then
       say "sub-metre frames already present ($have files)."
     else
-      say "downloading sub-metre frames for the top $n_top sites (Esri World Imagery archive), a few minutes"
+      say "sub-metre frames for the top $n_top sites (3D dossier), about 150 MB"
       python src/site_assets.py "$n_top" --no-series
       have=$(frame_count)
       if [ "$have" -eq 0 ]; then
         rm -f "$FRAMES_INDEX"
         fail "no frames were downloaded. Check the internet connection and run 'docker compose run --rm frames' again.
-        The dashboard works without them on the Sentinel-2 images; the sharp map and the 3D dossier are missing."
+        The dashboard works without them; the 3D dossier is missing."
       fi
       say "frames: $have."
     fi
-    say "sharp basemap of the whole area on five dates (about 150 MB, a few minutes the first time)"
-    if [ "$force" -eq 1 ]; then python src/basemap.py --force; else python src/basemap.py; fi
-    [ -f app/data/base.json ] || fail "the basemap was not downloaded. Check the internet connection and run 'docker compose run --rm frames' again.
-        Until then the map uses online tiles, or the Sentinel-2 images when offline."
+    [ -f app/data/base.json ] || fail "the basemap is still missing. Run 'docker compose run --rm frames' again when the connection is back."
     say "done. Reload the dashboard page."
     ;;
 

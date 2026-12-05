@@ -95,7 +95,8 @@ if __name__ == "__main__":
     sel = gdf[(gdf.priority_rank <= n) | gdf.site_id.isin(extra)]
     p = os.path.join(APP, "hires.json"); meta = json.load(open(p)) if os.path.exists(p) else {}
     with ThreadPoolExecutor(6) as ex:
-        for row, info in zip(sel.itertuples(), ex.map(hires_for, list(sel.itertuples()))):
+        for k, (row, info) in enumerate(zip(sel.itertuples(), ex.map(hires_for, list(sel.itertuples()))), 1):
             if info: meta[row.site_id] = info
+            if len(sel): print(f"    site {k} of {len(sel)}: {row.site_id}" + ("" if info else " (no frames)"), flush=True)
     json.dump(meta, open(p, "w"), separators=(",", ":"))
     print("hires for", len(meta), "sites")

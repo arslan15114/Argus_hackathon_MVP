@@ -73,7 +73,8 @@ def build(rel, grid):
     jobs = [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)]
     miss = 0
     with ThreadPoolExecutor(24) as ex:
-        for (x, y), t in zip(jobs, ex.map(lambda j: tile_or_parent(rel, *j), jobs)):
+        for k, ((x, y), t) in enumerate(zip(jobs, ex.map(lambda j: tile_or_parent(rel, *j), jobs)), 1):
+            if k % 400 == 0: print(f"    {k} of {len(jobs)} tiles", flush=True)
             if t is None: miss += 1; continue
             mos[(y - y0) * 256:(y - y0 + 1) * 256, (x - x0) * 256:(x - x0 + 1) * 256] = t
     res = 2 * R / (n * 256)                              # Mercator metres per source pixel
@@ -99,6 +100,7 @@ if __name__ == "__main__":
     done = json.load(open(idx))["steps"] if os.path.exists(idx) and "--force" not in sys.argv else []
     for rel, date in RELEASES:
         if any(s["rel"] == rel for s in done): print(f"{date}: already there"); continue
+        print(f"{date}: downloading ({len(done) + 1} of {len(RELEASES)})", flush=True)
         n, miss, count = build(rel, grid)
         if miss > n * 0.2: print(f"{date}: {miss} of {n} source tiles missing, skipped"); continue
         done.append({"rel": rel, "date": date}); done.sort(key=lambda s: s["date"])
