@@ -121,7 +121,7 @@ All files are in [`outputs/`](outputs/):
 
 - **Queue.** The working screen: the ranked list, the map and the site card.
 - **Timelapse** (default map view). The same place on five dates, 2022 to 2026, as a film strip under the map; one click or *Play* changes the date. The imagery is a sharp basemap of the whole area (Esri World Imagery archive, 2.5 m per pixel) that `src/basemap.py` stores locally once, so the map needs no internet and nothing has to load when the date changes. It is for display only: detection uses Sentinel-2. If the local basemap is missing the map uses online tiles, and offline it falls back to the two Sentinel-2 images.
-- **Sentinel-2: before / after.** The two images the detection used, at 10 m, with a divider.
+- **Greenness: before / after.** The seasonal greenness peak of summer 2023 against summer 2026, from Sentinel-2, with a divider: what the second step of the method tests. The two images of the task are in the site card.
 - **3D dossier.** Its own tab, marked as an extra visualisation, with a card that says which layer is a fact and which is an estimate.
 - **How it works.** The four steps, how a site outline appears (no neural network draws it), the models used, parameters and limits.
 - **Timeline.** Under the map: the NDVI series of the selected site, the seasonal peaks the rule uses, both image dates and the dated onset. 

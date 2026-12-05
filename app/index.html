@@ -314,6 +314,9 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
 .extra { background: var(--review-bg); color: var(--review); border-left: 4px solid var(--saffron); padding: 9px 12px; font-size: 13.5px; margin-top: 12px; }
 
 .tbar { display: none !important; }
+.gkey { background: #101a3aeb; color: #fff; padding: 7px 10px 8px; border-radius: 2px; font-size: 12.5px; display: grid; grid-template-columns: 1fr 1fr; width: 220px; }
+.gkey b { grid-column: 1 / -1; font-weight: 600; } .gkey i { grid-column: 1 / -1; height: 9px; margin: 5px 0 3px; background: linear-gradient(90deg, #78706a, #c9b28c, #e2d4aa, #b0cc7a, #56a052, #165c32); }
+.gkey span:last-child { text-align: right; }
 .sheet-body { display: flex; flex-direction: column; }
 .sheet-body > * { order: 10; } .sheet-body > .who { order: 1; } .sheet-body > .badges { order: 2; } .sheet-body > .verdict { order: 3; }
 .sheet-body > .s-pair { order: 4; } .sheet-body > .s-ai { order: 5; } .sheet-body > .s-next { order: 6; } .sheet-body > .s-why { order: 7; }
@@ -429,6 +432,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
       <div class="ui bl" id="uiKey"><div class="key" id="key"></div></div>
       <div class="ui bc" id="uiRes"><div class="resnote" id="resNote"></div><div class="tbar" id="tbar"><button id="tPlay" aria-label="Play"></button><input type="range" id="tRange" min="0" max="1" step="1" value="1" aria-label="Date"><b id="tLab"></b><span id="tSrc"></span></div></div>
       <div class="ui br" id="uiScale"><div class="scale" id="scale"></div></div>
+      <div class="ui" id="uiG" style="left:24px;bottom:46px;display:none"><div class="gkey"><b id="gTitle"></b><i></i><span id="gBare"></span><span id="gGreen"></span></div></div>
       <div class="ui" id="uiAttr" style="right:54px;bottom:44px;z-index:780;pointer-events:none"><div class="attr" id="attr"></div></div>
     </div>
     <div class="film" id="film"><button id="fPlay" aria-label="Play"></button><div class="frames" id="frames"></div></div>
@@ -490,7 +494,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     select(SITES[0].site_id, false);
     if (window.ResizeObserver) new ResizeObserver(() => { drawTime(); size3d(); }).observe($('time'));
   }
-  function loadImg(k, src) { const im = new Image(); im.onload = () => { imgs[k] = im; if ((cur || curPt) && view !== 'method') drawChips(); }; im.src = src; }
+  function loadImg(k, src) { const im = new Image(); im.onload = () => { imgs[k] = im; if ((cur || curPt) && view !== 'method') drawChips(); if (k === 'p2' && $('rows')) rowThumbs(); }; im.src = src; }
 
   function applyLang(l, first) {
     LANG = l; try { localStorage.setItem('argus-lang', l); } catch (e) { /* ignore */ }
@@ -526,12 +530,13 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     lay.p2 = L.imageOverlay('data/s2_p2.jpg', B, { pane: 'p2' }).addTo(map);
     lay.p1 = L.imageOverlay('data/s2_p1.jpg', B, { pane: 'p1' }).addTo(map);
     lay.sea = L.imageOverlay('data/season_2026.jpg', B, { pane: 'sea' });
+    lay.g1 = L.imageOverlay('data/season_2023.jpg', B, { pane: 'p1' }); lay.g2 = L.imageOverlay('data/season_2026.jpg', B, { pane: 'p2' });
     lay.rej = L.imageOverlay('data/rejected.png', B, { pane: 'ras', opacity: 0.9 });
     lay.onset = L.imageOverlay('data/onset.png', B, { pane: 'ras', opacity: 0.88 });
     const ren = L.canvas({ padding: 0.3 });
     lay.sites = L.layerGroup().addTo(map);
     SITES.forEach((s) => {
-      const pl = L.polygon(ll(s), { renderer: ren, color: '#f6b90f', weight: 1.5, opacity: 0.95, fillOpacity: 0 });
+      const pl = L.polygon(ll(s), { renderer: ren, color: '#f6b90f', weight: 1.2, opacity: 0.7, fillOpacity: 0 });
       pl.on('click', () => { setView('queue'); select(s.site_id, false); });
       pl.bindTooltip(s.site_id, { sticky: true }); pl.addTo(lay.sites); polys[s.site_id] = pl;
     });
@@ -608,16 +613,19 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
   });
   function hiStat(ok) { if (ok) hiOk++; else if (++hiErr >= 8 && !hiOk && base === 'hi') { hiDown = true; setBase('s2'); } }
   function swipeLabels() {
-    const hi = base === 'hi';
-    $('swA').textContent = hi ? T('rel_lab', { d: fd(META.wayback.before.date) }) : fd(META.p1);
-    $('swB').textContent = hi ? T('rel_lab', { d: fd(META.wayback.now.date) }) : fd(META.p2);
+    $('swA').textContent = T('summer', { y: 2023 }); $('swB').textContent = T('summer', { y: 2026 });
+    $('gTitle').textContent = T('g_title'); $('gBare').textContent = T('ax_bare'); $('gGreen').textContent = T('ax_green');
   }
   const smoothLL = (s) => smoothPoly(s).map((pg) => pg.map((ring) => ring.map((p) => [p[1], p[0]])));
+  let polysSmooth = false;
+  function outlineStyle() {                              // over a photo the 10 m staircase is smoothed for display
+    const sm = mode === 'time'; if (sm === polysSmooth) return; polysSmooth = sm;
+    SITES.forEach((s) => polys[s.site_id].setLatLngs(sm ? smoothLL(s) : ll(s)));
+  }
   function setBase(b) {
     if (b === 'hi' && !META.wayback && !BASE) b = 's2';
     const was = base; base = b;
     document.querySelectorAll('#segBase button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.b === b)));
-    if (was !== b) SITES.forEach((s) => polys[s.site_id].setLatLngs(b === 'hi' ? smoothLL(s) : ll(s)));   // over sharp imagery the 10 m staircase is smoothed for display
     tIdx = -1; applyBase(); swipeLabels(); drawInset();
     $('attr').textContent = b === 'hi' ? T('attr_esri') : T('attr_s2'); syncView(); syncFilm();
   }
@@ -687,7 +695,8 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     map.getPane('p1').style.display = m === 'swipe' ? '' : 'none';
     if (m === 'season') { lay.sea.setUrl('data/season_' + season + '.jpg'); lay.sea.addTo(map); map.removeLayer(lay.onset); }
     else { map.removeLayer(lay.sea); if ($('lOnset').checked) lay.onset.addTo(map); }
-    applyBase(); clip(); drawKey(); drawTime(); drawInset(); syncView(); syncFilm();
+    applyBase(); [lay.g1, lay.g2].forEach((l) => { if (m === 'swipe') l.addTo(map); else map.removeLayer(l); });
+    outlineStyle(); swipeLabels(); clip(); drawKey(); drawTime(); drawInset(); syncView(); syncFilm();
   }
   function setSeason(y) { }                                 // the Seasons map mode is retired: the yearly strip and the timeline carry it
   function goView(v) {
@@ -699,6 +708,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
   const has3d = (s) => { const hi = s && HIRES[s.site_id]; return !!hi && Math.max(s.bbox[2] - s.bbox[0], s.bbox[3] - s.bbox[1]) * 10 <= 2 * hi.half_m; };
   function syncView() {
     const on = in3d ? '3d' : (mode === 'swipe' ? 's2' : 'time');
+    $('uiG').style.display = (mode === 'swipe' && !in3d) ? '' : 'none';
     document.querySelectorAll('#segView button').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.v === on));
       if (b.dataset.v === '3d') { b.disabled = !has3d(cur); b.title = b.disabled ? T(cur && HIRES[cur.site_id] ? 'd3_toobig' : 'd3_disabled') : ''; }
@@ -731,7 +741,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     }
     inset = on ? hi : null;
     if (cur && !curPt) {                                    // over a sharp frame the 10 m staircase is smoothed for display
-      const g = (on || base === 'hi') ? smoothLL(cur) : ll(cur);
+      const g = mode === 'time' ? smoothLL(cur) : ll(cur);
       lay.sel.setLatLngs(g); lay.halo.setLatLngs(g);
     }
     fadeOnset(); drawRes();
@@ -783,8 +793,19 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
   let thumbIO = null;
   function rowThumbs() {                                  // drawn only for the rows on screen
     if (thumbIO) thumbIO.disconnect();
-    const draw = (cv) => { const s = byId[cv.parentNode.dataset.id]; if (!s || cv.dataset.done) return; cv.dataset.done = 1;
-      if (BASE) filmThumb(cv, BASE.steps[BASE.steps.length - 1].rel, s); else if (imgs.p2) drawCrop(cv, imgs.p2, s, false); };
+    const draw = (cv) => {
+      const s = byId[cv.parentNode.dataset.id]; if (!s || cv.dataset.done) return;
+      const ctx = cv.getContext('2d'), AR = cv.width / cv.height, hi = HIRES[s.site_id];
+      if (BASE) { filmThumb(cv, BASE.steps[BASE.steps.length - 1].rel, s); cv.dataset.done = 1; }
+      else if (hi) {                                     // the stored sub-metre frame of the site
+        cv.dataset.done = 1; const im = new Image();
+        im.onload = () => { const hh = im.width / AR; ctx.drawImage(im, 0, (im.height - hh) / 2, im.width, hh, 0, 0, cv.width, cv.height); };
+        im.src = 'data/hires/' + s.site_id + '_' + hi.b + '.jpg';
+      } else if (imgs.p2) {                              // otherwise the second Sentinel-2 image
+        const bb = s.bbox, hh = Math.max((bb[3] - bb[1]) * 0.8, (bb[2] - bb[0]) * 0.8 / AR, 16) + 8, hw = hh * AR, cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2;
+        ctx.drawImage(imgs.p2, cx - hw, H - (cy + hh), 2 * hw, 2 * hh, 0, 0, cv.width, cv.height); cv.dataset.done = 1;
+      }
+    };
     const all = document.querySelectorAll('#rows canvas.th');
     if (!window.IntersectionObserver) { all.forEach(draw); return; }
     thumbIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { draw(e.target); thumbIO.unobserve(e.target); } }), { root: $('rows'), rootMargin: '200px' });
