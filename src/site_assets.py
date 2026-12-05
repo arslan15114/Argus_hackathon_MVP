@@ -98,5 +98,7 @@ if __name__ == "__main__":
         for k, (row, info) in enumerate(zip(sel.itertuples(), ex.map(hires_for, list(sel.itertuples()))), 1):
             if info: meta[row.site_id] = info
             if len(sel): print(f"    site {k} of {len(sel)}: {row.site_id}" + ("" if info else " (no frames)"), flush=True)
-    json.dump(meta, open(p, "w"), separators=(",", ":"))
+            json.dump(meta, open(p + ".part", "w"), separators=(",", ":")); os.replace(p + ".part", p)   # the 3D dossier opens site by site
+    json.dump(meta, open(p + ".part", "w"), separators=(",", ":")); os.replace(p + ".part", p)
+    if len(sel) and meta: open(os.path.join(HI, ".complete"), "w").write("ok\n")                       # marks a finished download
     print("hires for", len(meta), "sites")

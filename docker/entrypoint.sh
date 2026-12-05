@@ -79,9 +79,9 @@ case "$cmd" in
     if [ "$force" -eq 1 ]; then python src/basemap.py --force; else python src/basemap.py; fi
     [ -f app/data/base.json ] && say "basemap ready: reload the dashboard page, the map is sharp now." \
       || say "the basemap was not downloaded (no connection to the imagery archive?). The map keeps using Sentinel-2."
-    # 2. sub-metre frames of the top sites, for the 3D dossier. The index is written last, so it marks a finished download.
+    # 2. sub-metre frames of the top sites, for the 3D dossier. A marker file is written when the download is complete.
     have=$(frame_count)
-    if [ -f "$FRAMES_INDEX" ] && [ "$have" -gt 0 ] && [ "$force" -eq 0 ]; then
+    if [ -f "$FRAMES_DIR/.complete" ] && [ "$have" -gt 0 ] && [ "$force" -eq 0 ]; then
       say "sub-metre frames already present ($have files)."
     else
       say "sub-metre frames for the top $n_top sites (3D dossier), about 150 MB"

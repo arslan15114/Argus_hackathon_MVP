@@ -439,6 +439,84 @@ NDVI с марта по октябрь (нужно минимум 3 наблюд
 > series puts 2.4 percent of the area first, with no false positive there, and gives every site a start
 > date.
 
+### Бенчмарки
+
+Что нужно понимать. Мы сравнили шесть способов на одинаковых условиях: та же маска пикселей, та же
+склейка в участки, то же правило сопоставления с 26 точками. Меняется только правило «пиксель
+изменился». Скрипт `src/benchmark.py`, результат в `outputs/benchmark.csv`, страница «Бенчмарки».
+
+Базовые методы:
+
+- **Разность NDVI**: зелень упала больше порога. Классика, но не видит стройку на голой земле.
+- **Величина вектора изменений**: насколько сильно изменились все шесть каналов. Реагирует и на
+  яркость, поэтому срабатывает на всё подряд.
+- **Спектральный угол**: насколько изменился «цвет» поверхности. Это половина нашего шага 1.
+
+Порог каждого базового метода выставлен одним правилом по 8 точкам разработки: середина между самой
+высокой точкой без изменений и самой низкой изменённой точкой выше неё. Получилось: падение NDVI ≥ 0,15,
+величина ≥ 0,082, угол ≥ 6°.
+
+**"What baselines did you compare against?"**
+> Three classical two-date methods: NDVI differencing, change vector magnitude and spectral angle. Plus
+> the organisers' own example baseline, quoted from the pitch training and not re-run by us.
+
+**"Is the comparison fair?"**
+> Every method runs on the same pixels, the same grouping into sites and the same matching rule. Only the
+> pixel rule differs. Baseline thresholds come from the eight development points by one fixed recipe:
+> the midpoint between the highest unchanged point and the lowest changed point above it.
+
+**"Why do spectral angle and change magnitude flag half of the area?"**
+> Because between two August images most farmland changes its spectrum: one field is harvested, another
+> is green. They find all ten reference changes, but also four of ten unchanged points and 46 to 49
+> percent of the area. Nobody can review that.
+
+**"Why is your step one better than NDVI differencing?"**
+> On this sample it flags less area, 19.5 against 21.2 percent, with one false positive instead of two.
+> It also does not depend on vegetation being there before, because it asks for a change of spectrum
+> and bare ground now.
+
+**"The organisers' baseline has zero false positives. Yours has one."**
+> Yes. Theirs misses three reference changes, ours misses one. On ten positives that is a trade of one
+> false positive for two more detections. With this few points neither is clearly better, and we say so.
+
+**"What is your precision and recall?"**
+> On the sample, nine of ten flagged reference points are changes and nine of ten changes are flagged.
+> We do not publish these as accuracy: with ten points per class the 95 percent interval for nine of
+> ten runs from about 60 to 98 percent.
+
+**"Is 26 points statistically meaningful?"**
+> No, and the page says so. One point moves a rate by ten percentage points. It is a sanity check that
+> the organisers defined, not an accuracy estimate.
+
+**"What does the share of the area tell us?"**
+> How much an inspector would have to look at. A method that flags half of the district finds
+> everything and helps nobody. The confirmed tier is 2.4 percent of the area.
+
+**"The full queue equals step one in this table. So the time series changes nothing?"**
+> In this table, yes, because it counts whether a point is flagged, not where it stands in the queue.
+> The series decides the order: 1,067 sites with no false positive on the sample go first, each with a
+> start date. A ranking measure would need more reference points than we have.
+
+**"Why did you not benchmark against a deep learning model?"**
+> There is no labelled training set for this area, and a pretrained model would need its own validation,
+> which 26 points cannot give. We compared against methods that can be run and checked in seconds.
+
+**"How did you benchmark the AI components?"**
+> We did not, and we say so. There is no ground truth for building footprints or for the site
+> descriptions here. They are labelled as unverified and kept out of detection and ranking.
+
+**"Can you re-run the benchmark now?"**
+> Yes: `docker compose run --rm argus benchmark`. It takes a few seconds and stops with an error if its
+> Argus row disagrees with the submitted metrics.
+
+**"What would a proper validation look like?"**
+> Expert labels or field visits for a stratified sample of a few hundred sites from both tiers, and then
+> precision among the top-ranked sites. That is the second month of the pilot we propose.
+
+**"How fast is it?"**
+> Detection and the queue take about ten seconds on a four-core machine without a GPU. A point check
+> takes four seconds. The whole pipeline takes about four minutes once the scenes are downloaded.
+
 ### 3D и ИИ
 
 **"Is the 3D real?"**

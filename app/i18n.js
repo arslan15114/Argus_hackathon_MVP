@@ -1,6 +1,7 @@
 /* Argus interface strings: English, Russian, Uzbek (Latin). {name} marks a value filled in by the page. */
 window.ARGUS_I18N = {
   en: {
+    d3_none: "The photos for the 3D dossier are not downloaded yet. The frames service fetches them on the first start, after the basemap; follow it with: docker compose logs frames. Sites appear here one by one: reload the page.",
     g_title: "Greenness at the summer peak, from Sentinel-2",
     summer: "summer {y}",
     now: "After: {d}",
@@ -174,6 +175,7 @@ window.ARGUS_I18N = {
   },
 
   ru: {
+    d3_none: "Снимки для 3D-досье ещё не скачаны. Их загружает служба frames при первом запуске, после подложки; следить можно командой: docker compose logs frames. Участки появляются здесь по одному: обновите страницу.",
     g_title: "Зелень на пике лета, по Sentinel-2",
     summer: "лето {y}",
     now: "Стало: {d}",
@@ -347,6 +349,7 @@ window.ARGUS_I18N = {
   },
 
   uz: {
+    d3_none: "3D dosye uchun suratlar hali yuklanmagan. Ularni frames xizmati birinchi ishga tushirishda, asosdan keyin yuklaydi; kuzatish: docker compose logs frames. Uchastkalar bu yerda birma-bir paydo bo‘ladi: sahifani yangilang.",
     g_title: "Yoz cho‘qqisidagi yashillik, Sentinel-2 bo‘yicha",
     summer: "{y} yozi",
     now: "Hozir: {d}",

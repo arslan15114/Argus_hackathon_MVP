@@ -322,7 +322,7 @@ No personal data, no owner information, no approval records.
 
 ## Documents for the team
 
-- [`docs/QA_PREP_RU.md`](docs/QA_PREP_RU.md): the full briefing for the jury Q&A: project, algorithm step by step, outlines, 3D, models, benchmarks, and a bank of questions with ready English answers.
+- [`docs/QA_PREP_EN.md`](docs/QA_PREP_EN.md) and [`docs/QA_PREP_RU.md`](docs/QA_PREP_RU.md) (also as PDF): the full briefing for the jury Q&A: project, algorithm step by step, outlines, 3D, models, benchmarks, and a bank of 54 questions with ready English answers.
 - [`docs/HOW_IT_WORKS_RU.md`](docs/HOW_IT_WORKS_RU.md): how outlines, the 3D dossier, the models and the benchmarks work, in plain Russian.
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md): the demo video script, scene by scene, and how to re-make the video.
 - [`docs/DEFENSE_QA_EN.md`](docs/DEFENSE_QA_EN.md): short answers to the questions the jury is likely to ask.

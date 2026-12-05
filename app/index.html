@@ -824,7 +824,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
       '<button class="row" data-id="' + s.site_id + '"' + (cur && cur.site_id === s.site_id ? ' aria-current="true"' : '') + '><span class="rk">' + s.priority_rank + '</span><canvas class="th" width="104" height="80"></canvas>' +
       '<span class="tt"><b>' + rowTitle(s) + '</b><span>' + rowSub(s) + '</span></span><span class="ar">' + area(s.area_m2) + '</span><span class="st" data-s="' + triOf(s.site_id) + '"></span></button>').join('') +
         (r.length > rowLimit ? '<button class="row" id="moreRows" style="display:block;text-align:center;font-weight:600">' + T('more', { n: nf(Math.min(250, r.length - rowLimit)) }) + '</button>' : '')
-      : '<p class="small" style="padding:14px">' + T(triFilter === 'visit' ? 'empty_visit' : triFilter === 'dismissed' ? 'empty_dismissed' : 'empty_filter') + '</p>';
+      : '<p class="small" style="padding:14px">' + T(view === 'd3' ? 'd3_none' : (triFilter === 'visit' ? 'empty_visit' : triFilter === 'dismissed' ? 'empty_dismissed' : 'empty_filter')) + '</p>';
     rowThumbs();
   }
   function select(id, doFly) {
@@ -1254,6 +1254,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
       if (map.hasLayer(lay.ptSel)) map.removeLayer(lay.ptSel); curPt = null; tierView = 'conf';
       const s = has3d(cur) ? cur : (has3d(byId['CHG-0002']) ? byId['CHG-0002'] : SITES.filter(has3d)[0]);
       renderRows(); if (s) { select(s.site_id, false); show3d(true); }
+      else { $('sheet').innerHTML = '<div class="who"><h2>' + T('nav_d3') + '</h2></div><p class="extra">' + T('d3_none') + '</p><p class="small" style="margin-top:16px"><button class="btn small" id="toQueue">' + T('d3_back') + '</button></p>'; $('toQueue').onclick = () => setView('queue'); $('acts').innerHTML = ''; setTimeout(() => { map.invalidateSize({ animate: false }); map.fitBounds([[0, 0], [H, W]]); }, 0); }
       return;
     }
     if (in3d) show3d(false);
