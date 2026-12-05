@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Argus · Construction Change Review Queue</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Argus: construction change review queue</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
+@font-face { font-family: "Geologica"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(vendor/fonts/geologica-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Geologica"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(vendor/fonts/geologica-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Geologica"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(vendor/fonts/geologica-cyrillic-wght-normal.woff2) format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(vendor/fonts/golos-text-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(vendor/fonts/golos-text-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(vendor/fonts/golos-text-cyrillic-wght-normal.woff2) format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
 :root {
-  --paper: #f1f3f2; --surface: #ffffff; --well: #e8ecea; --ink: #17242b; --ink2: #52616b; --rule: #d3dadb;
-  --act: #0b5c7a; --act-ink: #ffffff; --review: #9a5a00; --review-bg: #fff1d0; --field: #2e7d4f; --soil: #c9a46b; --miss: #b3392f; --sel: #00e5ff;
-  --sans: "Sofia Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --cond: "Sofia Sans Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --paper: #0f171b; --surface: #162127; --well: #1d2a31; --ink: #e6edef; --ink2: #9aaab3; --rule: #2b3a42;
-    --act: #5fc3e0; --act-ink: #06222c; --review: #f2b54a; --review-bg: #3a2b0c; --field: #5fbf86; --soil: #b08d59; --miss: #ff8275; }
+  --lapis: #14245c; --table: #101a3a; --glaze: #0a8088; --saffron: #f6b90f;
+  --paper: #eef2f6; --surface: #ffffff; --well: #e4eaf3; --ink: #14245c; --ink2: #56628c; --rule: #cdd6e6;
+  --act: #0a8088; --act-ink: #ffffff; --review: #7a5200; --review-bg: #fff4cf; --field: #2f8f4e; --soil: #c9a46b; --miss: #b4233c; --sel: #00e5ff;
+  --sans: "Golos Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --cond: "Geologica", "Golos Text", "Segoe UI", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -228,6 +229,112 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
 .files a:hover { background: var(--well); }
 .credit { color: var(--ink2); font-size: 13px; margin-top: 30px; max-width: 80ch; }
 
+
+/* ================= Argus identity =================
+   An image interpreter's light table. The imagery sits on a dark lapis table with fiducial marks; the queue and the
+   site card are the interpreter's paperwork in porcelain white and lapis ink. Sites are drawn in annotation-pencil
+   saffron, the one being read in cyan. Geologica for names and numbers, Golos Text for reading. */
+body { font-size: 14.5px; }
+.num, .tally b, .stack-key b, .facts dd, td.k, kbd, .row .rk, .lang button, .rankpin, .tag3d b { font-family: var(--cond); letter-spacing: 0; }
+.top { background: var(--lapis); color: #fff; border-bottom: 0; height: 52px; gap: 26px; }
+.mark { font-size: 21px; font-weight: 800; letter-spacing: 0.14em; color: #fff; }
+.mark svg { width: 28px; height: 28px; color: var(--saffron); }
+.ctx { color: #b9c3e6; } .ctx b { color: #fff; }
+.nav button { color: #b9c3e6; padding: 15px 2px 12px; margin: 0 10px; border-bottom-width: 3px; font-weight: 500; font-size: 14.5px; }
+.nav button:hover { color: #fff; }
+.nav button[aria-current="page"] { color: #fff; border-bottom-color: var(--saffron); font-weight: 600; }
+.lang { border-color: #ffffff55; border-radius: 2px; }
+.lang button { color: #b9c3e6; border-right-color: #ffffff33; font-size: 12.5px; font-weight: 600; padding: 5px 9px; }
+.lang button[aria-pressed="true"] { background: #fff; color: var(--lapis); }
+.top .btn { background: transparent; color: #fff; border-color: #ffffff88; }
+.top .btn:hover { background: #ffffff1c; }
+.btn { border-radius: 2px; border-color: var(--lapis); font-weight: 600; }
+.btn.primary { background: var(--lapis); border-color: var(--lapis); }
+.work, .page { height: calc(100vh - 52px); }
+.rail-head { padding: 14px 16px 12px; }
+.rail-head p { font-size: 14px; color: var(--ink); } .rail-head p b { font-family: var(--cond); font-weight: 600; font-size: 17px; display: block; margin-bottom: 2px; }
+.tri { border-color: var(--lapis); border-radius: 2px; }
+.tri button { border-right-color: var(--rule); color: var(--ink); padding: 6px 4px; }
+.tri button[aria-pressed="true"] { background: var(--lapis); color: #fff; }
+.pick select { border-radius: 2px; border-color: var(--rule); }
+.row { grid-template-columns: 30px 38px minmax(0, 1fr) 12px; padding: 9px 14px 9px 10px; border-bottom-color: var(--rule); }
+.row .rk { font-size: 15px; font-weight: 500; color: var(--ink2); }
+.row .tt b { font-family: var(--cond); font-weight: 600; font-size: 15.5px; }
+.row .tt b .kd { font-family: var(--sans); font-size: 12.5px; }
+.row:hover { background: var(--well); }
+.row[aria-current="true"] { background: var(--lapis); color: #fff; box-shadow: inset 4px 0 0 var(--saffron); }
+.row[aria-current="true"] .rk, .row[aria-current="true"] .tt span, .row[aria-current="true"] .tt b .kd { color: #c5cdea; }
+.keys { background: var(--paper); }
+.centre { grid-template-rows: minmax(0, 1fr) auto 150px; }
+.stage { background: var(--table); }
+#map { inset: 12px; background: var(--table); }
+#scene3d { inset: 12px; }
+.stage::after { content: ""; position: absolute; inset: 3px; pointer-events: none; z-index: 900;      /* fiducial marks, as on an aerial frame */
+  background:
+    linear-gradient(#fff, #fff) left 0 top 9px / 18px 1px no-repeat, linear-gradient(#fff, #fff) left 9px top 0 / 1px 18px no-repeat,
+    linear-gradient(#fff, #fff) right 0 top 9px / 18px 1px no-repeat, linear-gradient(#fff, #fff) right 9px top 0 / 1px 18px no-repeat,
+    linear-gradient(#fff, #fff) left 0 bottom 9px / 18px 1px no-repeat, linear-gradient(#fff, #fff) left 9px bottom 0 / 1px 18px no-repeat,
+    linear-gradient(#fff, #fff) right 0 bottom 9px / 18px 1px no-repeat, linear-gradient(#fff, #fff) right 9px bottom 0 / 1px 18px no-repeat;
+  opacity: 0.75; }
+.ui.tl { left: 24px; top: 24px; } .ui.tr { right: 24px; top: 24px; } .ui.bl { left: 24px; bottom: 24px; } .ui.br { right: 66px; bottom: 24px; }
+.leaflet-bottom.leaflet-right { right: 12px; bottom: 12px; }
+.seg { border: 0; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px var(--lapis); }
+.seg button { color: var(--lapis); border-right-color: var(--rule); padding: 7px 13px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--lapis); color: #fff; }
+.scale, .note3d, .resnote, .swipe span { background: #101a3aeb; border-radius: 2px; }
+.swipe { border-left-color: var(--saffron); } .swipe .grip { border-color: var(--lapis); }
+.swipe .grip::before { border-color: var(--lapis); }
+.tag3d { border-color: var(--lapis); color: var(--lapis); border-radius: 2px; }
+#uiLayers, #uiKey { display: none !important; }
+.time { border-top: 0; }
+.who h2 { font-size: 27px; font-weight: 700; letter-spacing: 0.01em; }
+.who .step button { border-radius: 2px; border-color: var(--rule); }
+.badge { border-radius: 2px; font-weight: 500; }
+.badge.review { border-width: 1.5px; font-weight: 600; }
+.verdict { font-size: 17px; line-height: 1.4; }
+.sec h3 { font-family: var(--cond); font-weight: 600; font-size: 15px; }
+.next { border: 0; border-radius: 0; background: var(--paper); border-left: 4px solid var(--lapis); padding: 11px 14px; }
+.brief { border-left-color: var(--glaze); }
+.pair canvas, .years figure canvas { border-radius: 0; }
+.stack { border-radius: 0; height: 12px; }
+.acts textarea { border-radius: 2px; }
+.page h1 { font-weight: 700; font-size: 38px; line-height: 1.08; max-width: 24ch; letter-spacing: -0.01em; }
+.page h2 { font-weight: 600; font-size: 22px; margin-top: 44px; }
+.page .lead { font-size: 17.5px; }
+th { color: var(--ink); background: var(--well); font-weight: 600; }
+.files a { border-radius: 2px; border-color: var(--lapis); }
+.steps { border-radius: 0; } .steps div::before { color: var(--glaze); font-size: 30px; font-weight: 700; }
+.prop .barr { border-radius: 0; background: var(--saffron); } .prop .barr i { background: var(--lapis); }
+/* the 3D tab: a side visualisation, with its own short list and an explanation instead of the site card */
+body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, body[data-view="d3"] .keys, body[data-view="d3"] .acts, body[data-view="d3"] #segView, body[data-view="d3"] #film { display: none !important; }
+.how3d { counter-reset: h3; margin-top: 14px; }
+.how3d div { position: relative; padding: 10px 0 10px 42px; border-top: 1px solid var(--rule); counter-increment: h3; }
+.how3d div::before { content: counter(h3); position: absolute; left: 0; top: 9px; width: 28px; height: 28px; display: grid; place-items: center; background: var(--lapis); color: #fff; font-family: var(--cond); font-weight: 600; }
+.how3d b { display: block; } .how3d span { color: var(--ink2); font-size: 13.5px; display: block; margin-top: 1px; }
+.extra { background: var(--review-bg); color: var(--review); border-left: 4px solid var(--saffron); padding: 9px 12px; font-size: 13.5px; margin-top: 12px; }
+
+.tbar { display: none !important; }
+.centre > .stage { grid-row: 1; } .centre > .film { grid-row: 2; } .centre > .time { grid-row: 3; }
+.who { flex-wrap: wrap; row-gap: 2px; } .who h2 { font-size: 24px; white-space: nowrap; } .who .of { white-space: nowrap; font-size: 13px; }
+.acts .btn { font-size: 13.5px; padding: 8px 6px; }
+.pick select { font-size: 12px; }
+#uiAttr { left: 24px !important; right: auto !important; bottom: 22px !important; }
+.bound { counter-reset: bd; margin-top: 12px; border: 1px solid var(--rule); background: var(--surface); }
+.bound div { position: relative; padding: 12px 16px 12px 62px; border-bottom: 1px solid var(--rule); counter-increment: bd; max-width: none; }
+.bound div:last-child { border-bottom: 0; }
+.bound div::before { content: counter(bd); position: absolute; left: 16px; top: 12px; width: 30px; height: 30px; display: grid; place-items: center; background: var(--lapis); color: #fff; font-family: var(--cond); font-weight: 600; }
+.bound div.no::before { content: "!"; background: var(--saffron); color: var(--lapis); }
+.bound b { display: block; } .bound span { color: var(--ink2); display: block; margin-top: 2px; }
+.film { background: var(--table); display: flex; gap: 10px; padding: 2px 12px 12px; align-items: stretch; min-width: 0; }
+.film > button { flex: none; width: 46px; border: 0; border-radius: 2px; background: var(--saffron); color: var(--lapis); font-size: 17px; }
+.film .frames { display: flex; gap: 8px; flex: 1; min-width: 0; }
+.film .frames button { flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: #0a1230; color: #c5cdea; position: relative; outline: 2px solid transparent; outline-offset: 0; }
+.film .frames canvas { display: block; width: 100%; height: 74px; background: #0a1230; }
+.film .frames span { display: block; padding: 3px 0 4px; font-family: var(--cond); font-weight: 500; font-size: 13.5px; text-align: center; }
+.film .frames button[aria-pressed="true"] { outline-color: var(--saffron); color: #fff; }
+.film .frames button[aria-pressed="true"] span { background: var(--saffron); color: var(--lapis); font-weight: 600; }
+.film.plain .frames canvas { display: none; } .film.plain { padding-top: 0; }
+
 @media (max-width: 1180px) {
   .work { grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: 70vh auto; height: auto; }
   .sheet { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule); }
@@ -252,7 +359,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   <p class="ctx" id="ctx"></p>
   <nav class="nav" aria-label="Views">
     <button id="navQueue" aria-current="page"></button>
-    <button id="navCheck"></button>
+    <button id="navD3"></button>
+    <button id="navCheck" style="display:none"></button>
     <button id="navBench"></button>
     <button id="navMethod"></button>
   </nav>
@@ -291,7 +399,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       <div id="scene3d"><canvas id="gl"></canvas><div id="tags"></div><div class="note3d" id="note3d"></div></div>
       <div class="swipe" id="swipe"><span class="a" id="swA"></span><span class="b" id="swB"></span><div class="grip" id="grip" role="slider" aria-label="Divider between the two images" tabindex="0"></div></div>
       <div class="ui tl">
-        <div class="seg" role="group" aria-label="View" id="segView"><button data-v="time" aria-pressed="true"></button><button data-v="s2" aria-pressed="false"></button><button data-v="3d" aria-pressed="false"></button></div>
+        <div class="seg" role="group" aria-label="View" id="segView"><button data-v="time" aria-pressed="true"></button><button data-v="s2" aria-pressed="false"></button></div>
         <div style="display:none">
         <div class="seg" role="group" aria-label="View"><button id="vMap" aria-pressed="true"></button><button id="v3d" aria-pressed="false"></button></div>
         <div class="seg" role="group" aria-label="Imagery" id="segImg"><button data-m="time" aria-pressed="true" id="mTime"></button><button data-m="swipe" aria-pressed="false" id="mCompare"></button><button data-m="season" aria-pressed="false" id="mSeasons"></button></div>
@@ -302,10 +410,10 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       </div>
       <div class="ui tr" id="uiLayers">
         <details class="layers"><summary id="layersSum"></summary>
-          <label><input type="checkbox" id="lOnset" checked><i style="background:linear-gradient(90deg,#5e2b8a,#f2654f,#fbf3a3)"></i><span id="tOnset"></span></label>
+          <label><input type="checkbox" id="lOnset"><i style="background:linear-gradient(90deg,#5e2b8a,#f2654f,#fbf3a3)"></i><span id="tOnset"></span></label>
           <label style="display:none"><input type="checkbox" id="lHi" checked><i style="background:#fff;border:1.5px solid #00a7c2"></i><span id="tHi"></span></label>
           <label><input type="checkbox" id="lRej"><i style="background:#00e5ff"></i><span id="tRej"></span></label>
-          <label><input type="checkbox" id="lPins" checked><i style="background:#17242b;border-radius:50%;width:11px;height:11px"></i><span id="tPins"></span></label>
+          <label><input type="checkbox" id="lPins"><i style="background:#17242b;border-radius:50%;width:11px;height:11px"></i><span id="tPins"></span></label>
           <label><input type="checkbox" id="lPts"><i style="background:#fff;border:1px solid #17242b;border-radius:50%;width:11px;height:11px"></i><span id="tPts"></span></label>
         </details>
       </div>
@@ -314,6 +422,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       <div class="ui br" id="uiScale"><div class="scale" id="scale"></div></div>
       <div class="ui" id="uiAttr" style="right:54px;bottom:44px;z-index:780;pointer-events:none"><div class="attr" id="attr"></div></div>
     </div>
+    <div class="film" id="film"><button id="fPlay" aria-label="Play"></button><div class="frames" id="frames"></div></div>
     <div class="time" id="time"><div class="cap" id="timeCap"></div><svg id="timeSvg" role="img" aria-label="Vegetation signal over time for the selected site"></svg></div>
   </section>
 
@@ -348,7 +457,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   const dparts = (d) => ({ y: d.slice(0, 4), d: String(+d.slice(8, 10)), mon: T('mon')[+d.slice(5, 7) - 1], monLong: T('monLong')[+d.slice(5, 7) - 1] });
   const fm = (d) => T('fm', dparts(d)), fl = (d) => T('fl', dparts(d)), fd = (d) => T('fd', dparts(d));
 
-  let META, SITES, SITES2 = null, SERIES, HIRES, POINTS, BRIEFS = {}, AUD = {}, BUILD = {}, BENCH = null, H, W, byId = {}, cur = null, curPt = null, view = 'queue', tierView = 'conf', rowLimit = 250;
+  let META, SITES, SITES2 = null, SERIES, HIRES, POINTS, BRIEFS = {}, AUD = {}, BUILD = {}, BENCH = null, BASE = null, H, W, byId = {}, cur = null, curPt = null, view = 'queue', tierView = 'conf', rowLimit = 250;
   const low = (s) => s.tier && s.tier !== 'confirmed';
   const imgs = {};
   let TRI = {};
@@ -359,8 +468,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   const audit = (p) => (AUD[LANG] && AUD[LANG][p.point_id]) || p.audit || '';
 
   const get = (n, opt) => fetch('data/' + n + '.json').then((r) => { if (!r.ok) throw new Error(n); return r.json(); }).catch((e) => { if (opt) return {}; throw e; });
-  Promise.all([get('meta'), get('sites'), get('series'), get('hires', 1), get('points'), get('briefs', 1), get('buildings', 1), get('briefs_ru', 1), get('briefs_uz', 1), get('audit_i18n', 1), get('bench', 1)])
-    .then((a) => { META = a[0]; SITES = a[1]; SERIES = a[2]; HIRES = a[3]; POINTS = a[4]; BRIEFS = { en: a[5], ru: a[7], uz: a[8] }; BUILD = a[6]; AUD = a[9]; BENCH = a[10] && a[10].methods ? a[10] : null; start(); })
+  Promise.all([get('meta'), get('sites'), get('series'), get('hires', 1), get('points'), get('briefs', 1), get('buildings', 1), get('briefs_ru', 1), get('briefs_uz', 1), get('audit_i18n', 1), get('bench', 1), get('base', 1)])
+    .then((a) => { META = a[0]; SITES = a[1]; SERIES = a[2]; HIRES = a[3]; POINTS = a[4]; BRIEFS = { en: a[5], ru: a[7], uz: a[8] }; BUILD = a[6]; AUD = a[9]; BENCH = a[10] && a[10].methods ? a[10] : null; BASE = a[11] && a[11].steps && a[11].steps.length ? a[11] : null; start(); })
     .catch((e) => { $('sheet').innerHTML = '<p class="verdict">' + T('load_fail') + '</p><p class="small">' + T('load_fail_hint') + '</p>'; console.error(e); });
 
   function start() {
@@ -379,7 +488,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     $('html').setAttribute('lang', l);
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
     $('ctx').innerHTML = T('ctx', { d1: fd(META.p1), d2: fd(META.p2) });
-    $('navQueue').textContent = T('nav_queue'); $('navCheck').textContent = T('nav_check'); $('navMethod').textContent = T('nav_method'); $('navBench').textContent = T('nav_bench');
+    $('navQueue').textContent = T('nav_queue'); $('navCheck').textContent = T('nav_check'); $('navMethod').textContent = T('nav_method'); $('navBench').textContent = T('nav_bench'); $('navD3').textContent = T('nav_d3');
     $('keysHint').innerHTML = T('keys_hint'); $('checkNote').textContent = T('check_note');
     document.querySelectorAll('#segView button').forEach((b) => { b.textContent = T('view_' + b.dataset.v); }); $('bHi').textContent = T('base_hi'); $('bS2').textContent = T('base_s2'); if (map) { swipeLabels(); $('attr').textContent = base === 'hi' ? T('attr_esri') : T('attr_s2'); if (mode === 'time') { $('tLab').textContent = base === 'hi' ? fm(timeSteps()[tIdx].date) : fd(timeSteps()[tIdx].date); } } else { $('swA').textContent = fd(META.p1); $('swB').textContent = fd(META.p2); }
     $('vMap').textContent = T('v_map'); $('v3d').textContent = T('v_3d'); $('mCompare').textContent = T('m_compare'); $('mTime').textContent = T('m_time'); $('mSeasons').textContent = T('m_seasons');
@@ -409,17 +518,17 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     lay.p1 = L.imageOverlay('data/s2_p1.jpg', B, { pane: 'p1' }).addTo(map);
     lay.sea = L.imageOverlay('data/season_2026.jpg', B, { pane: 'sea' });
     lay.rej = L.imageOverlay('data/rejected.png', B, { pane: 'ras', opacity: 0.9 });
-    lay.onset = L.imageOverlay('data/onset.png', B, { pane: 'ras', opacity: 0.88 }).addTo(map);
+    lay.onset = L.imageOverlay('data/onset.png', B, { pane: 'ras', opacity: 0.88 });
     const ren = L.canvas({ padding: 0.3 });
     lay.sites = L.layerGroup().addTo(map);
     SITES.forEach((s) => {
-      const pl = L.polygon(ll(s), { renderer: ren, color: '#ffffff', weight: 1, opacity: 0.8, fillOpacity: 0 });
+      const pl = L.polygon(ll(s), { renderer: ren, color: '#f6b90f', weight: 1.5, opacity: 0.95, fillOpacity: 0 });
       pl.on('click', () => { setView('queue'); select(s.site_id, false); });
       pl.bindTooltip(s.site_id, { sticky: true }); pl.addTo(lay.sites); polys[s.site_id] = pl;
     });
     lay.halo = L.polygon([], { color: '#06222c', weight: 6, opacity: 0.9, fill: false, interactive: false }).addTo(map);
     lay.sel = L.polygon([], { color: '#00e5ff', weight: 2.5, fill: false, interactive: false }).addTo(map);
-    lay.pins = L.layerGroup().addTo(map);
+    lay.pins = L.layerGroup();
     SITES.slice(0, 20).forEach((s) => {
       L.marker([s.px[1], s.px[0]], { icon: L.divIcon({ className: '', html: '<div class="rankpin">' + s.priority_rank + '</div>', iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: false })
         .on('click', () => { setView('queue'); select(s.site_id, true); }).addTo(lay.pins);
@@ -442,7 +551,9 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     } else $('segBase').style.display = 'none';
     $('tPlay').onclick = () => { if (tPlayId) tStop(); else tPlay(); };
     $('tRange').oninput = function () { tStop(); setTime(+this.value); };
-    base = META.wayback && navigator.onLine !== false ? 'hi' : 's2';
+    base = BASE || (META.wayback && navigator.onLine !== false) ? 'hi' : 's2';
+    map.createPane('ins'); map.getPane('ins').style.zIndex = 205;
+    $('fPlay').onclick = () => { if (tPlayId) tStop(); else tPlay(); };
     setMode('time'); drawScale(); setBase(base);
   }
 
@@ -459,6 +570,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     const lat = chi + (2 * n - 2 * n * n / 3 - 2 * n * n * n) * Math.sin(2 * chi) + (7 * n * n / 3 - 8 * n * n * n / 5) * Math.sin(4 * chi) + (56 * n * n * n / 15) * Math.sin(6 * chi);
     return [69 + Math.atan2(Math.sinh(e), Math.cos(x)) * 180 / Math.PI, lat * 180 / Math.PI];
   }
+  const BaseLayer = L.TileLayer.extend({ getTileUrl: function (c) { return 'data/base/' + this.options.rel + '/' + c.z + '/' + c.x + '_' + (-c.y) + '.jpg'; } });   // tiles written by src/basemap.py
   const HiLayer = L.GridLayer.extend({
     createTile: function (c, done) {
       const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
@@ -493,34 +605,63 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   }
   const smoothLL = (s) => smoothPoly(s).map((pg) => pg.map((ring) => ring.map((p) => [p[1], p[0]])));
   function setBase(b) {
-    if (b === 'hi' && !META.wayback) b = 's2';
+    if (b === 'hi' && !META.wayback && !BASE) b = 's2';
     const was = base; base = b;
     document.querySelectorAll('#segBase button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.b === b)));
     if (was !== b) SITES.forEach((s) => polys[s.site_id].setLatLngs(b === 'hi' ? smoothLL(s) : ll(s)));   // over sharp imagery the 10 m staircase is smoothed for display
     tIdx = -1; applyBase(); swipeLabels(); drawInset();
-    $('attr').textContent = b === 'hi' ? T('attr_esri') : T('attr_s2'); syncView();
+    $('attr').textContent = b === 'hi' ? T('attr_esri') : T('attr_s2'); syncView(); syncFilm();
   }
 
   /* ---- timelapse on the map: the same place through the dated archive releases (or the two Sentinel-2 images) ---- */
   let tIdx = -1, tPlayId = 0, tLayer = null, tLayers = [];
   const HIOPT = () => ({ pane: 'p2', bounds: [[0, 0], [H, W]], minZoom: -3, maxZoom: 4, tileSize: 256, keepBuffer: 1, updateWhenZooming: false });
-  const timeSteps = () => (base === 'hi' ? META.wayback.steps : [{ date: META.p1, s2: 1 }, { date: META.p2 }]);
+  const timeSteps = () => (base === 'hi' ? (BASE ? BASE.steps : META.wayback.steps) : [{ date: META.p1, s2: 1 }, { date: META.p2 }]);
   function applyBase() {
-    const hi = base === 'hi' && !!META.wayback;
+    const hi = base === 'hi' && (!!META.wayback || !!BASE);
     if (lay.hi1) [lay.hi1, lay.hi2].forEach((l) => { if (hi && mode === 'swipe') l.addTo(map); else map.removeLayer(l); });
     if (!(hi && mode === 'time')) { tLayers.forEach((l) => map.removeLayer(l)); tLayers = []; tLayer = null; }
     if (mode === 'time') setTime(tIdx < 0 ? timeSteps().length - 1 : tIdx);
   }
-  function tStop() { clearTimeout(tPlayId); tPlayId = 0; if ($('tPlay')) $('tPlay').textContent = '▶'; }
-  function tPlay() { tStop(); $('tPlay').textContent = '❚❚'; tPlayId = -1; setTime(tIdx >= timeSteps().length - 1 ? 0 : tIdx + 1); }
+  let filmKey = '';
+  function syncFilm() {
+    const steps = timeSteps(), f = $('frames'), local = base === 'hi' && !!BASE;
+    const fd0 = $('film').style.display, fd1 = (mode === 'time' && !in3d && view !== 'd3') ? '' : 'none';
+    $('film').style.display = fd1; if (fd0 !== fd1) setTimeout(() => { map.invalidateSize({ animate: false }); clip(); }, 0);   // the map changed height
+    $('film').classList.toggle('plain', !local);
+    const key = base + '|' + steps.length + '|' + LANG + '|' + (cur ? cur.site_id : (curPt ? curPt.point_id : ''));
+    if (key !== filmKey) {
+      filmKey = key;
+      f.innerHTML = steps.map((st, i) => '<button data-i="' + i + '"><canvas width="336" height="148"></canvas><span>' + (base === 'hi' ? fm(st.date) : fd(st.date)) + '</span></button>').join('');
+      f.querySelectorAll('button').forEach((b) => { b.onclick = () => { tStop(); setTime(+b.dataset.i); }; });
+      if (local) steps.forEach((st, i) => filmThumb(f.children[i].firstChild, st.rel));
+    }
+    f.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === tIdx)));
+  }
+  function filmThumb(cv, rel) {                          // the selected place on that date, cut from the local tiles
+    const o = cur || curPt, ctx = cv.getContext('2d'), AR = cv.width / cv.height;
+    let cx = W / 2, cy = H / 2, hh = H / 2;
+    if (cur) { const b = cur.bbox; cx = (b[0] + b[2]) / 2; cy = (b[1] + b[3]) / 2; hh = Math.max((b[3] - b[1]) * 0.8, (b[2] - b[0]) * 0.8 / AR, 16) + 8; }
+    else if (curPt) { cx = curPt.px[0]; cy = curPt.px[1]; hh = 30; }
+    const hw = hh * AR, z = clamp(Math.ceil(Math.log2(cv.width / (2 * hw))), BASE.minz, BASE.maxz), sc = Math.pow(2, z), k = cv.width / (2 * hw * sc);
+    const X0 = (cx - hw) * sc, X1 = (cx + hw) * sc, Y0 = (cy - hh) * sc, Y1 = (cy + hh) * sc;      // Y is counted from the bottom edge
+    for (let tx = Math.max(0, Math.floor(X0 / 256)); tx <= Math.floor(X1 / 256); tx++) for (let n = Math.max(1, Math.floor(Y0 / 256) + 1); n <= Math.floor(Y1 / 256) + 1; n++) {
+      const im = new Image(); im.onload = () => ctx.drawImage(im, (tx * 256 - X0) * k, (Y1 - n * 256) * k, 256 * k + 0.6, 256 * k + 0.6);
+      im.src = 'data/base/' + rel + '/' + z + '/' + tx + '_' + n + '.jpg';
+    }
+  }
+  function tStop() { clearTimeout(tPlayId); tPlayId = 0; if ($('tPlay')) $('tPlay').textContent = '▶'; if ($('fPlay')) $('fPlay').textContent = '▶'; }
+  function tPlay() { tStop(); $('tPlay').textContent = '❚❚'; $('fPlay').textContent = '❚❚'; tPlayId = -1; setTime(tIdx >= timeSteps().length - 1 ? 0 : tIdx + 1); }
   function tNext() { if (!tPlayId) return; if (tIdx >= timeSteps().length - 1) { tStop(); return; } tPlayId = setTimeout(() => { if (tPlayId) setTime(tIdx + 1); }, 1400); }
   function setTime(i) {
     const steps = timeSteps(); tIdx = clamp(i, 0, steps.length - 1); const st = steps[tIdx];
-    $('tRange').max = steps.length - 1; $('tRange').value = tIdx;
+    $('tRange').max = steps.length - 1; $('tRange').value = tIdx; syncFilm();
     $('tLab').textContent = base === 'hi' ? fm(st.date) : fd(st.date); $('tSrc').textContent = base === 'hi' ? '' : 'Sentinel-2';
     if (base !== 'hi') { map.getPane('p1').style.display = st.s2 ? '' : 'none'; map.getPane('p1').style.clip = ''; drawRes(); tNext(); return; }
-    if (tLayer && tLayer.options.rel === st.rel) { tNext(); return; }
-    const nl = new HiLayer(Object.assign({ rel: st.rel, opacity: tLayer ? 0 : 1 }, HIOPT()));
+    if (tLayer && tLayer.options.rel === st.rel) { drawInset(); tNext(); return; }
+    const nl = BASE ? new BaseLayer('', Object.assign({ rel: st.rel, opacity: tLayer ? 0 : 1, minNativeZoom: BASE.minz, maxNativeZoom: BASE.maxz }, HIOPT()))
+                    : new HiLayer(Object.assign({ rel: st.rel, opacity: tLayer ? 0 : 1 }, HIOPT()));
+    drawInset();
     tLayer = nl; tLayers.push(nl); nl.addTo(map); nl.getContainer().style.transition = 'opacity .45s';
     nl.once('load', () => {
       if (tLayer !== nl) { map.removeLayer(nl); tLayers = tLayers.filter((l) => l !== nl); return; }
@@ -537,14 +678,14 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     map.getPane('p1').style.display = m === 'swipe' ? '' : 'none';
     if (m === 'season') { lay.sea.setUrl('data/season_' + season + '.jpg'); lay.sea.addTo(map); map.removeLayer(lay.onset); }
     else { map.removeLayer(lay.sea); if ($('lOnset').checked) lay.onset.addTo(map); }
-    applyBase(); clip(); drawKey(); drawTime(); drawInset(); syncView();
+    applyBase(); clip(); drawKey(); drawTime(); drawInset(); syncView(); syncFilm();
   }
   function setSeason(y) { }                                 // the Seasons map mode is retired: the yearly strip and the timeline carry it
   function goView(v) {
     if (v === '3d') { show3d(true); return; }
     show3d(false);
     if (v === 's2') { mode = 'swipe'; setBase('s2'); setMode('swipe'); }
-    else { mode = 'time'; if (META.wayback && base !== 'hi') { hiDown = false; hiOk = hiErr = 0; setBase('hi'); } setMode('time'); }
+    else { mode = 'time'; if ((BASE || META.wayback) && base !== 'hi') { hiDown = false; hiOk = hiErr = 0; setBase('hi'); } setMode('time'); }
   }
   const has3d = (s) => { const hi = s && HIRES[s.site_id]; return !!hi && Math.max(s.bbox[2] - s.bbox[0], s.bbox[3] - s.bbox[1]) * 10 <= 2 * hi.half_m; };
   function syncView() {
@@ -572,6 +713,12 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       const u = (k) => 'data/hires/' + cur.site_id + '_' + k + '.jpg';
       lay.hiB = L.imageOverlay(u(hi.b), b, { pane: 'p2', className: 'inset-img' }).addTo(map);
       lay.hiA = L.imageOverlay(u(hi.a), b, { pane: 'p1', className: 'inset-img' }).addTo(map);
+    }
+    if (hi && BASE && base === 'hi' && mode === 'time' && has3d(cur)) {
+      const steps = timeSteps(), d = steps[clamp(tIdx, 0, steps.length - 1)].date; let k = -1;
+      hi.frames.forEach((f, i) => { if (f.date <= d) k = i; }); if (tIdx >= steps.length - 1) k = hi.frames.length - 1;
+      const g = META.grid, b = [[(hi.cy - hi.half_m - g.ymin) / 10, (hi.cx - hi.half_m - g.xmin) / 10], [(hi.cy + hi.half_m - g.ymin) / 10, (hi.cx + hi.half_m - g.xmin) / 10]];
+      if (k >= 0) lay.hiB = L.imageOverlay('data/hires/' + cur.site_id + '_' + k + '.jpg', b, { pane: 'ins' }).addTo(map);
     }
     inset = on ? hi : null;
     if (cur && !curPt) {                                    // over a sharp frame the 10 m staircase is smoothed for display
@@ -606,7 +753,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
 
   /* =============================== queue =============================== */
   let triFilter = 'open';
-  function listed() {
+  function listed() { return view === 'd3' ? SITES.filter(has3d) : listed0(); }
+  function listed0() {
     const so = $('fSort').value, mn = +$('fSize').value, cf = $('fConf').value;
     const base = tierView === 'low' ? (SITES2 || []) : SITES;
     let r = base.filter((s) => triOf(s.site_id) === triFilter && s.area_m2 / 1e4 >= mn && (!cf || s.confidence === cf));
@@ -627,7 +775,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     const r = listed(), n = { open: 0, visit: 0, dismissed: 0 }, all = SITES.concat(SITES2 || []), nLow = (META.tiers.regrew || 0) + (META.tiers.bare_before || 0);
     (tierView === 'low' ? (SITES2 || []) : SITES).forEach((s) => { n[triOf(s.site_id)]++; });
     const nVisit = all.filter((s) => triOf(s.site_id) === 'visit').length;
-    $('railSum').innerHTML = T('rail_sum', { n: nf(SITES.length), ha: nf(META.metrics.confirmed_total_area_ha), n2: nf(nLow) });
+    $('railSum').innerHTML = view === 'd3' ? T('d3_rail', { n: SITES.filter(has3d).length }) : T('rail_sum', { n: nf(SITES.length), ha: nf(META.metrics.confirmed_total_area_ha), n2: nf(nLow) });
     $('tierConf').textContent = T('tier_conf') + ' ' + nf(SITES.length); $('tierLow').textContent = T('tier_low') + ' ' + nf(nLow);
     $('tierConf').setAttribute('aria-pressed', String(tierView === 'conf')); $('tierLow').setAttribute('aria-pressed', String(tierView === 'low'));
     document.querySelectorAll('#triSeg button').forEach((b) => { const t = b.dataset.t; b.textContent = T('tri_' + t) + ' ' + nf(n[t]); b.setAttribute('aria-pressed', String(t === triFilter)); });
@@ -644,7 +792,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     const cu = document.querySelector('#rows .row[aria-current="true"]'); if (cu && cu.scrollIntoView) cu.scrollIntoView({ block: 'nearest' });
     lay.sel.setLatLngs(ll(s)); lay.halo.setLatLngs(ll(s)); map.removeLayer(lay.ptSel); drawInset();
     if (doFly && !in3d) fly(s.bbox);
-    $('v3d').disabled = !HIRES[id]; $('v3d').title = HIRES[id] ? '' : T('d3_disabled'); syncView();
+    $('v3d').disabled = !HIRES[id]; $('v3d').title = HIRES[id] ? '' : T('d3_disabled'); syncView(); syncFilm();
     if (in3d) { if (has3d(s)) open3d(); else show3d(false); }
     if (low(s)) renderSheetLow(); else renderSheet();
     drawTime();
@@ -676,10 +824,10 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       '<div class="badges"><span class="badge review">' + T('requires_review') + '</span><span class="badge">' + T('b_low') + '</span><span class="badge">' + T('tn_' + s.tier) + '</span></div>' +
       '<p class="verdict">' + esc(T(rg ? 'verdict_regrew' : 'verdict_bare', { a: area(s.area_m2), p: dec(s.peak_post, 2) })) + '</p>' +
       '<div class="sec"><h3>' + T('next_h') + '</h3><div class="next"><b>' + ns[0] + '</b>' + fill(ns[1], { p: dec(s.peak_post, 2) }) + '<ul><li>' + T('ck_register') + '</li></ul></div></div>' +
-      '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '</div>' +
-      '<div class="sec"><h3>' + T('s2_h') + ' <span>10 ' + T('m') + '</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
-      '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div>' +
-      '<div class="sec"><h3>' + T('record_h') + '</h3><dl class="facts">' +
+      '<div class="sec" hidden><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '</div>' +
+      '<details class="more"><summary>' + T('s2_h') + '</summary><div class="sec"><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
+      '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div></details>' +
+      '<details class="more"><summary>' + T('record_h') + '</summary><div class="sec"><dl class="facts">' +
       [[T('f_status'), 'requires_review'], [T('f_tier'), T('tn_' + s.tier)], [T('f_area'), nf(s.area_m2) + ' ' + T('m') + '²'], [T('f_sam'), dec(s.sam_deg, 0) + '°'], [T('f_bright'), (s.d_bright >= 0 ? '+' : '−') + dec(Math.abs(s.d_bright), 2)],
        [T('f_road'), nf(s.dist_major_road_m) + ' ' + T('m')], [T('f_sensors'), s.sensors_used], [T('f_ll'), s.lat.toFixed(5) + ', ' + s.lon.toFixed(5)]]
         .map((f) => '<dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd>').join('') + '</dl><p class="small">' + esc(T(rg ? 'evidence_regrew' : 'evidence_bare', { n1: dec(s.ndvi_p1, 2), n2: dec(s.ndvi_p2, 2), p0: dec(s.peak_pre, 2), p1: dec(s.peak_post, 2) })) + '</p></div>';
@@ -718,7 +866,24 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   function yearsFig(pk) {
     return '<div class="years">' + YEARS.map((y, i) => '<figure data-y="' + y + '"><canvas width="132" height="132" data-yc="' + y + '"></canvas><figcaption>' + y + (pk ? ' <span class="dim">' + dec(pk[i], 2) + '</span>' : '') + '</figcaption></figure>').join('') + '</div>';
   }
+  function renderSheet3d() {
+    const s = cur, hi = HIRES[s.site_id], B = BUILD[s.site_id], br = brief(s.site_id), n = B && B.items ? B.items.length : 0, st = B && B.storeys;
+    $('sheet').innerHTML =
+      '<div class="who"><h2>' + s.site_id + '</h2><span class="of">' + area(s.area_m2) + '</span></div>' +
+      (br && br.likely ? '<p class="verdict">' + esc(br.likely.charAt(0).toUpperCase() + br.likely.slice(1)) + '.</p>' : '') +
+      '<p class="extra">' + T('d3_extra') + '</p>' +
+      '<div class="sec"><h3>' + T('d3_how_h') + '</h3><div class="how3d">' +
+      '<div><b>' + T('d3_l1') + '</b><span>' + T('d3_l1t', { n: hi.frames.length, a: fm(hi.frames[0].date), b: fm(hi.frames[hi.frames.length - 1].date) }) + '</span></div>' +
+      '<div><b>' + T('d3_l2') + '</b><span>' + T('d3_l2t') + '</span></div>' +
+      '<div><b>' + T('d3_l3') + '</b><span>' + (n ? T('d3_l3t', { n: n }) : T('d3_l3none')) + '</span></div>' +
+      '<div><b>' + T('d3_l4') + '</b><span>' + (n && st ? T('d3_l4t', { s: st, h: dec(st * 3.2, 0) }) : T('d3_l4none')) + '</span></div>' +
+      '</div></div>' +
+      '<p class="small" style="margin-top:16px"><button class="btn small" id="toQueue">' + T('d3_back') + '</button></p>';
+    $('toQueue').onclick = () => setView('queue');
+    $('sheet').scrollTop = 0; $('acts').innerHTML = '';
+  }
   function renderSheet() {
+    if (view === 'd3') return renderSheet3d();
     const s = cur, hi = HIRES[s.site_id], br = brief(s.site_id), ns = nextStep(s), sc = score(s), tot = sc.reduce((a, b) => a + b, 0), parts = T('parts');
     const r = listed(), pos = r.findIndex((x) => x.site_id === s.site_id);
     $('sheet').innerHTML =
@@ -732,19 +897,19 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       (hi ? '<div class="sec"><h3>' + T('sub_h') + ' <span>' + T('across', { w: 2 * hi.half_m }) + '</span></h3><div class="pair"><figure><canvas id="hA" width="400" height="400"></canvas><figcaption>' + T('captured', { d: fd(hi.frames[hi.a].date) }) + '</figcaption></figure>' +
         '<figure><canvas id="hB" width="400" height="400"></canvas><figcaption>' + T('captured', { d: fd(hi.frames[hi.b].date) }) + '</figcaption></figure></div>' +
         '<p class="small">' + T('sub_note', { p: esc(hi.frames.map((f) => f.provider).filter((v, i, a) => v && a.indexOf(v) === i).join(', ')) }) + (has3d(s) ? ' <button class="btn small" id="go3d">' + T('open3d') + '</button>' : '') + '</p></div>' : '') +
-      '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '</div>' +
-      '<div class="sec"><h3>' + T('s2_h') + ' <span>10 ' + T('m') + '</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
-      '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div>' +
+      '<div class="sec" hidden><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '</div>' +
+      '<details class="more"><summary>' + T('s2_h') + '</summary><div class="sec"><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
+      '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div></details>' +
       '<div class="sec"><h3>' + T('why_h', { r: s.priority_rank }) + ' <span>' + T('score_of', { s: dec(tot, 2) }) + '</span></h3><div class="stack" role="img">' + sc.map((v, i) => '<i style="width:' + (v * 100).toFixed(1) + '%;background:' + PCOL[i] + '"></i>').join('') + '</div>' +
       '<div class="stack-key">' + sc.map((v, i) => '<span><i style="background:' + PCOL[i] + '"></i>' + parts[i] + '<b>' + dec(v, 2) + '</b></span>').join('') + '</div>' +
       '<p class="small">' + esc(reason(s)) + '</p></div>' +
-      '<div class="sec"><h3>' + T('record_h') + '</h3><dl class="facts">' +
+      '<details class="more"><summary>' + T('record_h') + '</summary><div class="sec"><dl class="facts">' +
       [[T('f_status'), 'requires_review'], [T('f_area'), nf(s.area_m2) + ' ' + T('m') + '²'], [T('f_since'), fm(s.onset)], [T('f_span'), T('f_span_v', { a: fm(s.onset_from), b: fm(s.onset_to) })], [T('f_sam'), dec(s.sam_deg, 0) + '°'],
        [T('f_bright'), (s.d_bright >= 0 ? '+' : '−') + dec(Math.abs(s.d_bright), 2)], [T('f_road'), nf(s.dist_major_road_m) + ' ' + T('m')], [T('f_sensors'), s.sensors_used], [T('f_ll'), s.lat.toFixed(5) + ', ' + s.lon.toFixed(5)]]
         .map((f) => '<dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd>').join('') + '</dl><p class="small">' + esc(T('evidence', { n1: dec(s.ndvi_p1, 2), n2: dec(s.ndvi_p2, 2), p1: dec(s.peak_post, 2) }) + (s.confidence === 'uncertain' ? T('evidence_unc') : '')) + '</p></div>';
     $('sheet').scrollTop = 0;
     $('prevS').onclick = () => stepSite(-1); $('nextS').onclick = () => stepSite(1);
-    if (hi && $('go3d')) $('go3d').onclick = () => show3d(true);
+    if (hi && $('go3d')) $('go3d').onclick = () => setView('d3');
     $('sheet').querySelectorAll('.years figure').forEach((f) => { f.style.cursor = 'pointer'; f.onclick = () => { show3d(false); setSeason(+f.dataset.y); }; });
     renderActs(); drawChips(); markYears();
   }
@@ -834,7 +999,9 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     if (pk) YEARS.forEach((y, i) => { const a = X(day(y + '-03-01')), b = X(day(y + '-10-31')), yy = Y(clamp(pk[i], -0.05, 0.95)); g += '<line x1="' + a + '" x2="' + b + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (pk[i] >= 0.45 ? field : soil) + '" stroke-width="4" stroke-linecap="round" opacity="0.85"/>'; });
     let path = '', dots = '';
     for (let i = 0; i < D.length; i++) { if (vals[i] == null) continue; const x = X(day(D[i])).toFixed(1), y = Y(clamp(vals[i] / 100, -0.05, 0.95)).toFixed(1); path += (path ? 'L' : 'M') + x + ' ' + y; dots += '<circle cx="' + x + '" cy="' + y + '" r="2.1"/>'; }
-    g += '<path d="' + path + '" fill="none" stroke="' + ink + '" stroke-width="1" opacity="0.4"/><g fill="' + ink + '">' + dots + '</g>';
+    const mA = path.match(/^M([\d.]+)/), mB = path.match(/L([\d.]+) [\d.-]+$/);
+    if (mA && mB) g += '<path d="' + path + 'L' + mB[1] + ' ' + Y(0) + 'L' + mA[1] + ' ' + Y(0) + 'Z" fill="' + field + '" opacity="0.28"/>';
+    g += '<path d="' + path + '" fill="none" stroke="' + field + '" stroke-width="1.4"/><g fill="' + ink + '" opacity="0.55">' + dots + '</g>';
     [[META.p1, T('first_image')], [META.p2, T('second_image')]].forEach((p) => { const x = X(day(p[0])); g += '<line x1="' + x + '" x2="' + x + '" y1="' + (PT - 4) + '" y2="' + (h - PB) + '" stroke="' + ink + '" stroke-width="1.2" stroke-dasharray="5 3"/><text x="' + (x + 4) + '" y="' + (PT + 8) + '" font-size="12" fill="' + ink + '">' + p[1] + '</text>'; });
     if (cur && !low(cur)) {
       const a = X(day(cur.onset_from)), b = X(day(cur.onset_to)), x = X(day(cur.onset));
@@ -850,7 +1017,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   let in3d = false, g3 = null, playId = 0;
   function show3d(on) {
     if (on && !has3d(cur)) return;
-    in3d = on; if (on) tStop(); syncView();
+    in3d = on; if (on) tStop(); syncView(); syncFilm();
     $('scene3d').style.display = on ? 'block' : 'none'; $('map').style.visibility = on ? 'hidden' : '';
     $('vMap').setAttribute('aria-pressed', String(!on)); $('v3d').setAttribute('aria-pressed', String(on));
     $('segImg').style.display = on ? 'none' : ''; $('segBase').style.display = (on || !META.wayback) ? 'none' : ''; $('seg3d').style.display = on ? '' : 'none'; $('seg3o').style.display = on ? '' : 'none';
@@ -1034,16 +1201,27 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   /* =============================== views =============================== */
   function setView(v, keep) {
     view = v;
-    [['navQueue', 'queue'], ['navCheck', 'check'], ['navBench', 'bench'], ['navMethod', 'method']].forEach((n) => { if (n[1] === v) $(n[0]).setAttribute('aria-current', 'page'); else $(n[0]).removeAttribute('aria-current'); });
+    document.body.dataset.view = v;
+    [['navQueue', 'queue'], ['navD3', 'd3'], ['navBench', 'bench'], ['navBench', 'check'], ['navMethod', 'method']].forEach((n) => { if (n[1] === v) $(n[0]).setAttribute('aria-current', 'page'); else if (!(n[0] === 'navBench' && (v === 'bench' || v === 'check'))) $(n[0]).removeAttribute('aria-current'); });
     const pg = v === 'method' || v === 'bench'; $('work').style.display = pg ? 'none' : ''; $('page').style.display = pg ? 'block' : 'none';
-    $('railQueue').style.display = v === 'queue' ? 'flex' : 'none'; $('railCheck').style.display = v === 'check' ? 'flex' : 'none';
+    $('railQueue').style.display = (v === 'queue' || v === 'd3') ? 'flex' : 'none'; $('railCheck').style.display = v === 'check' ? 'flex' : 'none';
     if (pg) { tStop(); if (v === 'bench') renderBench(); else renderPage(); $('page').scrollTop = 0; return; }
     map.invalidateSize(); clip();
     if (v === 'check' && !keep) selectPoint(curPt ? curPt.point_id : 'VAL-08', true);
-    if (v === 'queue') { if (map.hasLayer(lay.ptSel)) map.removeLayer(lay.ptSel); if (!cur) select(SITES[0].site_id, false); }
+    if (v === 'd3') {
+      if (map.hasLayer(lay.ptSel)) map.removeLayer(lay.ptSel); curPt = null; tierView = 'conf';
+      const s = has3d(cur) ? cur : (has3d(byId['CHG-0002']) ? byId['CHG-0002'] : SITES.filter(has3d)[0]);
+      renderRows(); if (s) { select(s.site_id, false); show3d(true); }
+      return;
+    }
+    if (in3d) show3d(false);
+    if (v === 'queue') {
+      if (map.hasLayer(lay.ptSel)) map.removeLayer(lay.ptSel); if (map.hasLayer(lay.pts)) { map.removeLayer(lay.pts); $('lPts').checked = false; }
+      curPt = null; renderRows(); setTimeout(() => { map.invalidateSize({ animate: false }); if (!cur) select(SITES[0].site_id, false); else select(cur.site_id, true); }, 0);
+    }
   }
   function bind() {
-    $('navQueue').onclick = () => setView('queue'); $('navCheck').onclick = () => setView('check'); $('navMethod').onclick = () => setView('method'); $('navBench').onclick = () => setView('bench');
+    $('navQueue').onclick = () => setView('queue'); $('navCheck').onclick = () => setView('check'); $('navMethod').onclick = () => setView('method'); $('navBench').onclick = () => setView('bench'); $('navD3').onclick = () => setView('d3');
     document.querySelectorAll('.lang button').forEach((b) => { b.onclick = () => applyLang(b.dataset.l); });
     $('rows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (!b) return; if (b.id === 'moreRows') { rowLimit += 250; renderRows(); return; } select(b.dataset.id, true); });
     $('tierConf').onclick = () => setTier('conf'); $('tierLow').onclick = () => setTier('low');
@@ -1089,13 +1267,14 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       '<h1>' + T('bn_h1') + '</h1><p class="lead">' + T('bn_lead') + '</p>' +
       '<div style="overflow-x:auto"><table class="bench"><tr><th>' + T('bn_th_m') + '</th><th class="num">' + T('bn_th_sites') + '</th><th>' + T('bn_th_area') + '</th><th class="num">' + T('bn_th_sup') + '</th><th class="num">' + T('bn_th_fp') + '</th><th class="num">' + T('bn_th_miss') + '</th><th class="num">' + T('bn_th_ok') + '</th><th class="num">' + T('bn_th_unc') + '</th></tr>' +
       B.methods.map(row).join('') + '</table></div>' +
-      '<p class="small">' + T('bn_caveat', { n: B.n_validation }) + '</p>' +
+      '<p class="small">' + T('bn_caveat', { n: B.n_validation }) + '</p><p style="margin-top:12px"><button class="btn" id="toCheck">' + T('bn_points') + '</button></p>' +
       '<h2>' + T('bn_read_h') + '</h2><ul class="plain">' + T('bn_read').map((x) => '<li>' + x + '</li>').join('') + '</ul>' +
       '<h2>' + T('bn_fair_h') + '</h2><p>' + T('bn_fair', { a: dec(B.thresholds.ndvi_drop, 2), b: dec(B.thresholds.cva, 3), c: dec(B.thresholds.sam_deg, 0) }) + '</p>' +
       '<h2>' + T('bn_ai_h') + '</h2><div style="overflow-x:auto"><table><tr>' + T('bn_ai_th').map((x) => '<th>' + x + '</th>').join('') + '</tr>' + T('bn_ai').map((r) => '<tr>' + r.map((c) => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>' +
       '<h2>' + T('bn_speed_h') + '</h2><table><tr>' + T('bn_speed_th').map((x) => '<th>' + x + '</th>').join('') + '</tr>' + T('bn_speed').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>' +
       '<p class="small">' + T('bn_speed_note') + '</p>' +
       '<h2>' + T('bn_repro_h') + '</h2><p>' + T('bn_repro') + '</p>';
+    if ($('toCheck')) $('toCheck').onclick = () => setView('check');
   }
   function renderPage() {
     const f = META.funnel, P = META.params, val = POINTS.filter((p) => p.split === 'validation'), n = (c) => val.filter((p) => p.category === c).length;
@@ -1108,6 +1287,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       '<h1>' + T('m_h1', { n: N }) + '</h1><p class="lead">' + T('m_lead', { n: N }) + '</p>' +
       '<div class="prop"><div class="barr" role="img"><i style="width:' + share.toFixed(1) + '%"></i></div><div class="lab"><span>' + T('m_bar_l', { ha: nf(f.confirmed_area_ha), n: nf(f.confirmed_sites) }) + '</span><span style="text-align:right">' + T('m_bar_r', { ha: nf(f.two_date_area_ha), n: nf(f.two_date_sites) }) + '</span></div></div>' +
       '<h2>' + T('m_how') + '</h2><div class="steps">' + st.map((x, i) => '<div><b>' + x[0] + '</b><span>' + fill(x[1], pv) + '</span><em>' + fill(x[2], { n: stepN[i] }) + '</em></div>').join('') + '</div>' +
+      '<h2>' + T('m_bound_h') + '</h2><p>' + T('m_bound_lead') + '</p><div class="bound">' + T('m_bound').map((r, i, a) => '<div' + (i === a.length - 1 ? ' class="no"' : '') + '><b>' + r[0] + '</b><span>' + r[1] + '</span></div>').join('') + '</div>' +
+      '<h2>' + T('bn_ai_h') + '</h2><div style="overflow-x:auto"><table><tr>' + T('bn_ai_th').map((x) => '<th>' + x + '</th>').join('') + '</tr>' + T('bn_ai').map((r) => '<tr>' + r.map((c) => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>' +
       '<h2>' + T('m_dossier_h') + '</h2><p>' + T('m_dossier', { n: N }) + '</p>' +
       '<h2>' + T('m_check_h') + '</h2><p>' + T('m_check_1', { a: n(CATS[0]), b: n(CATS[1]), c: n(CATS[2]), d: n(CATS[3]), e: n(CATS[4]) }) + '</p><p>' + T('m_check_2', { a: val.filter((p) => p.cat1 === CATS[0]).length, c: val.filter((p) => p.cat1 === CATS[2]).length }) + '</p>' +
       '<div style="overflow-x:auto"><table><tr><th>' + T('th_point') + '</th><th>' + T('th_ref') + '</th><th>' + T('argus') + '</th><th>' + T('th_cat') + '</th><th>' + T('th_reading') + '</th></tr>' +

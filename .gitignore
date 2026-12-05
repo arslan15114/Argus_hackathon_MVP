@@ -6,3 +6,5 @@ __pycache__/
 # sub-metre frames (Esri World Imagery) are fetched by src/site_assets.py, not redistributed here
 app/data/hires/
 app/data/hires.json
+app/data/base/
+app/data/base.json

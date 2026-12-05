@@ -10,3 +10,5 @@ Dockerfile
 .dockerignore
 app/data/hires/
 app/data/hires.json
+app/data/base/
+app/data/base.json

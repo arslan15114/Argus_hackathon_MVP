@@ -29,7 +29,7 @@ usage() {
 Argus: construction change review queue for the New Tashkent pilot area.
 
   serve                 dashboard on port 8000 (default command)
-  frames [N] [--force]  download the sub-metre frames for the top N sites (default 60); needed for the 3D site view
+  frames [N] [--force]  download the sharp imagery once: frames of the top N sites (3D dossier) and the basemap of the whole area
   pipeline              full run from the data pack: time series, cube, features, detection, evidence, dashboard data
   detect                detection and dashboard data only (about a minute; needs the cube from "pipeline")
   inspect LAT LON       rule trace and figure for any point of the pilot area (needs the cube)
@@ -54,8 +54,10 @@ case "$cmd" in
   serve)
     [ -f app/data/meta.json ] || fail "app/data/meta.json is missing: the dashboard data is not there."
     n=$(frame_count)
-    if [ "$n" -gt 0 ]; then say "sub-metre frames: $n (3D site view available)"
-    else say "sub-metre frames: none yet. The 3D site view appears after:  docker compose run --rm frames"; fi
+    if [ "$n" -gt 0 ]; then say "sub-metre frames: $n (3D dossier available)"
+    else say "sub-metre frames: none yet. They arrive with:  docker compose run --rm frames"; fi
+    if [ -f app/data/base.json ]; then say "sharp basemap: present (the map needs no internet)"
+    else say "sharp basemap: not yet. Until the frames job finishes the map uses online tiles, or Sentinel-2 when offline"; fi
     say "dashboard: http://localhost:${ARGUS_PUBLIC_PORT:-$PORT}   (EN / RU / UZ)"
     touch /tmp/argus.serving
     exec python -m http.server "$PORT" --bind 0.0.0.0 --directory app
@@ -74,18 +76,21 @@ case "$cmd" in
     done
     have=$(frame_count)
     if [ "$have" -gt 0 ] && [ "$force" -eq 0 ]; then
-      say "sub-metre frames already present ($have files). Use 'frames --force' to download again."
-      exit 0
+      say "sub-metre frames already present ($have files)."
+    else
+      say "downloading sub-metre frames for the top $n_top sites (Esri World Imagery archive), a few minutes"
+      python src/site_assets.py "$n_top" --no-series
+      have=$(frame_count)
+      if [ "$have" -eq 0 ]; then
+        rm -f "$FRAMES_INDEX"
+        fail "no frames were downloaded. Check the internet connection and run 'docker compose run --rm frames' again.
+        The dashboard works without them on the Sentinel-2 images; the sharp map and the 3D dossier are missing."
+      fi
+      say "frames: $have."
     fi
-    say "downloading sub-metre frames for the top $n_top sites (Esri World Imagery archive), a few minutes"
-    python src/site_assets.py "$n_top" --no-series
-    have=$(frame_count)
-    if [ "$have" -eq 0 ]; then
-      rm -f "$FRAMES_INDEX"
-      fail "no frames were downloaded. Check the internet connection and run 'docker compose run --rm frames' again.
-        The dashboard works without them; only the sub-metre pair and the 3D site view are missing."
-    fi
-    say "done: $have frames. Reload the dashboard page."
+    say "sharp basemap of the whole area on five dates (about 150 MB, a few minutes the first time)"
+    if [ "$force" -eq 1 ]; then python src/basemap.py --force; else python src/basemap.py; fi
+    say "done. Reload the dashboard page."
     ;;
 
   pipeline)

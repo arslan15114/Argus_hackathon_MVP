@@ -56,7 +56,7 @@ Open `http://localhost:8000`. The interface is in English, Russian and Uzbek (sw
 | Service | What it does |
 |---|---|
 | `argus` | Serves the dashboard with the results committed in this repository. Works offline. |
-| `frames` | One-shot job: downloads the sub-metre frames of the top 60 sites (296 frames, several minutes, needs the internet once) to `app/data/hires/`, then exits. They power the sub-metre pair and the 3D site view; reload the page when the job says `done`. On later starts it finds the frames and exits at once. |
+| `frames` | One-shot job, needs the internet once (about 15 minutes, 210 MB): downloads the sub-metre frames of the top 60 sites (3D dossier) and a sharp basemap of the whole area on five dates, 2022 to 2026, then exits. Afterwards the map is sharp, switches dates instantly and needs no internet. On later starts it finds the files and exits at once. |
 
 To re-run the method inside the container, unpack the challenge data pack to `data/uzspace_ch2_new_tashkent_pack/` and use:
 
@@ -119,12 +119,15 @@ All files are in [`outputs/`](outputs/):
 
 ### Dashboard ([`app/`](app/), static, no server-side code)
 
-- **Three views, one switch.** *Timelapse* (default) plays the same place through ten dated releases of the sub-metre archive, 2022 to 2026. *Sentinel-2: before / after* shows the two images the detection used, at 10 m, with a divider. *3D* opens the site dossier.
-- **Sharp everywhere.** The timelapse imagery is the Esri World Imagery archive (sub-metre, online), warped tile by tile onto the UTM grid of the detection. It is for display only: detection uses Sentinel-2. Without the internet the timelapse falls back to the two Sentinel-2 images and lays the stored sub-metre frame of the selected site on top.
+- **Queue.** The working screen: the ranked list, the map and the site card.
+- **Timelapse** (default map view). The same place on five dates, 2022 to 2026, as a film strip under the map; one click or *Play* changes the date. The imagery is a sharp basemap of the whole area (Esri World Imagery archive, 2.5 m per pixel) that `src/basemap.py` stores locally once, so the map needs no internet and nothing has to load when the date changes. It is for display only: detection uses Sentinel-2. If the local basemap is missing the map uses online tiles, and offline it falls back to the two Sentinel-2 images.
+- **Sentinel-2: before / after.** The two images the detection used, at 10 m, with a divider.
+- **3D dossier.** Its own tab, marked as an extra visualisation, with a card that says which layer is a fact and which is an estimate.
+- **How it works.** The four steps, how a site outline appears (no neural network draws it), the models used, parameters and limits.
 - **Timeline.** Under the map: the NDVI series of the selected site, the seasonal peaks the rule uses, both image dates and the dated onset. 
 - **Queue.** Confirmed sites and the lower-priority tier, each with a five-bar glyph of its yearly peaks, filters, keyboard stepping (`J`/`K`).
-- **Dossier.** A one-sentence verdict, a suggested next step (rule-based), an AI reading of the sub-metre frames (top 60), before/after imagery with capture dates, the score composition and the record.
-- **Site in 3D (the 4D dossier).** For the top 60 sites: every sub-metre capture since 2022 (usually five dates) as the ground of a 3D scene that can be stepped through or played in time, the surroundings dimmed, the site boundary raised as a lit outline, and structure footprints raised where they were outlined. Queue rows of these sites carry a one-word tag from the AI reading (buildings, earthworks, road, farmland).
+- **Site card.** A one-sentence verdict, a suggested next step (rule-based), an AI reading of the sub-metre frames (top 60), before/after imagery with capture dates, the score composition and the record.
+- **What the 3D shows.** For 59 of the top 60 sites: every sub-metre capture since 2022 (usually five dates) as the ground of a 3D scene that can be stepped through or played in time, the surroundings dimmed, the site boundary raised as a lit outline, and structure footprints raised where they were outlined. Queue rows of these sites carry a one-word tag from the AI reading (buildings, earthworks, road, farmland).
 - **Triage.** *Plan a visit* / *Not construction* with a note, kept in the browser; *Export visit list* writes a CSV for the field team. The exported `status` is always `requires_review`.
 - **Sample check.** All 34 reference points with their evidence sheets and our reading of each.
 - **Benchmarks.** A separate page: the table below, the AI components and the measured run times.
@@ -303,6 +306,7 @@ No personal data, no owner information, no approval records.
 
 ## Documents for the team
 
+- [`docs/HOW_IT_WORKS_RU.md`](docs/HOW_IT_WORKS_RU.md): how outlines, the 3D dossier, the models and the benchmarks work, in plain Russian.
 - [`docs/DEFENSE_QA_EN.md`](docs/DEFENSE_QA_EN.md): short answers to the questions the jury is likely to ask.
 - [`docs/DEFENSE_QA_RU.md`](docs/DEFENSE_QA_RU.md): the same in Russian, in more detail.
 - [`docs/SUBMISSION_CHECKLIST_RU.md`](docs/SUBMISSION_CHECKLIST_RU.md): what the challenge requires and what is left to do.
