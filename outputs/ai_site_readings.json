@@ -1,0 +1,362 @@
+{
+ "CHG-0001": {
+  "seen": "Irrigated cropland across the whole frame in Aug 2022. By Sep 2025 a grid of new roads divides the land into plots, with several large building complexes under construction, including one round domed structure; most other plots are bare or fallow.",
+  "likely": "large new urban district under construction",
+  "check": "Confirm which plots have active building work and how far the new road grid extends beyond this frame.",
+  "kind": "buildings"
+ },
+ "CHG-0002": {
+  "seen": "Ploughed field in Feb 2023. By Nov 2025 the western half holds rows of multi-storey apartment blocks with internal streets, and the eastern half is bare excavated ground with earth mounds.",
+  "likely": "multi-storey residential construction",
+  "check": "Check whether the western blocks are finished and what is planned for the excavated eastern part.",
+  "kind": "buildings"
+ },
+ "CHG-0003": {
+  "seen": "Rough grass and gullied ground south of a runway in Nov 2022. By Nov 2025 the area is bare graded earth with vehicle tracks, orange spoil at the west end and a new walled road along the northern edge.",
+  "likely": "site grading and earthworks",
+  "check": "Verify whether grading is still under way and what the cleared ground is being prepared for.",
+  "kind": "earthworks"
+ },
+ "CHG-0004": {
+  "seen": "Grass field beside a tree-lined stream in Nov 2022. By Sep 2025 the field is bare graded soil with spoil mounds, and a new paved road runs along its south-east edge.",
+  "likely": "site grading beside a new road",
+  "check": "Check whether the bare ground is leftover road works or preparation for a separate build.",
+  "kind": "earthworks"
+ },
+ "CHG-0005": {
+  "seen": "Open grass with a tree-lined ditch in Feb 2023. By Nov 2025 a walled site holds a large framed building under construction, a long blue-roofed shed at the north end and stockpiled materials on bare ground.",
+  "likely": "large building under construction",
+  "check": "Confirm what the framed building is and whether work is active on the bare eastern part.",
+  "kind": "buildings"
+ },
+ "CHG-0006": {
+  "seen": "Disturbed ground with grass patches and tracks in Feb 2023. By Nov 2025 a large sunken pit holds dark green vegetation and standing water, ringed by bare earth, with trucks and excavators parked along its south-east side.",
+  "likely": "excavation pit with standing water",
+  "check": "Check whether the pit is being dug deeper, drained or filled, and what it is for.",
+  "kind": "earthworks"
+ },
+ "CHG-0007": {
+  "seen": "Grass strip with young tree rows between a highway and an industrial compound in Feb 2023. By Nov 2025 it is walled bare ground with a row of low roofless structures under construction along the highway side.",
+  "likely": "low-rise building construction",
+  "check": "Confirm what the row of structures is and whether the empty western yard is also being built on.",
+  "kind": "buildings"
+ },
+ "CHG-0008": {
+  "seen": "A field boundary between crop plots in Mar 2023. By Sep 2025 a wide strip of bare graded ground runs east to west across the fields toward disturbed ground near the river.",
+  "likely": "new road or canal corridor",
+  "check": "Verify whether the strip is a road or a canal and whether it continues to the river.",
+  "kind": "road"
+ },
+ "CHG-0009": {
+  "seen": "Green meadow with a patch of small heaps in Feb 2023. By Nov 2025 the north part has a concrete slab and two foundation grids, and the south part is bare ground covered with rows of dumped soil or gravel piles.",
+  "likely": "building foundations and fill dumping",
+  "check": "Check what is being built on the foundations and whether the dumped piles are for further levelling.",
+  "kind": "buildings"
+ },
+ "CHG-0010": {
+  "seen": "Dense green crop field in Mar 2023. In Sep 2025 the same field is bare tan soil marked by a regular grid of short rows and evenly spaced cross lines. No buildings or machinery are visible.",
+  "likely": "bare field with regular grid, purpose unclear",
+  "check": "Check on site whether the grid is crop rows, irrigation strips or marking out for an installation.",
+  "kind": "unclear"
+ },
+ "CHG-0011": {
+  "seen": "Partly grassed plot between a village road and a river channel in Mar 2023. By Sep 2025 the whole plot is levelled bare ground, with two long parallel concrete strips laid in the northern part.",
+  "likely": "site levelling with first concrete strips",
+  "check": "Verify what the concrete strips are for and whether more building work has started.",
+  "kind": "earthworks"
+ },
+ "CHG-0012": {
+  "seen": "A field edge between orchard and ploughed land in Feb 2023. By Nov 2025 a narrow paved strip with a dark channel or wall along it runs through the field and turns south toward nearby buildings.",
+  "likely": "new paved lane or lined channel",
+  "check": "Confirm whether this is an access road or a lined water channel and where it leads.",
+  "kind": "road"
+ },
+ "CHG-0013": {
+  "seen": "Crop fields at the village edge in Feb 2023. By Nov 2025 the western part holds rows of roofed attached houses, and the eastern part has three long rows of similar buildings partly roofed beside bare ground with earth mounds.",
+  "likely": "low-rise terraced housing construction",
+  "check": "Check how complete the eastern rows are and whether building will spread onto the bare ground beside them.",
+  "kind": "buildings"
+ },
+ "CHG-0014": {
+  "seen": "Ploughed cropland beside a housing area in Nov 2022. By Nov 2025 the plot is levelled bare ground crossed by vehicle tracks, with rows of dumped soil piles on the east side and a rectangular fill pad in the west.",
+  "likely": "site grading and fill dumping",
+  "check": "Verify whether fill is still being brought in and what the levelled plot is being prepared for.",
+  "kind": "earthworks"
+ },
+ "CHG-0015": {
+  "seen": "Green grass beside a highway in Feb 2023. By Nov 2025 the outline and the wider area around it are levelled bare earth, with two earthmoving machines at work and a new road along the south side.",
+  "likely": "site grading and earthworks",
+  "check": "Check how far the levelled area extends and what is planned on it.",
+  "kind": "earthworks"
+ },
+ "CHG-0016": {
+  "seen": "Orchard rows in Feb 2023. By Nov 2025 the trees are gone and the outline is covered by grey mounds of dumped soil or rubble, with bare ground and vehicle tracks around it.",
+  "likely": "soil or rubble dumping on cleared orchard land",
+  "check": "Verify what material is being dumped, whether dumping continues, and whether building work is starting.",
+  "kind": "earthworks"
+ },
+ "CHG-0017": {
+  "seen": "Grass, small plots and scattered sheds north of an airfield apron in Feb 2023. By Nov 2025 a large roofed building complex, a hangar-sized building, new apron paving and access roads stand on graded ground.",
+  "likely": "large airport building complex and apron expansion",
+  "check": "Verify which buildings are complete, what they are used for, and whether work continues on the bare ground.",
+  "kind": "buildings"
+ },
+ "CHG-0018": {
+  "seen": "Green crop field in Feb 2023. By Nov 2025 the field is bare and a long excavated trench holding water, with spoil banks on both sides, runs diagonally through the outline.",
+  "likely": "trench excavation and site grading",
+  "check": "Verify the purpose of the trench, such as foundations, a canal or utilities, and whether work is ongoing.",
+  "kind": "earthworks"
+ },
+ "CHG-0019": {
+  "seen": "Orchard beside a highway in Aug 2022. By Sep 2025 the trees in a strip along the road are removed and the ground is bare, levelled soil with parallel tillage or grading lines. No structures visible.",
+  "likely": "orchard removal, no construction visible",
+  "check": "Verify whether the cleared strip is being replanted or prepared for building or road widening.",
+  "kind": "agriculture"
+ },
+ "CHG-0020": {
+  "seen": "Orchard in Feb 2023. By Nov 2025 a large glass-roofed building, a walled yard of bare ground with materials, and paved paths with small buildings at the west end occupy the outline.",
+  "likely": "greenhouse-type building and walled compound construction",
+  "check": "Verify what the glass-roofed building is and whether work in the walled yard to the north is still ongoing.",
+  "kind": "buildings"
+ },
+ "CHG-0021": {
+  "seen": "Ploughed field and part of a small farmstead in Nov 2022. By Nov 2025 the ground is stripped and levelled into a long graded strip with trucks and machinery on it, and a new paved road runs just to the north.",
+  "likely": "site grading and earthworks",
+  "check": "Verify what the levelled strip is for, such as a road or building plot, and whether work is ongoing.",
+  "kind": "earthworks"
+ },
+ "CHG-0022": {
+  "seen": "Rows of young trees and rough vegetation in Nov 2022. By Nov 2025 the trees are gone and the outline is one uniform bare field with tillage lines. No buildings, machinery or earthworks visible.",
+  "likely": "orchard or crop removal, no construction visible",
+  "check": "Verify whether the land is still farmed or has been cleared ahead of building work.",
+  "kind": "agriculture"
+ },
+ "CHG-0023": {
+  "seen": "Rough open ground with patchy vegetation and tracks in Feb 2023. By Nov 2025 foundation grids and steel or concrete frames under construction cover the outline, with more framed structures to the east.",
+  "likely": "building construction in progress, type unclear",
+  "check": "Verify what is being built, how many structures are planned, and how far the works extend east.",
+  "kind": "buildings"
+ },
+ "CHG-0024": {
+  "seen": "Green fields and a vegetated strip north of a highway in Feb 2023. By Nov 2025 the strip is bare graded ground, the eastern field holds large new multi-storey buildings and open construction ground, and the western block has a new building compound.",
+  "likely": "multi-storey building construction and roadside grading",
+  "check": "Verify which buildings are finished, what remains under construction, and whether the roadside strip is being widened or landscaped.",
+  "kind": "buildings"
+ },
+ "CHG-0025": {
+  "seen": "Green yard between buildings in Mar 2023. By Sep 2025 the ground is bare and two blocks of low gridded walls or foundation cells stand inside the outline.",
+  "likely": "early-stage building construction",
+  "check": "Confirm what is being built on the two gridded blocks and whether work is still under way.",
+  "kind": "buildings"
+ },
+ "CHG-0026": {
+  "seen": "Tilled cropland in Mar 2023. By Sep 2025 a broad bare graded band with an excavated channel crosses the fields, with vehicle tracks and several patches of dumped soil mounds.",
+  "likely": "large-scale earthworks and soil dumping",
+  "check": "Verify the purpose of the graded band and channel, where the dumped soil comes from, and whether work is ongoing.",
+  "kind": "earthworks"
+ },
+ "CHG-0027": {
+  "seen": "Field edge and a tree line beside an orchard in Nov 2022. By Nov 2025 a new paved road runs through the outline, the orchard is cleared to bare field, and a small yard with vehicles sits east of the road.",
+  "likely": "new road corridor",
+  "check": "Verify the road is complete, how far it extends, and what the vehicle yard beside it is used for.",
+  "kind": "road"
+ },
+ "CHG-0028": {
+  "seen": "Green crop field in Mar 2023. By Sep 2025 nearly the whole field is bare disturbed ground with vehicle tracks, large areas of dumped soil mounds, and a long narrow water-filled channel.",
+  "likely": "site grading and soil dumping",
+  "check": "Verify the source of the dumped soil, the purpose of the channel, and whether construction is planned or starting.",
+  "kind": "earthworks"
+ },
+ "CHG-0029": {
+  "seen": "Grassy plots with a long shed on the east edge in Nov 2022. By Nov 2025 the ground is bare soil with furrow lines, the shed is gone, and graded tracks and machinery sit just east. No new buildings visible.",
+  "likely": "land clearing, possible site preparation",
+  "check": "Verify whether the cleared land is being prepared for building and what the machinery to the east is doing.",
+  "kind": "earthworks"
+ },
+ "CHG-0030": {
+  "seen": "Grass with small structures beside an aircraft apron in Nov 2022. By Nov 2025 the area is excavated bare earth with trenches, spoil heaps, a small new building on the west edge and rows of parked vehicles or stacked materials.",
+  "likely": "excavation and site preparation on airfield land",
+  "check": "Verify what is being built in the excavated area and whether excavation is still in progress.",
+  "kind": "earthworks"
+ },
+ "CHG-0031": {
+  "seen": "Grass verge along the north side of the highway in Feb 2023. By Nov 2025 the highway is wider with fresh dark asphalt and the verge strip is bare or paved.",
+  "likely": "highway widening and resurfacing",
+  "check": "Confirm the road widening is complete and whether the remaining bare strip is being landscaped or built on.",
+  "kind": "road"
+ },
+ "CHG-0032": {
+  "seen": "Rough vegetated strip between a tree-lined channel and a curved road in Feb 2023. By Nov 2025 it is bare graded ground with a track along it, beside a widened road with a new paved footpath.",
+  "likely": "site grading and earthworks beside a widened road",
+  "check": "Verify whether grading is ongoing and what the cleared strip is being prepared for.",
+  "kind": "earthworks"
+ },
+ "CHG-0033": {
+  "seen": "Green verge and field edge along the north side of the highway in Feb 2023. By Nov 2025 the highway is wider with fresh dark asphalt covering most of the outlined strip.",
+  "likely": "highway widening and resurfacing",
+  "check": "Confirm the widening is finished and how far the new carriageway extends into the adjoining plots.",
+  "kind": "road"
+ },
+ "CHG-0034": {
+  "seen": "Open ploughed field in Mar 2023. By Sep 2025 a grid of about twenty large dark rectangular covered blocks, resembling net-covered growing houses or lined ponds, fills the site with straight tracks between them.",
+  "likely": "net-covered growing blocks or lined ponds",
+  "check": "Identify what the dark rectangular blocks are and whether more are being added to the west.",
+  "kind": "unclear"
+ },
+ "CHG-0035": {
+  "seen": "Dense green crop field in Aug 2022. In Sep 2025 the outlined patch is still a field with thinner, partly dry vegetation and no structures, though heaps of dumped earth lie close by to the south and west.",
+  "likely": "crop change, no construction visible in outline",
+  "check": "Check whether the earth heaps south of the outline are spreading into this field.",
+  "kind": "agriculture"
+ },
+ "CHG-0036": {
+  "seen": "Green crop field in Mar 2023. By Sep 2025 the strip is bare graded ground with rows of small earth heaps and a dark rectangular levelled area along its south edge.",
+  "likely": "site grading and earthworks",
+  "check": "Verify what the levelled strip and earth heaps are for and whether work is still under way.",
+  "kind": "earthworks"
+ },
+ "CHG-0037": {
+  "seen": "Orchard or nursery rows in Feb 2023. By Nov 2025 the trees are gone, replaced by a grid of small earth mounds in the west, a large spoil heap in the east and new terraced houses in the north-east corner.",
+  "likely": "terraced housing construction with earthworks",
+  "check": "Confirm whether the housing rows are being extended across the cleared ground and the spoil heap area.",
+  "kind": "buildings"
+ },
+ "CHG-0038": {
+  "seen": "Houses with gardens along a road in Nov 2022. By Nov 2025 most are gone and the ground is bare and graded, with a new walled paved strip to the north-west and machinery on site.",
+  "likely": "building clearance and site grading",
+  "check": "Verify what is planned on the cleared ground and whether the remaining house to the south is affected.",
+  "kind": "earthworks"
+ },
+ "CHG-0039": {
+  "seen": "Green cropland in Mar 2023. By Sep 2025 a new straight surfaced corridor about 1 km long cuts diagonally across the fields to the river bank, with vehicles visible on it.",
+  "likely": "new road corridor",
+  "check": "Confirm whether this is a road or rail line and whether a river crossing is under construction at its south end.",
+  "kind": "road"
+ },
+ "CHG-0040": {
+  "seen": "Orchard rows in Feb 2023. By Nov 2025 a large finished building complex with flat roofs and a paved courtyard with a pool or fountain covers the whole outline.",
+  "likely": "large building complex, apparently complete",
+  "check": "Confirm the building's use and whether any further construction is under way around it.",
+  "kind": "buildings"
+ },
+ "CHG-0041": {
+  "seen": "Tilled field strip with faint green cover beside a road junction in Nov 2022. In Sep 2025 the same strip is dry bare ground with no structures, tracks or machinery.",
+  "likely": "fallow or harvested field, no construction visible",
+  "check": "Check whether the strip is simply fallow or is being prepared for road or building works.",
+  "kind": "agriculture"
+ },
+ "CHG-0042": {
+  "seen": "Rows of young trees in Nov 2022. By Nov 2025 the trees are removed across the whole plot and the ground is tilled bare soil, with no structures or machinery visible.",
+  "likely": "orchard or crop removal, no construction visible",
+  "check": "Verify whether the cleared plot is being replanted or prepared for building.",
+  "kind": "agriculture"
+ },
+ "CHG-0043": {
+  "seen": "Orchard rows and grass with a small disturbed patch in Feb 2023. By Nov 2025 most of the outline is excavated and graded bare ground with spoil heaps, a rectangular pit and vehicle tracks.",
+  "likely": "site grading and excavation",
+  "check": "Verify what is being built, how deep the excavation goes and whether work is ongoing.",
+  "kind": "earthworks"
+ },
+ "CHG-0044": {
+  "seen": "Bare ploughed field with a green strip along the channel in Mar 2023. In Sep 2025 the field is uncultivated with patchy weeds and no structures, while graded ground and earth heaps are visible north of the channel outside the outline.",
+  "likely": "fallow field, no construction visible",
+  "check": "Check whether the earthworks north of the channel are extending into this field.",
+  "kind": "agriculture"
+ },
+ "CHG-0045": {
+  "seen": "Green grassland with field ditches in Feb 2023. By Nov 2025 the whole area is bare graded ground with vehicle tracks, next to a new paved road and an electrical substation just south of the outline.",
+  "likely": "site grading and earthworks",
+  "check": "Verify what the graded ground is being prepared for and whether work is still active.",
+  "kind": "earthworks"
+ },
+ "CHG-0046": {
+  "seen": "Green cropland in Nov 2022. By Nov 2025 the strip is bare graded ground with vehicle tracks and a small pile of materials, next to newly built sports pitches just outside the outline.",
+  "likely": "site grading and earthworks beside new sports pitches",
+  "check": "Verify whether grading is still under way and what is planned for the cleared strip.",
+  "kind": "earthworks"
+ },
+ "CHG-0047": {
+  "seen": "Grass verge beside a highway in Feb 2023. By Nov 2025 the triangle is a flat, pale, levelled pad that looks compacted or hard-surfaced, next to a widened highway and a concrete apron.",
+  "likely": "levelled hardstanding pad, gravel or concrete",
+  "check": "Verify the surface type, whether the pad is finished, and what it is used for.",
+  "kind": "paved"
+ },
+ "CHG-0048": {
+  "seen": "Scrub-covered low ground in Nov 2022. By Nov 2025 about nine hectares are stripped to bare sandy soil with haul tracks, cut edges and spoil heaps, next to an industrial yard.",
+  "likely": "quarry or gravel extraction, possibly fill",
+  "check": "Verify whether material is being dug out or dumped here, and how far the stripped area extends.",
+  "kind": "quarry"
+ },
+ "CHG-0049": {
+  "seen": "Grass field crossed by a dirt track in Feb 2023. By Nov 2025 the whole plot is bare, evenly levelled soil, with no buildings or foundations visible.",
+  "likely": "site grading and earthworks",
+  "check": "Verify whether levelling is complete and what the plot is being prepared for.",
+  "kind": "earthworks"
+ },
+ "CHG-0050": {
+  "seen": "Mostly disturbed ground with grass patches in Feb 2023. By Nov 2025 the outline holds an excavated pit with standing water and dirt tracks with vehicles, between two new concrete roads. A building is going up to the southeast.",
+  "likely": "excavation and earthworks on an active site",
+  "check": "Verify what the water-filled pit is for and whether excavation is still under way.",
+  "kind": "earthworks"
+ },
+ "CHG-0051": {
+  "seen": "Orchard or vine rows with green ground cover in Feb 2023. In Nov 2025 the same rows are still standing on dry brown ground. No construction is visible inside the outline.",
+  "likely": "orchard still in place, no construction visible",
+  "check": "Verify the orchard is still tended and that no building work has started on the plot.",
+  "kind": "agriculture"
+ },
+ "CHG-0052": {
+  "seen": "Ploughed open field in Mar 2023. By Sep 2025 a narrow unpaved strip about 500 m long runs diagonally across the field toward the houses on the east side. No buildings are visible.",
+  "likely": "new unpaved track or trench line across farmland",
+  "check": "Verify whether the strip is an access track or a buried utility line, and where it leads.",
+  "kind": "road"
+ },
+ "CHG-0053": {
+  "seen": "Cropland beside a road in Feb 2023. By Nov 2025 the plot is a construction site with concrete foundations and lower-floor structures taking shape, stockpiled materials and graded ground.",
+  "likely": "building construction at foundation stage",
+  "check": "Verify what is being built, how many storeys are planned, and whether work is ongoing.",
+  "kind": "buildings"
+ },
+ "CHG-0054": {
+  "seen": "Orchard or vine rows in Mar 2023. In Sep 2025 the rows are still in place, with drier ground between them. No construction is visible inside the outline.",
+  "likely": "orchard still in place, no construction visible",
+  "check": "Verify the orchard is still in use and that no clearing or building has started.",
+  "kind": "agriculture"
+ },
+ "CHG-0055": {
+  "seen": "Green irrigated crop in Mar 2023. In Sep 2025 the field is dry and brown, crossed by long straight ditch lines. No construction is visible inside the outline, though mounded, disturbed ground lies just to the east.",
+  "likely": "dry or fallow field, no construction visible",
+  "check": "Verify whether the field is still farmed and whether the disturbed ground to the east is spreading into it.",
+  "kind": "agriculture"
+ },
+ "CHG-0056": {
+  "seen": "Open grassy ground with tracks and small sheds in Nov 2022. By Nov 2025 the southern part holds a walled compound of large low buildings with courtyards, lawns and paved yards. The northern part is levelled bare ground.",
+  "likely": "large building compound, mostly completed",
+  "check": "Verify what the compound is used for and whether the levelled ground to the north is a further phase.",
+  "kind": "buildings"
+ },
+ "CHG-0057": {
+  "seen": "Disturbed ground with grass patches in Feb 2023. By Nov 2025 it is graded sandy soil with vehicle tracks, and a small white-roofed structure sits at the north edge. A very large new building stands just to the east.",
+  "likely": "site grading on an active construction area",
+  "check": "Verify what the white-roofed structure is and whether the graded ground is being prepared for more building.",
+  "kind": "earthworks"
+ },
+ "CHG-0058": {
+  "seen": "Green crop field in Mar 2023. By Sep 2025 about ten hectares are stripped, with dirt tracks, a long curved dark band that looks like an embankment or channel, and a rectangular pale plot. No buildings are visible.",
+  "likely": "site grading and earthworks, possible channel or embankment",
+  "check": "Verify what the curved earth structure is and whether earthmoving is continuing across the field.",
+  "kind": "earthworks"
+ },
+ "CHG-0059": {
+  "seen": "Rows of trees with grass strips between them in Nov 2022. In Nov 2025 the tree rows remain and the ground between them is drier and more brown. No construction is visible.",
+  "likely": "orchard or tree rows remain, no construction visible",
+  "check": "Verify the tree rows are intact and that no clearing or building has started.",
+  "kind": "agriculture"
+ },
+ "CHG-0060": {
+  "seen": "Ploughed field in Mar 2023. In Sep 2025 the ground is dry with sparse weeds and no structures inside the outline; a dirt track and mounded spoil lie to the west.",
+  "likely": "fallow field, no construction visible",
+  "check": "Check whether the field is abandoned and whether the disturbed ground to the west is advancing.",
+  "kind": "agriculture"
+ }
+}

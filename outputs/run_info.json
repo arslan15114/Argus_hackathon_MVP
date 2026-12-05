@@ -1,0 +1,26 @@
+{
+ "funnel": {
+  "aoi_km2": 527.0,
+  "two_date_sites": 7551,
+  "two_date_area_ha": 10287.7,
+  "confirmed_sites": 1067,
+  "confirmed_area_ha": 1249.6
+ },
+ "params": {
+  "sam_min_deg": 6.0,
+  "ndvi_p2_max": 0.3,
+  "peak_pre_min": 0.45,
+  "peak_post_max": 0.35,
+  "peak_drop_min": 0.25,
+  "mmu_px": 10,
+  "w_area": 0.35,
+  "w_recency": 0.3,
+  "w_green": 0.2,
+  "w_road": 0.15
+ },
+ "series": {
+  "scenes": 149,
+  "from": "2022-01-14",
+  "to": "2026-11-23"
+ }
+}

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argus · Construction Change Review Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root {
+  --paper: #f1f3f2; --surface: #ffffff; --well: #e8ecea; --ink: #17242b; --ink2: #52616b; --rule: #d3dadb;
+  --act: #0b5c7a; --act-ink: #ffffff; --review: #9a5a00; --review-bg: #fff1d0; --field: #2e7d4f; --soil: #c9a46b; --miss: #b3392f; --sel: #00e5ff;
+  --sans: "Sofia Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --cond: "Sofia Sans Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0f171b; --surface: #162127; --well: #1d2a31; --ink: #e6edef; --ink2: #9aaab3; --rule: #2b3a42;
+    --act: #5fc3e0; --act-ink: #06222c; --review: #f2b54a; --review-bg: #3a2b0c; --field: #5fbf86; --soil: #b08d59; --miss: #ff8275; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14.5px; line-height: 1.42; font-variant-numeric: tabular-nums lining-nums; }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--act); outline-offset: 2px; }
+.num { font-family: var(--cond); font-weight: 600; letter-spacing: 0.01em; }
+.dim { color: var(--ink2); }
+
+/* ---------- top bar ---------- */
+.top { display: flex; align-items: center; gap: 22px; height: 50px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--rule); }
+.mark { display: flex; align-items: center; gap: 9px; font-family: var(--cond); font-weight: 700; font-size: 25px; letter-spacing: 0.06em; }
+.mark svg { width: 30px; height: 30px; }
+.ctx { color: var(--ink2); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ctx b { color: var(--ink); font-weight: 600; }
+.nav { display: flex; gap: 2px; margin-left: auto; }
+.nav button { background: none; border: 0; padding: 14px 12px 12px; border-bottom: 3px solid transparent; font-weight: 600; color: var(--ink2); }
+.nav button[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.btn { background: var(--surface); border: 1px solid var(--ink); border-radius: 4px; padding: 6px 12px; font-weight: 600; }
+.btn:hover { background: var(--well); }
+.btn.primary { background: var(--act); border-color: var(--act); color: var(--act-ink); }
+.btn.primary:hover { filter: brightness(1.08); background: var(--act); }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+.btn.small { padding: 3px 9px; font-size: 13px; }
+
+/* ---------- workspace ---------- */
+.work { display: grid; grid-template-columns: 318px minmax(0, 1fr) 392px; height: calc(100vh - 50px); min-height: 600px; }
+.rail, .sheet { background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+.rail { border-right: 1px solid var(--rule); } .sheet { border-left: 1px solid var(--rule); }
+.rail-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--rule); }
+.rail-head p { font-size: 13.5px; color: var(--ink2); }
+.rail-head p b { color: var(--ink); }
+.tri { display: flex; margin-top: 9px; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.tri button { flex: 1; background: none; border: 0; border-right: 1px solid var(--rule); padding: 5px 4px; font-size: 13px; color: var(--ink2); }
+.tri button:last-child { border-right: 0; }
+.tri button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.pick { display: grid; grid-template-columns: 1fr 0.9fr 1.25fr; gap: 6px; margin-top: 8px; }
+.pick select { min-width: 0; width: 100%; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 2px; font-size: 12.5px; }
+.rows { overflow-y: auto; flex: 1; min-height: 0; }
+.row { display: grid; grid-template-columns: 34px 38px minmax(0, 1fr) 16px; gap: 9px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 8px 12px 8px 10px; }
+.row:hover { background: var(--well); }
+.row[aria-current="true"] { background: var(--well); box-shadow: inset 3px 0 0 var(--ink); }
+.row .rk { font-family: var(--cond); font-weight: 600; font-size: 15px; color: var(--ink2); text-align: right; }
+.row .tt b { display: block; font-weight: 600; }
+.row .tt span { display: block; font-size: 13px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .st { width: 10px; height: 10px; border-radius: 50%; }
+.row .st[data-s="visit"] { background: var(--review); } .row .st[data-s="dismissed"] { border: 1.5px solid var(--ink2); }
+.glyph { display: block; width: 38px; height: 26px; }
+.keys { padding: 7px 14px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ink2); }
+kbd { font-family: var(--cond); font-weight: 600; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: var(--surface); color: var(--ink); }
+.tally { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--rule); }
+.tally div { padding: 8px 4px; text-align: center; border-right: 1px solid var(--rule); }
+.tally div:last-child { border-right: 0; }
+.tally b { display: block; font-family: var(--cond); font-size: 22px; font-weight: 700; line-height: 1; }
+.tally span { font-size: 11.5px; color: var(--ink2); line-height: 1.15; display: block; margin-top: 3px; }
+.cat { font-size: 12.5px; font-weight: 600; }
+.cat[data-k="Supported detections"], .cat[data-k="Correctly unchanged"] { color: var(--field); }
+.cat[data-k="Missed changes"], .cat[data-k="False positives"] { color: var(--miss); }
+.cat[data-k="Uncertain cases"] { color: var(--ink2); }
+
+/* ---------- centre: map + timeline ---------- */
+.centre { display: grid; grid-template-rows: minmax(0, 1fr) 168px; min-height: 0; min-width: 0; }
+.stage { position: relative; background: #0c1418; min-height: 0; }
+#map, #scene3d { position: absolute; inset: 0; }
+#map { background: #0c1418; }
+#scene3d { display: none; }
+#scene3d canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.leaflet-container { font-family: var(--sans); }
+.ui { position: absolute; z-index: 800; display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; }
+.ui.tl { left: 10px; top: 10px; } .ui.tr { right: 10px; top: 10px; justify-content: flex-end; }
+.ui.bl { left: 10px; bottom: 10px; } .ui.br { right: 54px; bottom: 10px; }
+.seg { display: flex; background: #fffffff2; border: 1px solid #17242b; border-radius: 4px; overflow: hidden; }
+.seg button { background: none; border: 0; border-right: 1px solid #17242b33; padding: 6px 11px; font-weight: 600; font-size: 13.5px; color: #17242b; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: #17242b; color: #fff; }
+.seg button[disabled] { opacity: 0.4; cursor: default; }
+.layers { background: #fffffff2; border: 1px solid #17242b; border-radius: 4px; color: #17242b; font-size: 13.5px; }
+.layers summary { list-style: none; padding: 6px 11px; font-weight: 600; cursor: pointer; }
+.layers summary::-webkit-details-marker { display: none; }
+.layers label { display: flex; align-items: center; gap: 8px; padding: 5px 11px; border-top: 1px solid #17242b22; cursor: pointer; white-space: nowrap; }
+.layers i { width: 14px; height: 10px; display: inline-block; border-radius: 2px; }
+.key { background: #101b20e6; color: #fff; border-radius: 4px; padding: 8px 10px 9px; font-size: 12.5px; max-width: 250px; }
+.key .ramp { height: 9px; border-radius: 2px; margin: 5px 0 2px; background: linear-gradient(90deg, #5e2b8a, #b93a7c, #f2654f, #fdb24a, #fbf3a3); }
+.key .ramp.season { background: linear-gradient(90deg, #78706a, #c9b28c, #e2d4aa, #b0cc7a, #56a052, #165c32); }
+.key .ax { display: flex; justify-content: space-between; font-size: 11.5px; color: #c9d4d8; }
+.key .it { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+.key .it i { width: 14px; height: 9px; border-radius: 2px; display: inline-block; flex: none; }
+.scale { background: #101b20e6; color: #fff; border-radius: 4px; padding: 4px 8px 6px; font-size: 12px; }
+.scale i { display: block; height: 4px; border: 1px solid #fff; border-top: 0; margin-top: 2px; }
+.swipe { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid #fff; z-index: 700; pointer-events: none; }
+.swipe .grip { position: absolute; top: 50%; left: -16px; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1px solid #17242b; pointer-events: auto; cursor: ew-resize; touch-action: none; display: grid; place-items: center; }
+.swipe .grip::before { content: ""; width: 10px; height: 10px; border-left: 2px solid #17242b; border-right: 2px solid #17242b; }
+.swipe span { position: absolute; top: 54px; background: #101b20e6; color: #fff; font-size: 12.5px; padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
+.swipe .a { right: 8px; } .swipe .b { left: 8px; }
+.rankpin { background: #17242b; color: #fff; border: 1.5px solid #fff; border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; font-family: var(--cond); font-weight: 700; font-size: 12.5px; }
+.tag3d { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; background: #fff; color: #17242b; border: 1px solid #17242b; border-radius: 3px; padding: 3px 8px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -100%); }
+.tag3d b { font-family: var(--cond); font-size: 15px; }
+.tag3d::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 16px; background: #fff; }
+.note3d { position: absolute; left: 10px; bottom: 10px; z-index: 6; background: #101b20e6; color: #fff; font-size: 12.5px; border-radius: 4px; padding: 6px 10px; max-width: 420px; }
+
+.time { position: relative; background: var(--surface); border-top: 1px solid var(--rule); min-width: 0; }
+.time .cap { position: absolute; left: 12px; top: 7px; right: 12px; font-size: 13px; color: var(--ink2); display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+.time .cap span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.time .cap span:last-child { flex: none; }
+.time .cap b { color: var(--ink); font-weight: 600; }
+.time svg { display: block; width: 100%; height: 100%; }
+.time .yr { cursor: pointer; }
+.time .yr:hover rect { fill: var(--well); }
+
+/* ---------- dossier ---------- */
+.sheet-body { overflow-y: auto; flex: 1; min-height: 0; padding: 14px 16px 18px; }
+.who { display: flex; align-items: baseline; gap: 10px; }
+.who h2 { font-family: var(--cond); font-weight: 700; font-size: 30px; line-height: 1; letter-spacing: 0.01em; }
+.who .of { color: var(--ink2); font-size: 13.5px; }
+.who .step { margin-left: auto; display: flex; gap: 4px; }
+.who .step button { width: 28px; height: 26px; border: 1px solid var(--rule); background: var(--surface); border-radius: 4px; font-size: 15px; line-height: 1; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 3px; padding: 2px 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--rule); }
+.badge.review { background: var(--review-bg); color: var(--review); border-color: var(--review); }
+.badge.review::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--review); }
+.verdict { font-size: 17px; line-height: 1.36; margin-top: 12px; }
+.sec { margin-top: 18px; }
+.sec h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sec h3 span { font-weight: 400; color: var(--ink2); font-size: 13px; }
+.next { border: 1px solid var(--ink); border-radius: 4px; padding: 10px 12px; }
+.next b { display: block; margin-bottom: 2px; }
+.next ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); font-size: 13.5px; }
+.brief { border-left: 3px solid var(--act); padding: 2px 0 2px 12px; }
+.brief p + p { margin-top: 6px; }
+.brief .by { font-size: 12.5px; color: var(--ink2); margin-top: 7px; }
+.years { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.years figure canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 3px; background: var(--well); }
+.years figcaption { font-size: 12.5px; text-align: center; margin-top: 2px; color: var(--ink2); }
+.years figure[data-on="true"] figcaption { color: var(--ink); font-weight: 700; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pair canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 3px; background: #0c1418; }
+.pair figcaption { font-size: 12.5px; color: var(--ink2); margin-top: 3px; }
+.small { font-size: 13px; color: var(--ink2); margin-top: 6px; }
+.stack { display: flex; height: 14px; border-radius: 3px; overflow: hidden; background: var(--well); }
+.stack i { display: block; height: 100%; }
+.stack-key { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; margin-top: 7px; font-size: 13px; }
+.stack-key span { display: flex; align-items: center; gap: 6px; }
+.stack-key i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.stack-key b { margin-left: auto; font-family: var(--cond); font-weight: 600; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; }
+.facts dt { color: var(--ink2); padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.facts dd { text-align: right; padding: 4px 0; border-bottom: 1px solid var(--rule); font-family: var(--cond); font-weight: 600; font-size: 15px; }
+.audit { width: 100%; border: 1px solid var(--rule); border-radius: 3px; cursor: zoom-in; display: block; }
+.acts { border-top: 1px solid var(--rule); padding: 10px 16px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--surface); }
+.acts textarea { grid-column: 1 / -1; resize: none; height: 34px; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; background: var(--surface); font-size: 13.5px; }
+.acts .state { grid-column: 1 / -1; font-size: 13px; color: var(--ink2); display: flex; justify-content: space-between; align-items: center; }
+.lightbox { position: fixed; inset: 0; background: #000d; z-index: 5000; display: none; place-items: center; padding: 20px; cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 4px; }
+
+/* ---------- method page ---------- */
+.page { display: none; overflow-y: auto; height: calc(100vh - 50px); }
+.page-in { max-width: 1040px; margin: 0 auto; padding: 34px 24px 70px; }
+.page h1 { font-family: var(--cond); font-weight: 700; font-size: 44px; line-height: 1.02; max-width: 20ch; }
+.page .lead { font-size: 18px; max-width: 62ch; margin-top: 14px; }
+.page h2 { font-family: var(--cond); font-weight: 700; font-size: 26px; margin: 40px 0 10px; }
+.page p { max-width: 70ch; }
+.page p + p { margin-top: 8px; }
+.prop { margin-top: 22px; }
+.prop .barr { display: flex; height: 34px; border-radius: 3px; overflow: hidden; background: #00e5ff; }
+.prop .barr i { display: block; background: var(--ink); }
+.prop .lab { display: flex; justify-content: space-between; gap: 16px; margin-top: 6px; font-size: 13.5px; }
+.prop .lab b { font-family: var(--cond); font-size: 19px; }
+.steps { counter-reset: st; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); margin-top: 12px; }
+.steps div { padding: 14px 16px 16px; border-right: 1px solid var(--rule); counter-increment: st; }
+.steps div:last-child { border-right: 0; }
+.steps div::before { content: counter(st); font-family: var(--cond); font-weight: 700; font-size: 26px; color: var(--ink2); display: block; line-height: 1; margin-bottom: 6px; }
+.steps b { display: block; margin-bottom: 3px; }
+.steps span { color: var(--ink2); font-size: 13.5px; display: block; }
+.steps em { font-style: normal; font-family: var(--cond); font-weight: 700; font-size: 22px; display: block; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--rule); font-size: 14px; margin-top: 10px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--ink2); font-size: 13px; background: var(--well); }
+td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-size: 15px; }
+.files { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.files a { border: 1px solid var(--ink); border-radius: 4px; padding: 6px 12px; text-decoration: none; color: var(--ink); font-weight: 600; background: var(--surface); }
+.files a:hover { background: var(--well); }
+.credit { color: var(--ink2); font-size: 13px; margin-top: 30px; max-width: 80ch; }
+
+@media (max-width: 1180px) {
+  .work { grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: 70vh auto; height: auto; }
+  .sheet { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule); }
+  .rail { max-height: 70vh; } .ctx { display: none; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps div:nth-child(2) { border-right: 0; } .steps div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+}
+@media (max-width: 720px) {
+  .top { gap: 10px; padding: 0 10px; } .nav button { padding: 14px 7px 12px; font-size: 13.5px; } #exportBtn { display: none; }
+  .work { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .centre { order: 1; grid-template-rows: 56vh 150px; } .rail { order: 2; max-height: 320px; border-right: 0; border-top: 1px solid var(--rule); } .sheet { order: 3; }
+  .steps { grid-template-columns: minmax(0, 1fr); } .steps div { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .page h1 { font-size: 34px; } .keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark" aria-label="Argus">
+    <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 15 Q15 3 28 15 Q15 27 2 15 Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="15" r="5.2" fill="currentColor"/><circle cx="17" cy="13" r="1.6" fill="var(--surface)"/></svg>ARGUS
+  </div>
+  <p class="ctx"><b>New Tashkent pilot area</b>, 527 km². First image 17 Aug 2023, second image 16 Aug 2025.</p>
+  <nav class="nav" aria-label="Views">
+    <button id="navQueue" aria-current="page">Review queue</button>
+    <button id="navCheck">Sample check</button>
+    <button id="navMethod">Method</button>
+  </nav>
+  <button class="btn" id="exportBtn" disabled>Export visit list</button>
+</header>
+
+<main class="work" id="work">
+  <aside class="rail">
+    <div id="railQueue" style="display:flex;flex-direction:column;min-height:0;flex:1">
+      <div class="rail-head">
+        <p id="railSum"></p>
+        <div class="tri" role="group" aria-label="Triage filter">
+          <button data-t="open" aria-pressed="true">To review</button><button data-t="visit" aria-pressed="false">Visit planned</button><button data-t="dismissed" aria-pressed="false">Dismissed</button>
+        </div>
+        <div class="pick">
+          <select id="fSort" aria-label="Order"><option value="rank">By priority</option><option value="area">By area</option><option value="onset">By date</option></select>
+          <select id="fSize" aria-label="Size"><option value="0">Any size</option><option value="0.5">0.5 ha +</option><option value="1">1 ha +</option><option value="5">5 ha +</option></select>
+          <select id="fConf" aria-label="Confidence"><option value="">Any confidence</option><option value="high">High</option><option value="medium">Medium</option><option value="uncertain">Uncertain</option></select>
+        </div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="keys"><kbd>J</kbd> <kbd>K</kbd> next and previous · <kbd>V</kbd> plan a visit · <kbd>X</kbd> dismiss</div>
+    </div>
+    <div id="railCheck" style="display:none;flex-direction:column;min-height:0;flex:1">
+      <div class="tally" id="tally"></div>
+      <div class="rail-head"><p>Agreement with image-derived reference labels on 26 points, not field truth. Nothing was tuned on them.</p></div>
+      <div class="rows" id="prows"></div>
+    </div>
+  </aside>
+
+  <section class="centre">
+    <div class="stage" id="stage">
+      <div id="map"></div>
+      <div id="scene3d"><canvas id="gl"></canvas><div id="tags"></div><div class="note3d" id="note3d"></div></div>
+      <div class="swipe" id="swipe"><span class="a">17 Aug 2023</span><span class="b">16 Aug 2025</span><div class="grip" id="grip" role="slider" aria-label="Divider between the two images" tabindex="0"></div></div>
+      <div class="ui tl">
+        <div class="seg" role="group" aria-label="View"><button id="vMap" aria-pressed="true">Map</button><button id="v3d" aria-pressed="false">Site in 3D</button></div>
+        <div class="seg" role="group" aria-label="Imagery" id="segImg"><button data-m="p1" aria-pressed="false">2023</button><button data-m="swipe" aria-pressed="true">Compare</button><button data-m="p2" aria-pressed="false">2025</button><button data-m="season" aria-pressed="false">Seasons</button></div>
+        <div class="seg" role="group" aria-label="3D imagery" id="seg3d" style="display:none"><button data-f="a" aria-pressed="false">Before</button><button data-f="b" aria-pressed="true">After</button><button id="spin3d" aria-pressed="false">Orbit</button></div>
+      </div>
+      <div class="ui tr" id="uiLayers">
+        <details class="layers"><summary>Layers</summary>
+          <label><input type="checkbox" id="lOnset" checked><i style="background:linear-gradient(90deg,#5e2b8a,#f2654f,#fbf3a3)"></i>Confirmed sites, by start date</label>
+          <label><input type="checkbox" id="lRej"><i style="background:#00e5ff"></i>Changes that regrew (not flagged)</label>
+          <label><input type="checkbox" id="lPins" checked><i style="background:#17242b;border-radius:50%;width:11px;height:11px"></i>Top 20 by priority</label>
+          <label><input type="checkbox" id="lPts"><i style="background:#fff;border:1px solid #17242b;border-radius:50%;width:11px;height:11px"></i>Reference points</label>
+        </details>
+      </div>
+      <div class="ui bl" id="uiKey"><div class="key" id="key"></div></div>
+      <div class="ui br" id="uiScale"><div class="scale" id="scale"></div></div>
+    </div>
+    <div class="time" id="time"><div class="cap" id="timeCap"></div><svg id="timeSvg" role="img" aria-label="Vegetation signal over time for the selected site"></svg></div>
+  </section>
+
+  <aside class="sheet"><div class="sheet-body" id="sheet"></div><div class="acts" id="acts"></div></aside>
+</main>
+
+<section class="page" id="page"><div class="page-in" id="pageIn"></div></section>
+<div class="lightbox" id="lightbox"><img alt="Evidence sheet" id="lightImg"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nf = (n) => Math.round(n).toLocaleString('en-US');
+  const area = (m2) => m2 >= 10000 ? (m2 / 10000).toFixed(m2 >= 1e6 ? 0 : 1) + ' ha' : nf(m2) + ' m²';
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const mon = (d) => MON[+d.slice(5, 7) - 1].slice(0, 3) + ' ' + d.slice(0, 4);
+  const monLong = (d) => MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4);
+  const day = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const YEARS = [2022, 2023, 2024, 2025, 2026];
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  let META, SITES, SERIES, HIRES, POINTS, BRIEFS = {}, BUILD = {}, H, W, byId = {}, cur = null, curPt = null, view = 'queue';
+  const imgs = {};
+
+  /* triage state lives in the browser; the exported status of every site stays requires_review */
+  let TRI = {};
+  try { TRI = JSON.parse(localStorage.getItem('argus-triage') || '{}'); } catch (e) { TRI = {}; }
+  const saveTri = () => { try { localStorage.setItem('argus-triage', JSON.stringify(TRI)); } catch (e) { /* storage unavailable: state lasts for this visit */ } };
+  const triOf = (id) => (TRI[id] && TRI[id].s) || 'open';
+
+  const get = (n, opt) => fetch('data/' + n + '.json').then((r) => { if (!r.ok) throw new Error(n); return r.json(); }).catch((e) => { if (opt) return {}; throw e; });
+  Promise.all([get('meta'), get('sites'), get('series'), get('hires', 1), get('points'), get('briefs', 1), get('buildings', 1)])
+    .then((a) => { META = a[0]; SITES = a[1]; SERIES = a[2]; HIRES = a[3]; POINTS = a[4]; BRIEFS = a[5]; BUILD = a[6]; start(); })
+    .catch((e) => { $('sheet').innerHTML = '<p class="verdict">The data files did not load.</p><p class="small">Serve the app folder over HTTP (for example <b>python3 -m http.server</b>) and reload this page.</p>'; console.error(e); });
+
+  function start() {
+    H = META.grid.h; W = META.grid.w;
+    SITES.forEach((s) => { byId[s.site_id] = s; });
+    initMap(); renderRows(); renderPoints(); renderPage(); bind();
+    document.querySelectorAll('.files a').forEach((el) => { fetch(el.getAttribute('href'), { method: 'HEAD' }).then((r) => { if (!r.ok) el.remove(); }).catch(() => el.remove()); });   // hosts that cannot serve a file type simply do not list it
+    loadImg('p1', 'data/s2_p1.jpg'); loadImg('p2', 'data/s2_p2.jpg');
+    YEARS.forEach((y) => loadImg('y' + y, 'data/season_' + y + '.jpg'));
+    select(SITES[0].site_id, false);
+    if (window.ResizeObserver) new ResizeObserver(() => { drawTime(); size3d(); }).observe($('time'));
+  }
+  function loadImg(k, src) { const im = new Image(); im.onload = () => { imgs[k] = im; if (cur && view !== 'method') drawChips(); }; im.src = src; }
+
+  /* =============================== map =============================== */
+  let map, lay = {}, mode = 'swipe', swipeX = 0.5, season = 2026, polys = {};
+  const ll = (s) => s.poly.map((pg) => pg.map((ring) => ring.map((p) => [p[1], p[0]])));
+  function initMap() {
+    map = L.map('map', { crs: L.CRS.Simple, minZoom: -3, maxZoom: 4, zoomSnap: 0.25, attributionControl: false, zoomControl: false, preferCanvas: true });
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    const B = [[0, 0], [H, W]];
+    [['p2', 200], ['p1', 210], ['sea', 220], ['ras', 300]].forEach((p) => { map.createPane(p[0]); map.getPane(p[0]).style.zIndex = p[1]; });
+    lay.p2 = L.imageOverlay('data/s2_p2.jpg', B, { pane: 'p2' }).addTo(map);
+    lay.p1 = L.imageOverlay('data/s2_p1.jpg', B, { pane: 'p1' }).addTo(map);
+    lay.sea = L.imageOverlay('data/season_2026.jpg', B, { pane: 'sea' });
+    lay.rej = L.imageOverlay('data/rejected.png', B, { pane: 'ras', opacity: 0.9 });
+    lay.onset = L.imageOverlay('data/onset.png', B, { pane: 'ras', opacity: 0.88 }).addTo(map);
+    const ren = L.canvas({ padding: 0.3 });
+    lay.sites = L.layerGroup().addTo(map);
+    SITES.forEach((s) => {
+      const pl = L.polygon(ll(s), { renderer: ren, color: '#ffffff', weight: 1, opacity: 0.8, fillOpacity: 0 });
+      pl.on('click', () => { setView('queue'); select(s.site_id, false); });
+      pl.bindTooltip('#' + s.priority_rank + ' ' + s.site_id + ', ' + area(s.area_m2), { sticky: true });
+      pl.addTo(lay.sites); polys[s.site_id] = pl;
+    });
+    lay.halo = L.polygon([], { color: '#06222c', weight: 6, opacity: 0.9, fill: false, interactive: false }).addTo(map);
+    lay.sel = L.polygon([], { color: '#00e5ff', weight: 2.5, fill: false, interactive: false }).addTo(map);
+    lay.pins = L.layerGroup().addTo(map);
+    SITES.slice(0, 20).forEach((s) => {
+      L.marker([s.px[1], s.px[0]], { icon: L.divIcon({ className: '', html: '<div class="rankpin">' + s.priority_rank + '</div>', iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: false })
+        .on('click', () => { setView('queue'); select(s.site_id, true); }).addTo(lay.pins);
+    });
+    lay.pts = L.layerGroup();
+    POINTS.forEach((p) => {
+      const col = p.reference === 'construction_change' ? '#f2654f' : (p.reference === 'unchanged' ? '#5fbf86' : '#d5dde0');
+      L.circleMarker([p.px[1], p.px[0]], { radius: 7, color: '#101b20', weight: 1.5, fillColor: col, fillOpacity: 1 })
+        .bindTooltip(p.point_id + ', reference: ' + p.reference.replace('_', ' '), { sticky: true }).on('click', () => selectPoint(p.point_id, false)).addTo(lay.pts);
+    });
+    lay.ptSel = L.circleMarker([0, 0], { radius: 13, color: '#00e5ff', weight: 2.5, fill: false, interactive: false });
+    map.fitBounds(B);
+    map.on('move zoom resize', () => { clip(); drawScale(); });
+    setMode('swipe'); drawScale();
+  }
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('#segImg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+    $('swipe').style.display = (m === 'swipe' && !in3d) ? '' : 'none';
+    map.getPane('p1').style.display = (m === 'p2' || m === 'season') ? 'none' : '';
+    if (m === 'season') { lay.sea.setUrl('data/season_' + season + '.jpg'); lay.sea.addTo(map); map.removeLayer(lay.onset); }
+    else { map.removeLayer(lay.sea); if ($('lOnset').checked) lay.onset.addTo(map); }
+    clip(); drawKey(); drawTime();
+  }
+  function setSeason(y) { season = y; setMode('season'); if (cur || curPt) markYears(); }
+  function clip() {
+    const pane = map.getPane('p1');
+    if (mode !== 'swipe') { pane.style.clip = ''; return; }
+    const size = map.getSize(), nw = map.containerPointToLayerPoint([0, 0]), se = map.containerPointToLayerPoint(size), x = nw.x + size.x * swipeX;
+    pane.style.clip = 'rect(' + nw.y + 'px,' + x + 'px,' + se.y + 'px,' + nw.x + 'px)';
+    $('swipe').style.left = (swipeX * 100) + '%';
+  }
+  function drawScale() {
+    const pxPerM = Math.pow(2, map.getZoom()) / 10, nice = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
+    let m = nice[0]; nice.forEach((n) => { if (n * pxPerM <= 130) m = n; });
+    $('scale').innerHTML = (m >= 1000 ? (m / 1000) + ' km' : m + ' m') + '<i style="width:' + Math.round(m * pxPerM) + 'px"></i>';
+  }
+  function drawKey() {
+    $('key').innerHTML = mode === 'season'
+      ? '<div><b>' + season + ' at its greenest</b></div><div class="ramp season"></div><div class="ax"><span>bare</span><span>dense vegetation</span></div><div class="it">A field is green every year. A cleared site stops.</div>'
+      : '<div><b>Vegetation gone for good since</b></div><div class="ramp"></div><div class="ax"><span>Aug 2023</span><span>2024</span><span>Aug 2025</span></div>' +
+        '<div class="it"><i style="background:#9aa9b5"></i>started before the first image</div>';
+  }
+  function fly(b, pad) {
+    const p = pad || Math.max(22, (b[2] - b[0] + b[3] - b[1]) * 0.55);
+    map.flyToBounds([[b[1] - p, b[0] - p], [b[3] + p, b[2] + p]], { duration: 0.7, maxZoom: 3 });
+  }
+
+  /* =============================== queue =============================== */
+  let triFilter = 'open';
+  function listed() {
+    const so = $('fSort').value, mn = +$('fSize').value, cf = $('fConf').value;
+    let r = SITES.filter((s) => triOf(s.site_id) === triFilter && s.area_m2 / 1e4 >= mn && (!cf || s.confidence === cf));
+    if (so === 'area') r = r.slice().sort((a, b) => b.area_m2 - a.area_m2);
+    if (so === 'onset') r = r.slice().sort((a, b) => (b.onset > a.onset ? 1 : -1));
+    return r;
+  }
+  function glyph(pk) {
+    if (!pk) return '';
+    return '<svg class="glyph" viewBox="0 0 38 26" aria-hidden="true">' + pk.map((v, i) => {
+      const h = Math.max(2, clamp(v, 0, 0.95) / 0.95 * 24);
+      return '<rect x="' + (i * 8) + '" y="' + (25 - h).toFixed(1) + '" width="6" height="' + h.toFixed(1) + '" fill="' + (v >= 0.45 ? 'var(--field)' : 'var(--soil)') + '"/>';
+    }).join('') + '</svg>';
+  }
+  function rowSub(s) { return s.site_id + ', ' + (s.confidence === 'uncertain' ? 'before first image' : 'since ' + mon(s.onset)); }
+  function renderRows() {
+    const r = listed(), n = { open: 0, visit: 0, dismissed: 0 };
+    SITES.forEach((s) => { n[triOf(s.site_id)]++; });
+    $('railSum').innerHTML = '<b>' + nf(SITES.length) + ' sites, ' + nf(META.metrics.candidate_change_total_area_ha) + ' ha.</b> Every one requires review; none is a finding about permits.';
+    document.querySelectorAll('.tri button').forEach((b) => { const t = b.dataset.t; b.textContent = ({ open: 'To review', visit: 'Visit planned', dismissed: 'Dismissed' })[t] + ' ' + nf(n[t]); b.setAttribute('aria-pressed', String(t === triFilter)); });
+    $('exportBtn').disabled = n.visit === 0; $('exportBtn').textContent = n.visit ? 'Export visit list (' + n.visit + ')' : 'Export visit list';
+    $('rows').innerHTML = r.length ? r.map((s) =>
+      '<button class="row" data-id="' + s.site_id + '"' + (cur && cur.site_id === s.site_id ? ' aria-current="true"' : '') + '><span class="rk">' + s.priority_rank + '</span>' + glyph(s.pk) +
+      '<span class="tt"><b>' + area(s.area_m2) + '</b><span>' + rowSub(s) + '</span></span><span class="st" data-s="' + triOf(s.site_id) + '"></span></button>').join('')
+      : '<p class="small" style="padding:14px">' + (triFilter === 'visit' ? 'No visits planned yet. Open a site and choose Plan a visit.' : triFilter === 'dismissed' ? 'Nothing dismissed yet.' : 'No site matches these filters.') + '</p>';
+  }
+  function select(id, doFly) {
+    const s = byId[id]; if (!s) return; cur = s; curPt = null;
+    document.querySelectorAll('#rows .row').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === id)));
+    const cu = document.querySelector('#rows .row[aria-current="true"]'); if (cu && cu.scrollIntoView) cu.scrollIntoView({ block: 'nearest' });
+    lay.sel.setLatLngs(ll(s)); lay.halo.setLatLngs(ll(s)); map.removeLayer(lay.ptSel);
+    if (doFly && !in3d) fly(s.bbox);
+    $('v3d').disabled = !HIRES[id]; $('v3d').title = HIRES[id] ? '' : 'Sub-metre frames are prepared for the 60 highest-priority sites';
+    if (in3d) { if (HIRES[id]) open3d(); else show3d(false); }
+    renderSheet(); drawTime();
+  }
+  function stepSite(d) {
+    const r = listed(); if (!r.length) return;
+    const i = cur ? r.findIndex((s) => s.site_id === cur.site_id) : -1;
+    select(r[clamp(i + d, 0, r.length - 1)].site_id, true);
+  }
+
+  /* =============================== dossier =============================== */
+  function verdict(s) {
+    const d1 = day(META.p1), d2 = day(META.p2), o = day(s.onset), a = area(s.area_m2);
+    if (s.confidence === 'uncertain') return a + ' of land that was green in 2022 lost its vegetation around ' + monLong(s.onset) + ', before the first image, and the surface kept changing between the two images. Nothing has regrown.';
+    const mb = Math.round((d2 - o) / 30.44);
+    const when = mb <= 0 ? 'just before the second image' : (mb === 1 ? 'a month before the second image' : mb + ' months before the second image');
+    return a + ' of green land went bare around ' + monLong(s.onset) + ', ' + when + ', and has not regrown.';
+  }
+  function nextStep(s) {
+    const d2 = day(META.p2), mb = (d2 - day(s.onset)) / 30.44, ha = s.area_m2 / 1e4;
+    const checks = ['Is work under way, and what is being built?', 'Does the extent on the ground match the outline?'];
+    let head, why;
+    if (s.confidence === 'uncertain') { head = 'Lower urgency: confirm that work continued'; why = 'The change began before the first image, so it may predate the comparison period.'; checks.unshift('Compare with records from before August 2023.'); }
+    else if (ha >= 20) { head = 'Desk review first, then visits by phase'; why = 'A zone of this size is developed in phases. The start-date colours on the map show which parts are newest.'; checks.unshift('Split the zone by start date and visit the newest part first.'); }
+    else if (mb <= 6) { head = 'Visit first: work probably started recently'; why = 'Vegetation was removed within six months of the second image, so the site may still be at an early stage.'; }
+    else if (mb <= 14) { head = 'Schedule a visit'; why = 'Clearing is about a year old; structures may already be standing.'; }
+    else { head = 'Routine check'; why = 'The change is more than a year old at the second image.'; }
+    checks.push('Look up the site in the approval register. Imagery cannot answer that question.');
+    return { head: head, why: why, checks: checks };
+  }
+  const PARTS = [['Area', '#17242b'], ['Started recently', '#0b5c7a'], ['Green land lost', '#2e7d4f'], ['Close to a major road', '#8a97a0']];
+  function score(s) {
+    const ha = s.area_m2 / 1e4, d1 = day(META.p1), d2 = day(META.p2), o = day(s.onset), P = META.params;
+    const rec = (o >= d1 && o <= d2) ? clamp(1 - ((d2 - o) / 30.44) / 24, 0, 1) : 0;
+    return [clamp(Math.log10(ha / 0.1) / 3, 0, 1) * P.w_area, rec * P.w_recency, clamp((s.peak_pre - 0.45) / 0.45, 0, 1) * P.w_green, clamp(1 - s.dist_major_road_m / 1000, 0, 1) * P.w_road];
+  }
+  function yearsFig(pk) {
+    return '<div class="years">' + YEARS.map((y, i) => '<figure data-y="' + y + '"><canvas width="132" height="132" data-yc="' + y + '"></canvas><figcaption>' + y + (pk ? ' <span class="dim">' + pk[i].toFixed(2) + '</span>' : '') + '</figcaption></figure>').join('') + '</div>';
+  }
+  function renderSheet() {
+    const s = cur, hi = HIRES[s.site_id], br = BRIEFS[s.site_id], ns = nextStep(s), sc = score(s), tot = sc.reduce((a, b) => a + b, 0);
+    const r = listed(), pos = r.findIndex((x) => x.site_id === s.site_id);
+    $('sheet').innerHTML =
+      '<div class="who"><h2>' + s.site_id + '</h2><span class="of">priority ' + s.priority_rank + ' of ' + nf(SITES.length) + '</span>' +
+      '<span class="step"><button id="prevS" aria-label="Previous site"' + (pos <= 0 ? ' disabled' : '') + '>‹</button><button id="nextS" aria-label="Next site"' + (pos < 0 || pos >= r.length - 1 ? ' disabled' : '') + '>›</button></span></div>' +
+      '<div class="badges"><span class="badge review">Requires review</span><span class="badge">' + s.confidence + ' confidence</span>' + (br ? '' : '<span class="badge">' + esc(s.change_type) + '</span>') + '</div>' +
+      '<p class="verdict">' + esc(verdict(s)) + '</p>' +
+      '<div class="sec"><h3>Suggested next step</h3><div class="next"><b>' + ns.head + '</b>' + ns.why + '<ul>' + ns.checks.map((c) => '<li>' + c + '</li>').join('') + '</ul></div></div>' +
+      (br ? '<div class="sec"><h3>What the sub-metre frames show <span>AI reading</span></h3><div class="brief"><p>' + esc(br.seen) + '</p>' + (br.likely ? '<p><b>Likely activity:</b> ' + esc(br.likely) + '</p>' : '') + (br.check ? '<p><b>Worth checking on site:</b> ' + esc(br.check) + '</p>' : '') +
+        '<p class="by">Written by an AI model from sub-metre frames taken before and after. It describes what is visible, not whether work is approved. Verify before acting.</p></div></div>' : '') +
+      (hi ? '<div class="sec"><h3>Sub-metre check <span>' + (2 * hi.half_m) + ' m across</span></h3><div class="pair"><figure><canvas id="hA" width="400" height="400"></canvas><figcaption>captured ' + hi.a.date + '</figcaption></figure>' +
+        '<figure><canvas id="hB" width="400" height="400"></canvas><figcaption>captured ' + hi.b.date + '</figcaption></figure></div>' +
+        '<p class="small">Esri World Imagery archive (' + esc([hi.a.provider, hi.b.provider].filter((v, i, a) => v && a.indexOf(v) === i).join(', ')) + '). Capture dates are read from tile metadata. <button class="btn small" id="go3d">Open in 3D</button></p></div>' : '') +
+      '<div class="sec"><h3>Each season at its greenest <span>peak NDVI</span></h3>' + yearsFig(s.pk) + '<p class="small">Select a year to show it on the map.</p></div>' +
+      '<div class="sec"><h3>The two Sentinel-2 images <span>10 m</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>17 Aug 2023, NDVI ' + s.ndvi_p1.toFixed(2) + '</figcaption></figure>' +
+      '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>16 Aug 2025, NDVI ' + s.ndvi_p2.toFixed(2) + '</figcaption></figure></div></div>' +
+      '<div class="sec"><h3>Why priority ' + s.priority_rank + ' <span>score ' + tot.toFixed(2) + ' of 1</span></h3><div class="stack" role="img" aria-label="Score composition">' + sc.map((v, i) => '<i style="width:' + (v * 100).toFixed(1) + '%;background:' + PARTS[i][1] + '"></i>').join('') + '</div>' +
+      '<div class="stack-key">' + sc.map((v, i) => '<span><i style="background:' + PARTS[i][1] + '"></i>' + PARTS[i][0] + '<b>' + v.toFixed(2) + '</b></span>').join('') + '</div>' +
+      '<p class="small">' + esc(s.priority_reason) + '</p></div>' +
+      '<div class="sec"><h3>Record</h3><dl class="facts">' +
+      [['Status', 'requires_review'], ['Area', nf(s.area_m2) + ' m²'], ['Vegetation gone since', mon(s.onset)], ['Across the site', mon(s.onset_from) + ' to ' + mon(s.onset_to)], ['Spectral angle', s.sam_deg.toFixed(0) + '°'],
+       ['Brightness change', (s.d_bright >= 0 ? '+' : '') + s.d_bright.toFixed(2)], ['Nearest major road', nf(s.dist_major_road_m) + ' m'], ['Sensors', s.sensors_used], ['Latitude, longitude', s.lat.toFixed(5) + ', ' + s.lon.toFixed(5)]]
+        .map((f) => '<dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd>').join('') + '</dl><p class="small">' + esc(s.evidence_note) + '</p></div>';
+    $('sheet').scrollTop = 0;
+    $('prevS').onclick = () => stepSite(-1); $('nextS').onclick = () => stepSite(1);
+    if (hi) $('go3d').onclick = () => show3d(true);
+    $('sheet').querySelectorAll('.years figure').forEach((f) => { f.style.cursor = 'pointer'; f.onclick = () => { show3d(false); setSeason(+f.dataset.y); }; });
+    renderActs(); drawChips(); markYears();
+  }
+  function markYears() { document.querySelectorAll('.years figure').forEach((f) => f.setAttribute('data-on', String(mode === 'season' && +f.dataset.y === season))); }
+  function renderActs() {
+    if (!cur) { $('acts').style.display = 'none'; return; }
+    $('acts').style.display = '';
+    const t = TRI[cur.site_id] || {}, st = t.s || 'open';
+    $('acts').innerHTML =
+      (st === 'open' ? '<button class="btn primary" id="aVisit">Plan a visit</button><button class="btn" id="aDismiss">Not construction</button>'
+        : '<div class="state"><span><b>' + (st === 'visit' ? 'Visit planned' : 'Dismissed as not construction') + '</b>. The exported status stays requires_review.</span><button class="btn small" id="aUndo">Undo</button></div>') +
+      '<textarea id="aNote" placeholder="Note for the field team" aria-label="Note for the field team">' + esc(t.n || '') + '</textarea>';
+    if (st === 'open') { $('aVisit').onclick = () => triage('visit'); $('aDismiss').onclick = () => triage('dismissed'); } else $('aUndo').onclick = () => triage('open');
+    $('aNote').oninput = function () { TRI[cur.site_id] = Object.assign({}, TRI[cur.site_id], { n: this.value }); saveTri(); };
+  }
+  function triage(state) {
+    if (!cur) return;
+    const id = cur.site_id, r = listed(), i = r.findIndex((s) => s.site_id === id), nxt = r[i + 1] || r[i - 1];
+    TRI[id] = Object.assign({}, TRI[id], { s: state }); if (state === 'open' && !TRI[id].n) delete TRI[id];
+    saveTri(); renderRows();
+    if (state !== 'open' && triFilter === 'open' && nxt) select(nxt.site_id, true); else renderActs();
+  }
+  function exportVisits() {
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const rows = SITES.filter((s) => triOf(s.site_id) === 'visit');
+    const csv = ['site_id,lat,lon,area_m2,priority_rank,status,triage,vegetation_gone_since,note,priority_reason']
+      .concat(rows.map((s) => [s.site_id, s.lat, s.lon, s.area_m2, s.priority_rank, 'requires_review', 'visit_planned', s.onset, q((TRI[s.site_id] || {}).n), q(s.priority_reason)].join(','))).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'argus_visit_list.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* The site is detected on a 10 m grid, so its exact outline is a staircase. On sub-metre imagery the staircase is
+     smoothed for display (corner cutting, two passes). Areas and exports always use the exact pixel outline. */
+  function smooth(ring, iters) {
+    let r = ring.slice(0, ring.length - 1);
+    for (let k = 0; k < (iters || 2); k++) {
+      const o = [];
+      for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+      r = o;
+    }
+    r.push(r[0]); return r;
+  }
+  const smoothPoly = (s) => s._sm || (s._sm = s.poly.map((pg) => pg.map((ring) => smooth(ring, 2))));
+  /* chips: crops of the big rasters and of the sub-metre frames, outline drawn on top */
+  function outline(ctx, s, toXY, color, w, soft) {
+    ctx.lineJoin = 'round'; ctx.lineWidth = w + 2.5; ctx.strokeStyle = '#06222c';
+    for (let pass = 0; pass < 2; pass++) {
+      (soft ? smoothPoly(s) : s.poly).forEach((pg) => pg.forEach((ring) => { ctx.beginPath(); ring.forEach((p, i) => { const q = toXY(p); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.stroke(); }));
+      ctx.lineWidth = w; ctx.strokeStyle = color;
+    }
+  }
+  function cropBox(o) { const b = o.bbox || [o.px[0], o.px[1], o.px[0], o.px[1]], side = Math.max(60, Math.max(b[2] - b[0], b[3] - b[1]) * 1.6); return { x0: (b[0] + b[2]) / 2 - side / 2, y0: (b[1] + b[3]) / 2 + side / 2, side: side }; }
+  function drawCrop(cv, im, o, isSite) {
+    if (!cv || !im) return;
+    const ctx = cv.getContext('2d'), c = cropBox(o), k = cv.width / c.side;
+    ctx.imageSmoothingEnabled = c.side > cv.width; ctx.fillStyle = '#0c1418'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(im, c.x0, H - c.y0, c.side, c.side, 0, 0, cv.width, cv.height);
+    if (isSite) outline(ctx, o, (p) => [(p[0] - c.x0) * k, (c.y0 - p[1]) * k], '#00e5ff', cv.width > 200 ? 2 : 1.5);
+    else { ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc((o.px[0] - c.x0) * k, (c.y0 - o.px[1]) * k, 9, 0, 7); ctx.stroke(); }
+  }
+  function drawChips() {
+    const o = cur || curPt; if (!o) return;
+    drawCrop($('c1'), imgs.p1, o, !!cur); drawCrop($('c2'), imgs.p2, o, !!cur);
+    document.querySelectorAll('canvas[data-yc]').forEach((cv) => drawCrop(cv, imgs['y' + cv.dataset.yc], o, !!cur));
+    if (cur && HIRES[cur.site_id]) ['a', 'b'].forEach((t) => {
+      const cv = $(t === 'a' ? 'hA' : 'hB'), hi = HIRES[cur.site_id], s = cur; if (!cv) return;
+      const im = new Image(); im.onload = () => {
+        if (cur !== s) return; const ctx = cv.getContext('2d'); ctx.drawImage(im, 0, 0, cv.width, cv.height);
+        const k = cv.width / (2 * hi.half_m), g = META.grid;
+        outline(ctx, s, (p) => [(p[0] * 10 + g.xmin - hi.cx + hi.half_m) * k, (hi.cy - (p[1] * 10 + g.ymin) + hi.half_m) * k], '#00e5ff', 2, true);
+      }; im.src = 'data/hires/' + s.site_id + '_' + t + '.jpg';
+    });
+  }
+
+  /* =============================== timeline =============================== */
+  function drawTime() {
+    const box = $('time'), w = box.clientWidth, h = box.clientHeight; if (!w || !META) return;
+    const o = cur || curPt, vals = cur ? (SERIES.ndvi[cur.site_id] || []) : (curPt ? curPt.ndvi : []), pk = o ? o.pk : null, D = SERIES.dates;
+    const PL = 34, PR = 12, PT = 30, PB = 22, t0 = day('2022-01-01'), t1 = day('2027-01-01');
+    const X = (d) => PL + (d - t0) / (t1 - t0) * (w - PL - PR), Y = (n) => PT + (0.95 - n) / 1.0 * (h - PT - PB);
+    const ink = css('--ink'), ink2 = css('--ink2'), rule = css('--rule'), field = css('--field'), soil = css('--soil');
+    let g = '';
+    YEARS.forEach((y) => {
+      const a = X(day(y + '-01-01')), b = X(day((y + 1) + '-01-01')), on = mode === 'season' && season === y;
+      g += '<g class="yr" data-y="' + y + '" tabindex="0" role="button" aria-label="Show ' + y + ' at its greenest on the map"><rect x="' + a + '" y="' + PT + '" width="' + (b - a) + '" height="' + (h - PT) + '" fill="' + (on ? css('--well') : 'transparent') + '"/>' +
+        '<line x1="' + a + '" x2="' + a + '" y1="' + PT + '" y2="' + (h - PB) + '" stroke="' + rule + '"/><text x="' + ((a + b) / 2) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="13" font-weight="' + (on ? 700 : 400) + '" fill="' + (on ? ink : ink2) + '">' + y + '</text></g>';
+    });
+    [0, 0.3, 0.6, 0.9].forEach((n) => { g += '<line x1="' + PL + '" x2="' + (w - PR) + '" y1="' + Y(n) + '" y2="' + Y(n) + '" stroke="' + rule + '" stroke-dasharray="2 4"/><text x="' + (PL - 6) + '" y="' + (Y(n) + 4) + '" text-anchor="end" font-size="12" fill="' + ink2 + '">' + n.toFixed(1) + '</text>'; });
+    if (pk) YEARS.forEach((y, i) => { const a = X(day(y + '-03-01')), b = X(day(y + '-10-31')), yy = Y(clamp(pk[i], -0.05, 0.95)); g += '<line x1="' + a + '" x2="' + b + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (pk[i] >= 0.45 ? field : soil) + '" stroke-width="4" stroke-linecap="round" opacity="0.85"/>'; });
+    let path = '', dots = '';
+    for (let i = 0; i < D.length; i++) { if (vals[i] == null) continue; const x = X(day(D[i])).toFixed(1), y = Y(clamp(vals[i] / 100, -0.05, 0.95)).toFixed(1); path += (path ? 'L' : 'M') + x + ' ' + y; dots += '<circle cx="' + x + '" cy="' + y + '" r="2.1"/>'; }
+    g += '<path d="' + path + '" fill="none" stroke="' + ink + '" stroke-width="1" opacity="0.4"/><g fill="' + ink + '">' + dots + '</g>';
+    [[META.p1, 'first image'], [META.p2, 'second image']].forEach((p) => { const x = X(day(p[0])); g += '<line x1="' + x + '" x2="' + x + '" y1="' + (PT - 4) + '" y2="' + (h - PB) + '" stroke="' + ink + '" stroke-width="1.2" stroke-dasharray="5 3"/><text x="' + (x + 4) + '" y="' + (PT + 8) + '" font-size="12" fill="' + ink + '">' + p[1] + '</text>'; });
+    if (cur) {
+      const a = X(day(cur.onset_from)), b = X(day(cur.onset_to)), x = X(day(cur.onset));
+      g += '<rect x="' + a + '" y="' + PT + '" width="' + Math.max(2, b - a) + '" height="' + (h - PT - PB) + '" fill="#f2654f" opacity="0.16"/><line x1="' + x + '" x2="' + x + '" y1="' + PT + '" y2="' + (h - PB) + '" stroke="#d2452f" stroke-width="2"/>' +
+        '';
+    }
+    $('timeSvg').setAttribute('viewBox', '0 0 ' + w + ' ' + h); $('timeSvg').innerHTML = g;
+    $('timeCap').innerHTML = o ? '<span><b>' + (cur ? cur.site_id : curPt.point_id) + '</b>: vegetation signal (NDVI) on ' + vals.filter((v) => v != null).length + ' cloud-free dates. Bars mark each season’s peak.</span>' + (cur ? '<span style="color:#d2452f;font-weight:600">gone for good around ' + mon(cur.onset) + '</span>' : '') : '';
+    $('timeSvg').querySelectorAll('.yr').forEach((el) => { const go = () => { show3d(false); setSeason(+el.dataset.y); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+  }
+
+  /* =============================== 3D site view =============================== */
+  let in3d = false, g3 = null;
+  function show3d(on) {
+    if (on && !(cur && HIRES[cur.site_id])) return;
+    in3d = on;
+    $('scene3d').style.display = on ? 'block' : 'none'; $('map').style.visibility = on ? 'hidden' : '';
+    $('vMap').setAttribute('aria-pressed', String(!on)); $('v3d').setAttribute('aria-pressed', String(on));
+    $('segImg').style.display = on ? 'none' : ''; $('seg3d').style.display = on ? '' : 'none';
+    ['uiLayers', 'uiKey', 'uiScale'].forEach((id) => { $(id).style.display = on ? 'none' : ''; });
+    $('swipe').style.display = (!on && mode === 'swipe') ? '' : 'none';
+    if (on) open3d(); else { spin(false); map.invalidateSize(); clip(); }
+  }
+  function init3d() {
+    if (g3 || !window.THREE) return !!g3;
+    try {
+      const r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true });
+      r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r.outputEncoding = THREE.sRGBEncoding; r.setClearColor(0x0c1418); r.localClippingEnabled = true;
+      g3 = { r: r, scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(32, 1.6, 1, 20000), group: new THREE.Group(), o: { yaw: 0.55, pitch: 0.82, dist: 800 }, tex: {}, tags: [], face: 'b' };
+      g3.scene.add(new THREE.HemisphereLight(0xffffff, 0x8d9aa2, 1.0)); g3.scene.add(g3.group);
+      const cv = $('gl'); let drag = null;
+      cv.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); spin(false); });
+      cv.addEventListener('pointermove', (e) => { if (!drag) return; g3.o.yaw -= (e.clientX - drag[0]) * 0.008; g3.o.pitch = clamp(g3.o.pitch + (e.clientY - drag[1]) * 0.006, 0.2, 1.55); drag = [e.clientX, e.clientY]; render3d(); });
+      cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('pointercancel', () => { drag = null; });
+      cv.addEventListener('wheel', (e) => { e.preventDefault(); g3.o.dist = clamp(g3.o.dist * (e.deltaY > 0 ? 1.1 : 0.91), g3.F * 0.35, g3.F * 2.6); render3d(); }, { passive: false });
+      return true;
+    } catch (e) { g3 = null; return false; }
+  }
+  function size3d() { if (!g3 || !in3d) return; const el = $('scene3d'), w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; g3.w = w; g3.h = h; g3.r.setSize(w, h, false); g3.cam.aspect = w / h; g3.cam.updateProjectionMatrix(); render3d(); }
+  function render3d() {
+    if (!g3) return; const o = g3.o, c = Math.cos(o.pitch);
+    g3.cam.position.set(o.dist * c * Math.sin(o.yaw), o.dist * Math.sin(o.pitch), o.dist * c * Math.cos(o.yaw)); g3.cam.lookAt(0, 0, 0);
+    g3.r.render(g3.scene, g3.cam);
+    const v = new THREE.Vector3();
+    g3.tags.forEach((t) => { v.copy(t.pos).project(g3.cam); t.el.style.left = ((v.x * 0.5 + 0.5) * g3.w) + 'px'; t.el.style.top = ((-v.y * 0.5 + 0.5) * g3.h) + 'px'; });
+  }
+  let spinId = 0, spinT = 0;
+  function spin(on) {
+    $('spin3d').setAttribute('aria-pressed', String(!!on)); cancelAnimationFrame(spinId); spinId = 0; spinT = 0;
+    if (!on || !g3 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { if (!on) return; $('spin3d').setAttribute('aria-pressed', 'false'); return; }
+    const tick = (t) => { if (spinT) g3.o.yaw += (t - spinT) * 0.00018; spinT = t; render3d(); spinId = requestAnimationFrame(tick); }; spinId = requestAnimationFrame(tick);
+  }
+  function tex3d(key, url, cb) {
+    if (g3.tex[key]) { cb(g3.tex[key]); return; }
+    new THREE.TextureLoader().load(url, (t) => { t.encoding = THREE.sRGBEncoding; t.anisotropy = g3.r.capabilities.getMaxAnisotropy(); g3.tex[key] = t; cb(t); });
+  }
+  function open3d() {
+    if (!init3d()) { $('note3d').textContent = '3D is not available in this browser. The sub-metre frames are in the dossier.'; return; }
+    const s = cur, hi = HIRES[s.site_id], F = 2 * hi.half_m, g = META.grid; g3.F = F;
+    while (g3.group.children.length) { const m = g3.group.children.pop(); m.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); }
+    g3.tags.forEach((t) => t.el.remove()); g3.tags = [];
+    const toM = (p) => [p[0] * 10 + g.xmin - hi.cx, p[1] * 10 + g.ymin - hi.cy];           // metres east / north of the frame centre
+    const planes = [new THREE.Plane(new THREE.Vector3(1, 0, 0), F / 2), new THREE.Plane(new THREE.Vector3(-1, 0, 0), F / 2), new THREE.Plane(new THREE.Vector3(0, 0, 1), F / 2), new THREE.Plane(new THREE.Vector3(0, 0, -1), F / 2)];
+    const flat = (geom, mat, y) => { const m = new THREE.Mesh(geom, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; };
+    const ground = flat(new THREE.PlaneGeometry(F, F), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0); g3.group.add(ground); g3.ground = ground;
+    const base = flat(new THREE.PlaneGeometry(F * 6, F * 6), new THREE.MeshBasicMaterial({ color: 0x0c1418 }), -0.5); g3.group.add(base);
+    /* everything outside the site is dimmed, so the site reads as the lit part of the frame */
+    const veil = new THREE.Shape([[-F / 2, -F / 2], [F / 2, -F / 2], [F / 2, F / 2], [-F / 2, F / 2]].map((p) => new THREE.Vector2(p[0], p[1])));
+    const SP = smoothPoly(s);
+    SP.forEach((pg) => { veil.holes.push(new THREE.Path(pg[0].map((p) => { const q = toM(p); return new THREE.Vector2(clamp(q[0], -F / 2 + 0.01, F / 2 - 0.01), clamp(q[1], -F / 2 + 0.01, F / 2 - 0.01)); }))); });
+    const dim = new THREE.MeshBasicMaterial({ color: 0x08141a, transparent: true, opacity: 0.5, depthWrite: false });
+    g3.group.add(flat(new THREE.ShapeGeometry(veil), dim, 0.3));
+    SP.forEach((pg) => pg.slice(1).forEach((hole) => g3.group.add(flat(new THREE.ShapeGeometry(new THREE.Shape(hole.map((p) => { const q = toM(p); return new THREE.Vector2(q[0], q[1]); }))), dim, 0.3))));
+    /* boundary: a translucent curtain rising from the outline, with a solid line on the ground and on its top edge */
+    const wallH = F * 0.03, fade = (function () { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 64, 0, 0); gr.addColorStop(0, 'rgba(0,229,255,0.75)'); gr.addColorStop(1, 'rgba(0,229,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 64); return new THREE.CanvasTexture(c); })();
+    const wallMat = new THREE.MeshBasicMaterial({ map: fade, transparent: true, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: planes });
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x00e5ff, clippingPlanes: planes });
+    let cx = 0, cz = 0, n = 0;
+    SP.forEach((pg) => pg.forEach((ring) => {
+      const P = [], U = [], L = [];
+      for (let i = 0; i < ring.length - 1; i++) {
+        const a = toM(ring[i]), b = toM(ring[i + 1]);
+        P.push(a[0], 0.4, -a[1], b[0], 0.4, -b[1], b[0], wallH, -b[1], a[0], 0.4, -a[1], b[0], wallH, -b[1], a[0], wallH, -a[1]); U.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+        L.push(new THREE.Vector3(a[0], 0.6, -a[1])); cx += a[0]; cz += -a[1]; n++;
+      }
+      const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); wg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+      g3.group.add(new THREE.Mesh(wg, wallMat)); g3.group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(L), lineMat));
+    }));
+    /* optional: structures segmented on the newer frame, extruded to a nominal height */
+    (BUILD[s.site_id] || []).forEach((b) => {
+      const sh = new THREE.Shape(b.c.map((p) => new THREE.Vector2(p[0], p[1]))), geo = new THREE.ExtrudeGeometry(sh, { depth: b.h || 4, bevelEnabled: false });
+      const pos = geo.attributes.position, uv = geo.attributes.uv, grp = geo.groups[0];
+      for (let i = grp.start; i < grp.start + grp.count; i++) uv.setXY(i, pos.getX(i) / F + 0.5, pos.getY(i) / F + 0.5);
+      const roof = new THREE.MeshBasicMaterial({ color: 0xffffff }), m = flat(geo, [roof, new THREE.MeshLambertMaterial({ color: 0xe9e4d8 })], 0); m.userData.roof = roof; g3.group.add(m);
+      g3.group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(b.c.map((p) => new THREE.Vector3(p[0], (b.h || 4) + 0.15, -p[1]))), new THREE.LineBasicMaterial({ color: 0xffffff })));
+    });
+    const tag = document.createElement('div'); tag.className = 'tag3d'; tag.innerHTML = '<b>' + s.site_id + '</b> ' + area(s.area_m2) + ', bare since ' + mon(s.onset); $('tags').appendChild(tag);
+    g3.tags.push({ el: tag, pos: new THREE.Vector3(clamp(cx / n, -F * 0.4, F * 0.4), wallH + F * 0.012, clamp(cz / n, -F * 0.4, F * 0.4)) });
+    g3.o = { yaw: 0.55, pitch: 0.82, dist: F * 1.25 };
+    face3d(g3.face); size3d();
+    const nb = (BUILD[s.site_id] || []).length;
+    $('note3d').textContent = 'Sub-metre frame ' + F + ' m across. The outline is the site detected at 10 m resolution, smoothed for display.' + (nb ? ' ' + nb + ' structure footprints segmented on the newer frame and raised 6 m for visibility; height is not measured.' : '') + ' Drag to turn, scroll to zoom.';
+  }
+  function face3d(f) {
+    if (!g3 || !cur) return; g3.face = f; const s = cur, hi = HIRES[s.site_id];
+    document.querySelectorAll('#seg3d button[data-f]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.f === f)); b.textContent = (b.dataset.f === 'a' ? 'Before, ' + hi.a.date : 'After, ' + hi.b.date); });
+    tex3d(s.site_id + f, 'data/hires/' + s.site_id + '_' + f + '.jpg', (t) => {
+      if (cur !== s || g3.face !== f) return; g3.ground.material.map = t; g3.ground.material.needsUpdate = true;
+      g3.group.children.forEach((m) => { if (m.userData.roof) { m.userData.roof.map = t; m.userData.roof.needsUpdate = true; m.visible = f === 'b'; } }); render3d();
+    });
+  }
+
+  /* =============================== sample check =============================== */
+  const CATS = ['Supported detections', 'False positives', 'Missed changes', 'Correctly unchanged', 'Uncertain cases'];
+  function renderPoints() {
+    const val = POINTS.filter((p) => p.split === 'validation'), dev = POINTS.filter((p) => p.split !== 'validation');
+    $('tally').innerHTML = CATS.map((c) => '<div><b>' + val.filter((p) => p.category === c).length + '</b><span>' + c + '</span></div>').join('');
+    $('prows').innerHTML = val.concat(dev).map((p) =>
+      '<button class="row" data-id="' + p.point_id + '"><span class="rk" style="font-size:13px">' + p.point_id.slice(4) + '</span>' + glyph(p.pk) +
+      '<span class="tt"><b>' + esc(p.reference.replace('_', ' ')) + '</b><span>' + (p.split === 'validation' ? '<span class="cat" data-k="' + p.category + '" style="display:inline">' + p.category + '</span>' : 'development point ' + p.point_id) + '</span></span><span></span></button>').join('');
+  }
+  function selectPoint(id, doFly) {
+    const p = POINTS.filter((x) => x.point_id === id)[0]; if (!p) return;
+    if (view !== 'check') setView('check', true);
+    curPt = p; cur = null; show3d(false);
+    document.querySelectorAll('#prows .row').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === id)));
+    lay.sel.setLatLngs([]); lay.halo.setLatLngs([]); lay.ptSel.setLatLng([p.px[1], p.px[0]]).addTo(map);
+    if (!map.hasLayer(lay.pts)) { lay.pts.addTo(map); $('lPts').checked = true; }
+    if (doFly) fly([p.px[0], p.px[1], p.px[0], p.px[1]], 75);
+    $('v3d').disabled = true;
+    $('sheet').innerHTML =
+      '<div class="who"><h2>' + p.point_id + '</h2><span class="of">' + (p.split === 'validation' ? 'validation point' : 'development point') + '</span></div>' +
+      '<div class="badges">' + (p.category ? '<span class="badge"><span class="cat" data-k="' + p.category + '">' + p.category + '</span></span>' : '') + '<span class="badge">' + esc(p.stratum.replace(/_/g, ' ')) + '</span></div>' +
+      '<dl class="facts" style="margin-top:12px"><dt>Reference label</dt><dd>' + esc(p.reference) + '</dd><dt>Argus</dt><dd>' + esc(p.model_output || 'not scored') + '</dd>' + (p.site_id ? '<dt>Matched site</dt><dd><button class="btn small" id="toSite">' + p.site_id + '</button></dd>' : '') + '</dl>' +
+      (p.audit ? '<div class="sec"><h3>Our reading of the evidence</h3><p class="verdict" style="font-size:15.5px;margin:0">' + esc(p.audit) + '</p><p class="small">Read from imagery by the team with an AI assistant. It needs an expert’s confirmation.</p></div>' : '') +
+      '<div class="sec"><h3>Each season at its greenest <span>peak NDVI</span></h3>' + yearsFig(p.pk) + '</div>' +
+      '<div class="sec"><h3>The two Sentinel-2 images <span>10 m</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>17 Aug 2023</figcaption></figure><figure><canvas id="c2" width="300" height="300"></canvas><figcaption>16 Aug 2025</figcaption></figure></div></div>' +
+      '<div class="sec"><h3>Evidence sheet <span>select to enlarge</span></h3><img class="audit" id="auditImg" alt="Evidence sheet for ' + p.point_id + ': Sentinel-2 on both dates, sub-metre captures before and after, and the NDVI series" src="data/audit/' + p.point_id + '.jpg"></div>' +
+      (p.notes ? '<div class="sec"><h3>Rule trace</h3><p class="small" style="margin:0">' + esc(p.notes) + '</p></div>' : '');
+    $('sheet').scrollTop = 0; $('acts').style.display = 'none';
+    $('auditImg').onclick = () => { $('lightImg').src = $('auditImg').src; $('lightbox').style.display = 'grid'; };
+    if (p.site_id) $('toSite').onclick = () => { setView('queue'); select(p.site_id, true); };
+    $('sheet').querySelectorAll('.years figure').forEach((f) => { f.style.cursor = 'pointer'; f.onclick = () => setSeason(+f.dataset.y); });
+    drawChips(); markYears(); drawTime();
+  }
+
+  /* =============================== views =============================== */
+  function setView(v, keep) {
+    view = v;
+    [['navQueue', 'queue'], ['navCheck', 'check'], ['navMethod', 'method']].forEach((n) => { if (n[1] === v) $(n[0]).setAttribute('aria-current', 'page'); else $(n[0]).removeAttribute('aria-current'); });
+    $('work').style.display = v === 'method' ? 'none' : ''; $('page').style.display = v === 'method' ? 'block' : 'none';
+    $('railQueue').style.display = v === 'queue' ? 'flex' : 'none'; $('railCheck').style.display = v === 'check' ? 'flex' : 'none';
+    if (v === 'method') return;
+    map.invalidateSize(); clip();
+    if (v === 'check' && !keep) selectPoint(curPt ? curPt.point_id : 'VAL-08', true);
+    if (v === 'queue') { if (map.hasLayer(lay.ptSel)) map.removeLayer(lay.ptSel); if (!cur) select(SITES[0].site_id, false); }
+  }
+  function bind() {
+    $('navQueue').onclick = () => setView('queue'); $('navCheck').onclick = () => setView('check'); $('navMethod').onclick = () => setView('method');
+    $('rows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (b) select(b.dataset.id, true); });
+    $('prows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (b) selectPoint(b.dataset.id, true); });
+    document.querySelectorAll('.tri button').forEach((b) => { b.onclick = () => { triFilter = b.dataset.t; renderRows(); }; });
+    ['fSort', 'fSize', 'fConf'].forEach((id) => $(id).addEventListener('change', renderRows));
+    $('exportBtn').onclick = exportVisits;
+    document.querySelectorAll('#segImg button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
+    $('vMap').onclick = () => show3d(false); $('v3d').onclick = () => show3d(true);
+    document.querySelectorAll('#seg3d button[data-f]').forEach((b) => { b.onclick = () => face3d(b.dataset.f); });
+    $('spin3d').onclick = () => spin($('spin3d').getAttribute('aria-pressed') !== 'true');
+    const tog = (id, layer) => { $(id).onchange = function () { if (this.checked) layer.addTo(map); else map.removeLayer(layer); }; };
+    tog('lOnset', lay.onset); tog('lRej', lay.rej); tog('lPins', lay.pins); tog('lPts', lay.pts);
+    const grip = $('grip'), st = $('stage'); let drag = false;
+    grip.addEventListener('pointerdown', (e) => { drag = true; grip.setPointerCapture(e.pointerId); });
+    grip.addEventListener('pointermove', (e) => { if (!drag) return; const r = st.getBoundingClientRect(); swipeX = clamp((e.clientX - r.left) / r.width, 0.03, 0.97); clip(); });
+    grip.addEventListener('pointerup', () => { drag = false; });
+    grip.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { swipeX = clamp(swipeX + (e.key === 'ArrowLeft' ? -0.03 : 0.03), 0.03, 0.97); clip(); e.stopPropagation(); } });
+    $('lightbox').onclick = () => { $('lightbox').style.display = 'none'; };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { $('lightbox').style.display = 'none'; return; }
+      const t = e.target.tagName; if (t === 'TEXTAREA' || t === 'INPUT' || t === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey || view !== 'queue') return;
+      const k = e.key.toLowerCase();
+      if (k === 'j') stepSite(1); else if (k === 'k') stepSite(-1); else if (k === 'v' && cur && triOf(cur.site_id) === 'open') triage('visit'); else if (k === 'x' && cur && triOf(cur.site_id) === 'open') triage('dismissed');
+      else if (mode === 'season' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) setSeason(clamp(season + (e.key === 'ArrowLeft' ? -1 : 1), 2022, 2026));
+    });
+    if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawTime);
+  }
+
+  /* =============================== method page =============================== */
+  function renderPage() {
+    const f = META.funnel, P = META.params, val = POINTS.filter((p) => p.split === 'validation'), n = (c) => val.filter((p) => p.category === c).length;
+    const share = f.confirmed_area_ha / f.two_date_area_ha * 100;
+    $('pageIn').innerHTML =
+      '<h1>Two images flag a change. ' + META.series.scenes + ' explain it.</h1>' +
+      '<p class="lead">Between 17 August 2023 and 16 August 2025 a fifth of this area looks different, and almost all of that is farming: a field harvested on one date and green on the other. Argus, the watchman of the myth, had a hundred eyes and never closed them all at once. This one looks at every pixel on ' + META.series.scenes + ' cloud-free Sentinel-2 dates from 2022 to 2026 and keeps a change only if vegetation never came back.</p>' +
+      '<div class="prop"><div class="barr" role="img" aria-label="Share of two-date change that is confirmed"><i style="width:' + share.toFixed(1) + '%"></i></div><div class="lab"><span><b>' + nf(f.confirmed_area_ha) + ' ha</b> in ' + nf(f.confirmed_sites) + ' sites never regrew: the review queue</span><span style="text-align:right"><b>' + nf(f.two_date_area_ha) + ' ha</b> in ' + nf(f.two_date_sites) + ' sites changed between the two images</span></div></div>' +
+      '<h2>How a site gets into the queue</h2><div class="steps">' +
+      '<div><b>The surface changed</b><span>Spectral angle between the two dates of ' + P.sam_min_deg + '° or more, and no vegetation on the second date.</span><em>' + nf(f.two_date_sites) + ' sites</em></div>' +
+      '<div><b>Vegetation never returned</b><span>The seasonal peak was ' + P.peak_pre_min + ' or more before, and stays at ' + P.peak_post_max + ' or less in 2026. Fields drop out here.</span><em>' + nf(f.confirmed_sites) + ' sites</em></div>' +
+      '<div><b>When it started</b><span>A change point on each pixel’s series dates the loss of vegetation, usually to within a few weeks.</span><em>' + nf(SITES.filter((s) => s.onset >= META.p1 && s.onset <= META.p2).length) + ' dated inside the window</em></div>' +
+      '<div><b>Where to go first</b><span>Area, how recently it started, how much green land was lost, distance to a major road. Each site shows its own sum.</span><em>' + nf(SITES.filter((s) => s.confidence === 'high').length) + ' high confidence</em></div></div>' +
+      '<h2>Sample check on the 26 validation points</h2><p>The categories follow the challenge table and sum to 26: <b>' + n(CATS[0]) + '</b> supported detections, <b>' + n(CATS[1]) + '</b> false positives, <b>' + n(CATS[2]) + '</b> missed changes, <b>' + n(CATS[3]) + '</b> correctly unchanged, <b>' + n(CATS[4]) + '</b> uncertain. Thresholds were fixed on the 8 development points before these were scored and were not changed afterwards.</p>' +
+      '<p>The reference labels come from the same image pair with radar QA and are not field-verified. For each point we compared sub-metre captures and the full series. By that reading, four of the eight missed points are cropland, one changes after the second image, one shows no visible change, and two are real misses on land that was already developed. Open any point in Sample check for its evidence sheet.</p>' +
+      '<div style="overflow-x:auto"><table><tr><th>Point</th><th>Reference label</th><th>Argus</th><th>Category</th><th>Our reading of sub-metre imagery and the series</th></tr>' +
+      val.map((p) => '<tr><td class="k">' + p.point_id + '</td><td>' + esc(p.reference.replace('_', ' ')) + '</td><td>' + (p.model_output === 'requires_review' ? 'flagged' : 'not flagged') + '</td><td><span class="cat" data-k="' + p.category + '">' + p.category + '</span></td><td>' + esc(p.audit || '') + '</td></tr>').join('') + '</table></div>' +
+      (function () { const ks = Object.keys(BRIEFS); if (!ks.length) return ''; const c = { build: 0, agri: 0, unclear: 0 }; ks.forEach((k) => { const kd = BRIEFS[k].kind; if (kd === 'agriculture') c.agri++; else if (kd === 'unclear') c.unclear++; else c.build++; });
+        return '<h2>What the top ' + ks.length + ' sites look like up close</h2><p>For the ' + ks.length + ' highest-priority sites an AI model read the sub-metre frames taken before and after. It describes <b>' + c.build + '</b> as construction-related (buildings, earthworks, roads, paving, a quarry), <b>' + c.agri + '</b> as farmland that was cleared with no construction visible, and <b>' + c.unclear + '</b> as unclear. These readings are descriptions for the officer; they do not change rank or status, and they have not been checked by an expert.</p>'; })() +
+      '<h2>Parameters</h2><div style="overflow-x:auto"><table><tr><th>Parameter</th><th>Value</th><th>Basis</th></tr>' +
+      [['Two-date spectral angle', P.sam_min_deg + '° or more', 'Unchanged development points are at most 2.7°, changed ones at least 8.2°.'], ['NDVI on the second date', P.ndvi_p2_max + ' or less', 'The surface is not vegetated on 16 Aug 2025.'],
+       ['Seasonal peak, 2022 to 2023', P.peak_pre_min + ' or more', 'The land carried vegetation before the first image.'], ['Seasonal peak, 2026', P.peak_post_max + ' or less', 'Vegetation did not return. Earthworks point DEV-04: 0.05. Cropland point DEV-03: 0.83.'],
+       ['Loss of seasonal peak', P.peak_drop_min + ' or more', 'A real loss of cover, not a marginal one.'], ['Minimum mapping unit', nf(P.mmu_px * 100) + ' m²', P.mmu_px + ' contiguous 10 m pixels, 8-connected: the challenge default.'],
+       ['Priority weights', 'area ' + P.w_area + ', recency ' + P.w_recency + ', green ' + P.w_green + ', road ' + P.w_road, 'Each term is scaled from 0 to 1.']]
+        .map((r) => '<tr><td>' + r[0] + '</td><td class="k">' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</table></div>' +
+      '<h2>What this version does not do</h2><table><tr><th>Limit</th><th>What it means for a reviewer</th></tr>' +
+      '<tr><td>Only green land that turns bare or built</td><td>New buildings on land that was already bare or paved in 2023, and road resurfacing, are not detected. Sentinel-1 radar is the planned second sensor for that class.</td></tr>' +
+      '<tr><td>The date is the loss of vegetation</td><td>It marks site clearing, not the first concrete.</td></tr>' +
+      '<tr><td>Confirmation waits for the next season</td><td>A change is confirmed when nothing regrows the following year. In live use the newest alerts would stay at medium confidence until then.</td></tr>' +
+      '<tr><td>One site per connected zone</td><td>By the challenge grouping rule the New Tashkent core is a single 465 ha site. Its start-date colours show the phases.</td></tr>' +
+      '<tr><td>Physical change only</td><td>No approval records are used. Every site has status requires_review.</td></tr>' +
+      '<tr><td>AI readings are descriptions</td><td>Where a site has an AI reading of the sub-metre frames, it describes what is visible. It is labelled, and it does not change rank or status.</td></tr></table>' +
+      '<h2>Files</h2><div class="files">' + ['summary_metrics.csv', 'review_queue.csv', 'candidate_sites.gpkg', 'validation_results.csv', 'review_queue.geojson'].map((x) => '<a href="data/outputs/' + x + '" download>' + x + '</a>').join('') + '</div>' +
+      '<p class="credit">Contains modified Copernicus Sentinel data 2022 to 2026. Data pack processed via Microsoft Planetary Computer; time series from Earth Search on AWS Open Data. Roads: OpenStreetMap contributors, ODbL. Sub-metre frames: Esri World Imagery archive (Maxar, Vantor), capture dates from tile metadata.</p>';
+  }
+})();
+</script>
+</body>
+</html>

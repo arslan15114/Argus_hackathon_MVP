@@ -1,0 +1,8 @@
+# the data pack and intermediates are never committed
+/data/
+/work/
+__pycache__/
+*.pyc
+# sub-metre frames (Esri World Imagery) are fetched by src/site_assets.py, not redistributed here
+app/data/hires/
+app/data/hires.json

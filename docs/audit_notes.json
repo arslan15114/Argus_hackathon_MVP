@@ -1,0 +1,16 @@
+{
+ "VAL-01": "Gravel quarry spreading over a field (pit, spoil heaps, a pond by Nov 2025). A real earth-moving change; excavation rather than a building. Flagged.",
+ "VAL-02": "Developed industrial yard: green plots inside the compound were cleared and larger roofed buildings appear north of the point. A real built-up change on land that was already developed. Not flagged: trees and greenhouse plots keep the seasonal peak high (0.76), and our rule only covers vegetated land that turns bare for good.",
+ "VAL-03": "Edge of an existing highway that was widened and resurfaced, with a new ramp. Road works on an existing corridor; whether that counts as supported change is debatable. Not flagged: roadside vegetation is still there in 2026 (peak 0.62).",
+ "VAL-04": "Inside a village. The same houses stand in both sub-metre captures and we see no substantial change at 10 m scale. Not flagged; gardens stay green (peak 0.85 in 2026).",
+ "VAL-05": "Cropland in 2022, multi-storey buildings and a road grid in Sep 2025: the New Tashkent core. Flagged as part of CHG-0001.",
+ "VAL-06": "Orchard edge. On 2025-08-16 the point is still vegetated (NDVI 0.47); a graded strip appears only in the Nov 2025 capture, and the seasonal peak falls to 0.26 in 2026. The change is real but starts after Period 2, outside the comparison window. Not flagged.",
+ "VAL-07": "Ploughed field in Nov 2022, harvested field with stubble rows in Nov 2025, green again in 2026 (peak 0.85). Cropland, no earthworks. Not flagged.",
+ "VAL-08": "Field in both sub-metre captures; machinery rows visible in Sep 2025. The series shows a crop cycle every year, including 2026 (peak 0.83). Cropland. Not flagged.",
+ "VAL-09": "Field plots in 2022 and a harvested field in Sep 2025; the crop returns in 2026 (peak 0.91). Cropland. Not flagged.",
+ "VAL-10": "Fields in both captures, bare after harvest on the second date, cropped again in 2026 (peak 0.85). Cropland. Not flagged.",
+ "DEV-01": "Garden and orchard plots next to a village; we see no construction in either capture, only plots changing crops. Vegetation stays high every year.",
+ "DEV-02": "Existing industrial yard and pit: stockpiles and the pit edge moved, no vegetation on either date. A change on already-bare land, which the optical rule does not cover.",
+ "DEV-03": "Field plots in both captures, harvested on the second date and green again in 2026 (peak 0.83). Cropland; this point set the regrowth threshold.",
+ "DEV-04": "Cropland in 2022; graded ground, a concrete-lined channel or road and spoil in Sep 2025; nothing regrows in 2026 (peak 0.05). Earthworks; this point set the persistence threshold."
+}
