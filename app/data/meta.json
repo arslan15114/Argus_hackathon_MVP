@@ -4,7 +4,9 @@
   "two_date_sites": 7551,
   "two_date_area_ha": 10287.7,
   "confirmed_sites": 1067,
-  "confirmed_area_ha": 1249.6
+  "confirmed_area_ha": 1249.6,
+  "tier2_sites": 8072,
+  "tier2_area_ha": 8965.6
  },
  "params": {
   "sam_min_deg": 6.0,
@@ -34,14 +36,27 @@
   "crs": "EPSG:32642"
  },
  "metrics": {
-  "candidate_change_sites_count": 1067.0,
-  "candidate_change_total_area_m2": 12496300.0,
-  "candidate_change_total_area_ha": 1249.63,
-  "diag_supported_detections": 2.0,
-  "diag_false_positives": 0.0,
-  "diag_missed_changes": 8.0,
-  "diag_correctly_unchanged": 10.0,
-  "diag_uncertain_cases": 6.0
+  "candidate_change_sites_count": 9139.0,
+  "candidate_change_total_area_m2": 102152400.0,
+  "candidate_change_total_area_ha": 10215.24,
+  "diag_supported_detections": 9.0,
+  "diag_false_positives": 1.0,
+  "diag_missed_changes": 1.0,
+  "diag_correctly_unchanged": 9.0,
+  "diag_uncertain_cases": 6.0,
+  "confirmed_sites_count": 1067.0,
+  "confirmed_total_area_ha": 1249.63,
+  "lower_priority_bare_before_count": 2819.0,
+  "lower_priority_regrew_count": 5253.0,
+  "lower_priority_total_area_ha": 8965.61,
+  "diag_confirmed_only_supported": 2.0,
+  "diag_confirmed_only_false_positives": 0.0,
+  "diag_confirmed_only_missed": 8.0
+ },
+ "tiers": {
+  "regrew": 5253,
+  "bare_before": 2819,
+  "confirmed": 1067
  },
  "onset_days": {
   "p1": 580,

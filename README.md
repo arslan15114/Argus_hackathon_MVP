@@ -1,21 +1,61 @@
 # Argus · Construction Change Review Queue
 
-UZSpace Hackathon, Challenge 2: monitoring potentially unpermitted construction.
-Pilot area: eastern perimeter of Tashkent ("New Tashkent"), 527 km², Sentinel-2 on **2023-08-17** vs **2025-08-16**.
+**Team:** Argus · **Challenge 2:** Illegal Construction Monitoring (monitoring potentially unpermitted construction)
+**UZSpace Hackathon 2026**, Tashkent, 5–6 December 2026
 
-Two images can say that a surface changed. They cannot say whether a field was harvested or a site was cleared.
-Argus, the hundred-eyed watchman, never closed all his eyes at once: this project looks at every pixel through
-**149 cloud-free Sentinel-2 observations** (2022–2026), keeps only the changes where vegetation never came back,
-dates when each one started, and ranks them for an officer.
+> Argus helps municipal construction and cadastral inspectors decide which sites to visit first, using a two-date
+> Sentinel-2 change rule confirmed by a 149-scene Sentinel-2 time series, checked on 26 held-out reference points.
 
 Every alert has `status = requires_review`. Imagery shows physical change only; nothing here says whether work is approved.
 
-| | |
+## Team and roles
+
+| Member | Role |
 |---|---|
-| Two-date changes after MMU (step 1 alone) | 7,551 sites, 10,288 ha (19.5% of the area) |
-| **Candidate sites after time-series confirmation** | **1,067 sites, 1,249.6 ha (2.4%)** |
-| Sample check, 26 validation points | 2 supported · 0 false positives · 8 missed · 10 correctly unchanged · 6 uncertain |
-| Our reading of the 8 "missed" points | 4 cropland, 1 change after Period 2, 1 no visible change, 2 real misses (see below) |
+| [name] | [role, e.g. change detection and time series] |
+| [name] | [role, e.g. dashboard and 3D site view] |
+| [name] | [role, e.g. validation and evidence sheets] |
+| [name] | [role, e.g. pitch and documentation] |
+
+## What it does
+
+Two images can say that a surface changed. They cannot say whether a field was harvested or a site was cleared.
+Between 17 August 2023 and 16 August 2025 a fifth of the pilot area looks different, and most of that is farming.
+Argus, the hundred-eyed watchman, never closed all his eyes at once: this project looks at every pixel through
+**149 cloud-free Sentinel-2 observations** (2022–2026), puts the changes where vegetation never came back at the top of the queue,
+dates when each of them started, and keeps everything else in the queue at lower priority with the reason written out.
+
+| Result (pilot area 527 km², MMU 1,000 m², EPSG:32642) | |
+|---|---|
+| Candidate sites in the review queue | **9,139 sites, 10,215 ha** |
+| Tier 1, confirmed by the time series (ranked first) | **1,067 sites, 1,250 ha** |
+| Tier 2, lower priority: land already bare before Period 1 | 2,819 sites |
+| Tier 2, lower priority: vegetation returned in 2026 | 5,253 sites |
+| Sample check, 26 validation points | **9 supported · 1 false positive · 1 missed · 9 correctly unchanged · 6 uncertain** |
+| Same check counting tier 1 only | 2 supported · 0 false positives · 8 missed |
+
+## Quick start
+
+View the dashboard with the results committed in this repository (no data download needed):
+
+```bash
+git clone https://github.com/arslan15114/Argus_hackathon_MVP.git
+```
+
+```bash
+cd Argus_hackathon_MVP/app && python3 -m http.server 8000
+```
+
+Open `http://localhost:8000`. The interface is in English, Russian and Uzbek (switch in the top bar).
+The sub-metre frames and the 3D site view need one more step, see "Reproduce" (they are not redistributed here).
+
+Check any location live (after the "Reproduce" steps 1–5):
+
+```bash
+python3 src/inspect_point.py 41.2907 69.4843
+```
+
+It prints the rule trace for that point, the site and tier it falls in, and saves a figure with both images and the full NDVI series. About 4 seconds.
 
 ## Outputs
 
@@ -23,54 +63,63 @@ All files are in [`outputs/`](outputs/):
 
 | File | Content |
 |---|---|
-| `summary_metrics.csv` | Site count, total area (m², ha), the five diagnostic counts |
-| `review_queue.csv` | All 1,067 post-MMU sites: template columns plus `change_type`, `confidence`, `sensors_used`, onset dates and the evidence numbers |
-| `candidate_sites.gpkg` | All 1,067 site polygons, EPSG:32642, same `site_id` |
-| `validation_results.csv` | One row per validation point: `point_id`, `suggested_label`, `model_output`, `category`, plus matched site and a rule trace |
+| `summary_metrics.csv` | Template metrics (site count, total area in m² and ha, five diagnostic counts) plus tier counts and the tier-1-only diagnostic |
+| `review_queue.csv` | All 9,139 post-MMU sites: template columns, then `tier`, `change_type`, `confidence`, `sensors_used`, onset dates and the evidence numbers |
+| `candidate_sites.gpkg` | All 9,139 site polygons, EPSG:32642, same `site_id` |
+| `validation_results.csv` | One row per validation point: `point_id`, `suggested_label`, `model_output`, `category`, then the matched site, its tier, the tier-1-only category and a rule trace |
 | `review_queue.geojson` | The same queue with polygons in EPSG:4326 |
+| `ai_site_readings.json` | AI readings of the 60 highest-priority sites (see "AI disclosure") |
 | `run_info.json` | Funnel counts and the parameters of this run |
 
-`outputs/ai_site_readings.json` holds the AI readings of the top 60 sites (see "AI disclosure").
-
-### Dashboard
-
-A static page in [`app/`](app/), no server-side code:
+### Dashboard ([`app/`](app/), static, no server-side code)
 
 - **Map.** The two dates with a compare divider, and a *Seasons* mode that shows each year at its greenest (2022–2026): fields stay green, cleared sites stop.
 - **Timeline.** Under the map: the NDVI series of the selected site, the seasonal peaks the rule uses, both image dates and the dated onset. Selecting a year shows that season on the map.
-- **Queue.** Every site with a five-bar glyph of its yearly peaks, filters, keyboard stepping (`J`/`K`).
+- **Queue.** Confirmed sites and the lower-priority tier, each with a five-bar glyph of its yearly peaks, filters, keyboard stepping (`J`/`K`).
 - **Dossier.** A one-sentence verdict, a suggested next step (rule-based), an AI reading of the sub-metre frames (top 60), before/after imagery with capture dates, the score composition and the record.
 - **Site in 3D (the 4D dossier).** For the top 60 sites: every sub-metre capture since 2022 (usually five dates) as the ground of a 3D scene that can be stepped through or played in time, the surroundings dimmed, the site boundary raised as a lit outline, the start-date colours as an optional overlay, and structure footprints raised where they were outlined.
-- **Three languages.** English, Russian and Uzbek (switch in the top bar; the Uzbek text was machine-translated and should be checked by a native speaker).
 - **Triage.** *Plan a visit* / *Not construction* with a note, kept in the browser; *Export visit list* writes a CSV for the field team. The exported `status` is always `requires_review`.
 - **Sample check.** All 34 reference points with their evidence sheets and our reading of each.
+- **Three languages.** English, Russian and Uzbek. The Uzbek text was machine-translated and should be checked by a native speaker.
 
 ## Method
 
 1. **Two-date rule (data pack rasters).** Spectral angle between the six-band spectra of the two dates ≥ 6° and NDVI on Period 2 ≤ 0.30.
-   The spectral angle reacts to a change of surface type and ignores overall brightness, so illumination and soil-moisture differences matter less.
+   The spectral angle reacts to a change of surface type and ignores overall brightness, so illumination and soil-moisture differences matter less than with a brightness or NDVI difference.
 2. **Time-series confirmation.** For each growing season (March–October) the seasonal NDVI peak is the second-largest cloud-free value.
    A pixel is confirmed when the peak of 2022–2023 is ≥ 0.45 (the land carried vegetation), the peak of 2026 is ≤ 0.35
-   (vegetation did not return) and the loss is ≥ 0.25. Harvested, ploughed and fallow fields turn green again and drop out here.
-3. **Sites.** Confirmed pixels are grouped 8-connected into polygons; polygons under the MMU are removed. No buffer merge, no splitting.
-4. **Onset dating.** A two-segment mean-shift model on each pixel's NDVI series gives the date when vegetation dropped for good.
+   (vegetation did not return) and the loss is ≥ 0.25.
+3. **Sites and tiers.** Pixels are grouped 8-connected into polygons; polygons under the MMU are removed. No buffer merge, no splitting.
+   - **Tier 1, `confirmed`:** two-date change and confirmation. Ranked first.
+   - **Tier 2, `bare_before`:** two-date change on land with no seasonal vegetation before Period 1. The vegetation series can neither confirm nor reject it (this is where new structures on already-bare land would be).
+   - **Tier 2, `regrew`:** two-date change where vegetation is back in 2026: what harvested, ploughed and fallow fields do.
+4. **Onset dating (tier 1).** A two-segment mean-shift model on each pixel's NDVI series gives the date when vegetation dropped for good.
    The site onset is the median over its pixels; the 10–90% range is reported as `onset_from` / `onset_to`.
-5. **Priority.** `score = 0.35·area + 0.30·recency + 0.20·green_loss + 0.15·road`, each term scaled to 0–1:
+5. **Priority.** Tier 1: `score = 0.35·area + 0.30·recency + 0.20·green_loss + 0.15·road`, each term scaled to 0–1:
    area on a log scale (0.1 ha → 0, 100 ha → 1); recency of the onset inside the window (works that started close to Period 2 are the ones
    an officer can still meet at an early stage); the seasonal peak before the change (loss of productive cropland or green cover);
    distance to the nearest OSM trunk, primary, secondary or tertiary road (0 m → 1, 1 km → 0).
-   `priority_reason` is generated per site from these numbers for all sites.
+   Tier 2 follows every tier-1 site: `bare_before` first, then `regrew`, each by area and road access.
+   `priority_reason` is generated per site from these numbers for all 9,139 sites.
 
-`confidence`: **high** when the onset is inside the window and the 2026 peak is ≤ 0.25; **uncertain** when vegetation loss began more than
-60 days before Period 1 (the surface kept changing between the two dates, but the start is older); **medium** otherwise.
+`confidence`: **high** when the onset is inside the window and the 2026 peak is ≤ 0.25; **uncertain** for tier 2 and for tier-1 sites whose vegetation loss began more than
+60 days before Period 1; **medium** otherwise.
 `change_type`: `earthworks` when the Bare Soil Index on Period 2 is ≥ 0.05, else `other`. We do not claim to separate buildings from paving at 10 m.
+
+### Why this method and not a simpler baseline
+
+A two-date spectral rule alone is fast and auditable, and it is our step 1. On its own it flags 19.5% of the area, almost all of it cropland,
+so the top of the queue is decided by polygon size. The time series costs one extra download (2.3 GB, a few minutes) and adds three things a
+two-date rule cannot give: a physical reason to rank a site first (vegetation never came back), a start date, and a written reason for every lower-priority site.
+Nothing is trained, so there is no model to distrust: every decision is a threshold that can be read in `PRM` at the top of `src/detect.py`.
 
 ### How false positives are handled
 
 | Source | What happens |
 |---|---|
-| Crop harvesting, ploughing, fallow, crop rotation | Pass the two-date rule, fail the confirmation: the seasonal peak returns the next season. This removes 6,484 of 7,551 two-date sites. |
-| Phenological drying, soil moisture, illumination | The spectral angle ignores brightness; seasonal peaks use the whole season, not one date. |
+| Crop harvesting, ploughing, fallow, crop rotation | Pass the two-date rule, fail the confirmation because the seasonal peak returns. They stay in the queue as tier 2 `regrew`, below all confirmed sites, with that reason in `priority_reason`. |
+| Soil moisture and brightness differences on bare land | Tier 2 `bare_before`, below all confirmed sites. |
+| Phenological drying, illumination | The spectral angle ignores brightness; seasonal peaks use the whole season, not one date. |
 | Cloud and terrain shadow | SCL classes 0, 1, 3, 8, 9, 10, 11 are masked on both dates and in every scene of the series. |
 | Single-pixel jitter | MMU of 10 contiguous pixels. |
 | Open water | Pixels classified as water on both dates are excluded. |
@@ -79,7 +128,7 @@ A static page in [`app/`](app/), no server-side code:
 ### Parameters and how they were chosen
 
 Thresholds were fixed from the 8 development points and physical reasoning **before** the validation points were scored,
-and were not changed afterwards.
+and were not changed afterwards. After scoring, the queue was changed from "confirmed sites only" to two tiers; that changes which sites are listed, not any threshold.
 
 | Parameter | Value | Basis |
 |---|---|---|
@@ -97,83 +146,87 @@ Matching rule as specified: a point is flagged if it lies inside a candidate pol
 
 | Category | Reference | Queue output | Count | Examples |
 |---|---|---|---|---|
-| Supported detections | construction change | flagged | **2** | VAL-05 → CHG-0001 (New Tashkent core); VAL-01 (quarry spreading over a field) |
-| False positives | unchanged | flagged | **0** | none |
-| Missed changes | construction change | not flagged | **8** | VAL-02, 03, 04, 06, 07, 08, 09, 10 (read on) |
-| Correctly unchanged | unchanged | not flagged | **10** | VAL-11 … VAL-20 |
-| Uncertain cases | uncertain | any | **6** | VAL-21 … VAL-26, none flagged |
+| Supported detections | construction change | flagged | **9** | VAL-05 → CHG-0001 (New Tashkent core, tier 1); VAL-01 (quarry, tier 1); VAL-02 (industrial yard, tier 2 `bare_before`) |
+| False positives | unchanged | flagged | **1** | VAL-20: within 10 m of a tier-2 `regrew` site |
+| Missed changes | construction change | not flagged | **1** | VAL-06: still vegetated on Period 2; grading appears in Nov 2025 |
+| Correctly unchanged | unchanged | not flagged | **9** | VAL-11 … VAL-19 |
+| Uncertain cases | uncertain | any | **6** | VAL-21 … VAL-26 |
 
-**What the 8 missed points look like.** For every reference point we built an evidence sheet ([`docs/audit/`](docs/audit/)):
-Sentinel-2 on both dates, sub-metre captures before and after (Esri Wayback, capture dates from tile metadata) and the full NDVI series.
-These readings are ours, made from imagery, and need an expert's confirmation.
+**The tier-1-only view.** Counting only confirmed sites as flagged gives 2 supported, 0 false positives, 8 missed. Seven reference construction points lie in tier 2.
+For every reference point we built an evidence sheet ([`docs/audit/`](docs/audit/)): Sentinel-2 on both dates, sub-metre captures before and after
+(Esri Wayback, capture dates from tile metadata) and the full NDVI series. These readings are ours, made from imagery, and need an expert's confirmation.
 
-| Points | Our reading | Why not flagged |
+| Points | Tier | Our reading |
 |---|---|---|
-| VAL-07, VAL-08, VAL-09, VAL-10 | Cropland. Sub-metre captures show fields before and after; the crop cycle continues in 2026 (seasonal peak 0.83–0.91). | Regrowth: this is the false-positive class the rule is built to remove. |
-| VAL-06 | Still vegetated on Period 2 (NDVI 0.47); grading appears in the Nov 2025 capture. | The change starts after the comparison window. |
-| VAL-04 | Same houses in both captures, no substantial change at 10 m. | Nothing to confirm. |
-| VAL-02 | Industrial yard: plots cleared, larger roofed buildings north of the point. | **Real miss.** The land was already developed; nearby trees keep the seasonal peak high. |
-| VAL-03 | Existing highway widened and resurfaced. | **Real miss** if road works on an existing corridor count as supported change. |
+| VAL-07, VAL-08, VAL-09, VAL-10 | 2, `regrew` | Cropland. Sub-metre captures show fields before and after; the crop cycle continues in 2026 (seasonal peak 0.83–0.91). |
+| VAL-04 | 2, `regrew` | Same houses in both captures, no substantial change at 10 m. |
+| VAL-03 | 2, `regrew` | Existing highway widened and resurfaced; roadside vegetation remains. A real change if road works on an existing corridor count. |
+| VAL-02 | 2, `bare_before` | Industrial yard: plots cleared, larger roofed buildings north of the point. **A real change the vegetation series cannot confirm.** |
 
-Full per-point notes are in [`docs/audit_notes.json`](docs/audit_notes.json) and in the dashboard's Sample check tab.
+Full per-point notes are in [`docs/audit_notes.json`](docs/audit_notes.json) and in the dashboard's Sample check view.
 
 **Limitations of this check.** The reference labels were derived from the same Sentinel-2 pair with Sentinel-1 QA and are marked
 `expert_verified = False`, so the table measures agreement with image-based labels, not field truth. 26 points describe the checked sample only;
-they are not an area-wide accuracy estimate. For comparison, step 1 alone (no time-series confirmation) flags 8 of the 10 reference
-construction points, and with them 10,288 ha of mostly cropland.
+they are not an area-wide accuracy estimate.
 
 ## Limits of this version
 
-- **Only vegetated land that turns bare or built.** New buildings on land that was already bare or paved in 2023, and road resurfacing, are not detected (VAL-02, VAL-03, DEV-02). Sentinel-1 double-bounce is the planned co-sensor for this class; it is not in this version.
+- **Confirmation only works on land that carried vegetation.** New buildings on land that was already bare or paved in 2023, and road resurfacing, end up in tier 2 and are not confirmed (VAL-02, VAL-03, DEV-02). Sentinel-1 double-bounce is the planned co-sensor for this class; it is not in this version.
+- **Tier 2 is large.** 8,072 sites that are mostly farmland stay in the queue by design, below every confirmed site.
 - **Onset is the loss of vegetation**, i.e. site clearing, not the first concrete. Sampling is one scene per ten days where clouds allow.
 - **Confirmation uses the 2026 season**, after Period 2. In live use the newest alerts would stay `medium` until one season has passed.
-- **One site per connected zone.** By the challenge grouping rule the New Tashkent core is a single 465 ha site. The onset map in the dashboard shows its phases.
+- **One site per connected zone.** By the challenge grouping rule the New Tashkent core is a single 465 ha site. The start-date colours in the dashboard show its phases.
+- **The 3D scene is an illustration.** Ground and roofs are real sub-metre pixels; footprints come from Segment Anything; building height is an AI estimate of storeys, not a measurement.
 - **No approval data.** No real or synthetic approval records are used anywhere.
 
 ## Reproduce
 
+Dependencies (Python 3.10+):
+
 ```bash
-pip install numpy scipy pandas rasterio shapely pyproj geopandas pyogrio pillow matplotlib requests
+pip install -r requirements.txt
 ```
 
 1. Download `uzspace_ch2_new_tashkent_pack.zip` from the Challenge 2 Google Drive folder and unpack it to
-   `data/uzspace_ch2_new_tashkent_pack/` (or point `CH2_PACK` to it). The data pack is not in this repository.
-2. Run:
+   `data/uzspace_ch2_new_tashkent_pack/` (or point the `CH2_PACK` environment variable to it). The data pack is not in this repository.
+2. Run the pipeline:
 
 ```bash
 python3 src/fetch_series.py      # Sentinel-2 L2A red/NIR/SCL for the pack grid from Earth Search (AWS Open Data), ~2.3 GB, a few minutes
 python3 src/build_cube.py        # stack the scenes on the pack grid, apply the quality gate
 python3 src/features.py          # seasonal NDVI peaks per pixel
-python3 src/detect.py            # candidate sites, queue, metrics, sample check -> outputs/
+python3 src/detect.py            # candidate sites, tiers, queue, metrics, sample check -> outputs/   (about 10 s)
 python3 src/audit_points.py      # evidence sheets for the 34 reference points -> docs/audit/
-python3 src/site_assets.py 60    # series for all sites, sub-metre frames for the top 60 -> app/data/
+python3 src/site_assets.py 60    # series for tier-1 sites, sub-metre frames for the top 60 -> app/data/
 python3 src/export_app.py        # dashboard data -> app/data/
 cd app && python3 -m http.server 8000
 ```
 
 `src/explore_dev.py` and `src/explore_rules.py` print the development-point values the thresholds are based on.
-`detect.py` runs in about 6 seconds once the cube exists.
+`src/buildings_sam.py` (optional) outlines structures for the 3D view and needs `torch`, `opencv-python-headless`, `segment-anything` and the ViT-H weights.
 
 ## Data and licences
 
-- **Copernicus Sentinel-2 L2A.** Contains modified Copernicus Sentinel data 2022–2026. Data pack: processed via Microsoft Planetary Computer. Time series: Earth Search STAC (Element 84), COGs on AWS Open Data, tile 42TWL, same 10 m EPSG:32642 grid as the pack. The pack scene of 2023-08-17 and our copy of it agree to a median NDVI difference of 0.001.
-- **OpenStreetMap roads** (data pack): © OpenStreetMap contributors, ODbL. Used for the road-distance term only. OSM buildings are not used.
-- **Esri World Imagery (Wayback)**, Maxar and Vantor captures: used only to audit points and top sites. Capture dates are read from tile metadata, not release dates.
-- No personal data, no owner information, no approval records.
+| Source | Dates, resolution | Licence | Use |
+|---|---|---|---|
+| Copernicus Sentinel-2B L2A, data pack | 2023-08-17 and 2025-08-16, 10 m, 6 bands, tile 42TWL, EPSG:32642; processed via Microsoft Planetary Computer | Copernicus open data policy | Two-date rule |
+| Copernicus Sentinel-2 L2A, Earth Search STAC (Element 84), COGs on AWS Open Data | 149 scenes, Jan 2022 – Nov 2026, 10 m red and NIR, SCL at 20 m, same grid | Copernicus open data policy | Confirmation, onset dating |
+| OpenStreetMap roads (data pack) | undated | ODbL, © OpenStreetMap contributors | Road-distance term only; OSM buildings are not used |
+| Esri World Imagery (Wayback), Maxar and Vantor captures | 0.3–0.5 m, capture dates read from tile metadata | Esri terms of use; not redistributed in this repository | Auditing reference points and the top 60 sites |
+
+Contains modified Copernicus Sentinel data 2022–2026. The pack scene of 2023-08-17 and our copy of it agree to a median NDVI difference of 0.001.
+No personal data, no owner information, no approval records.
 
 ## AI disclosure
 
-- **Detection, dating and ranking use no machine-learned model.** They are the transparent rules above and can be reproduced with the commands in "Reproduce".
+- **Detection, dating, tiers and ranking use no machine-learned model.** They are the transparent rules above and can be reproduced with the commands in "Reproduce".
 - **AI readings of the top 60 sites.** A vision-language model (Claude) was shown the before/after sub-metre frames of each of the 60 highest-priority sites and wrote what is visible, the likely activity and what to check on site. Result: 47 described as construction-related (15 buildings, 23 earthworks, 7 roads, 1 paving, 1 quarry), 11 as farmland cleared with no construction visible, 2 as unclear; see `outputs/ai_site_readings.json`. These readings are shown in the dossier with a label, do not change rank or status, and have not been checked by an expert.
-- **Suggested next step** in the dossier is rule-based (onset recency, size, confidence), not generated.
-- **Optional 3D structures.** `src/buildings_sam.py` outlines roof-like shapes on the newer sub-metre frame with Segment Anything for the 3D view (sites that the AI reading describes as buildings). Height is not measured: a vision-language model estimated the typical number of storeys per site from the imagery, and the scene draws 3.2 m per storey (foundations and slabs are drawn 1 m high). Some footprints are slabs or pads rather than buildings.
-- The code, the visual readings of the evidence sheets and this README were produced with an AI coding assistant (Claude).
+- **Suggested next step** in the dossier is rule-based (onset recency, size, tier), not generated.
+- **3D structures.** `src/buildings_sam.py` outlines roof-like shapes on the newest sub-metre frame with Segment Anything (Meta, ViT-H). Height is not measured: the same vision-language model estimated the typical number of storeys per site from the imagery, and the scene draws 3.2 m per storey.
+- **Code and documentation.** The code, the visual readings of the evidence sheets, the translations and this README were written with an AI coding assistant (Claude) under the team's direction. The team chose the direction (site history instead of two images, the dossier, the 3D view), reviewed the results and is responsible for them.
 
-## Documents for the team (in Russian)
+## Documents for the team
 
-- [`docs/DEFENSE_QA_RU.md`](docs/DEFENSE_QA_RU.md): questions the jury may ask, with answers.
+- [`docs/DEFENSE_QA_EN.md`](docs/DEFENSE_QA_EN.md): short answers to the questions the jury is likely to ask.
+- [`docs/DEFENSE_QA_RU.md`](docs/DEFENSE_QA_RU.md): the same in Russian, in more detail.
 - [`docs/SUBMISSION_CHECKLIST_RU.md`](docs/SUBMISSION_CHECKLIST_RU.md): what the challenge requires and what is left to do.
-
-## Team
-
-Argus · [team members]

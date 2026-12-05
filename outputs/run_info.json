@@ -4,7 +4,9 @@
   "two_date_sites": 7551,
   "two_date_area_ha": 10287.7,
   "confirmed_sites": 1067,
-  "confirmed_area_ha": 1249.6
+  "confirmed_area_ha": 1249.6,
+  "tier2_sites": 8072,
+  "tier2_area_ha": 8965.6
  },
  "params": {
   "sam_min_deg": 6.0,

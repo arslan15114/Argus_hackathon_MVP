@@ -242,7 +242,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     <div id="railQueue" style="display:flex;flex-direction:column;min-height:0;flex:1">
       <div class="rail-head">
         <p id="railSum"></p>
-        <div class="tri" role="group" aria-label="Triage filter">
+        <div class="tri" role="group" aria-label="Tier" style="margin-bottom:6px"><button id="tierConf" aria-pressed="true"></button><button id="tierLow" aria-pressed="false"></button></div>
+        <div class="tri" id="triSeg" role="group" aria-label="Triage filter">
           <button data-t="open" aria-pressed="true"></button><button data-t="visit" aria-pressed="false"></button><button data-t="dismissed" aria-pressed="false"></button>
         </div>
         <div class="pick">
@@ -317,7 +318,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   const dparts = (d) => ({ y: d.slice(0, 4), d: String(+d.slice(8, 10)), mon: T('mon')[+d.slice(5, 7) - 1], monLong: T('monLong')[+d.slice(5, 7) - 1] });
   const fm = (d) => T('fm', dparts(d)), fl = (d) => T('fl', dparts(d)), fd = (d) => T('fd', dparts(d));
 
-  let META, SITES, SERIES, HIRES, POINTS, BRIEFS = {}, AUD = {}, BUILD = {}, H, W, byId = {}, cur = null, curPt = null, view = 'queue';
+  let META, SITES, SITES2 = null, SERIES, HIRES, POINTS, BRIEFS = {}, AUD = {}, BUILD = {}, H, W, byId = {}, cur = null, curPt = null, view = 'queue', tierView = 'conf', rowLimit = 250;
+  const low = (s) => s.tier && s.tier !== 'confirmed';
   const imgs = {};
   let TRI = {};
   try { TRI = JSON.parse(localStorage.getItem('argus-triage') || '{}'); } catch (e) { TRI = {}; }
@@ -361,7 +363,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     SITES.forEach((s) => { if (polys[s.site_id]) polys[s.site_id].setTooltipContent('#' + s.priority_rank + ' ' + s.site_id + ', ' + area(s.area_m2)); });
     renderRows(); renderPoints(); renderPage(); drawKey();
     if (first) return;
-    if (curPt) selectPoint(curPt.point_id, false); else if (cur) { renderSheet(); if (in3d) open3d(true); }
+    if (curPt) selectPoint(curPt.point_id, false); else if (cur) { if (low(cur)) renderSheetLow(); else renderSheet(); if (in3d) open3d(true); }
     drawTime();
   }
 
@@ -442,9 +444,10 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   let triFilter = 'open';
   function listed() {
     const so = $('fSort').value, mn = +$('fSize').value, cf = $('fConf').value;
-    let r = SITES.filter((s) => triOf(s.site_id) === triFilter && s.area_m2 / 1e4 >= mn && (!cf || s.confidence === cf));
+    const base = tierView === 'low' ? (SITES2 || []) : SITES;
+    let r = base.filter((s) => triOf(s.site_id) === triFilter && s.area_m2 / 1e4 >= mn && (!cf || s.confidence === cf));
     if (so === 'area') r = r.slice().sort((a, b) => b.area_m2 - a.area_m2);
-    if (so === 'onset') r = r.slice().sort((a, b) => (b.onset > a.onset ? 1 : -1));
+    if (so === 'onset' && tierView !== 'low') r = r.slice().sort((a, b) => (b.onset > a.onset ? 1 : -1));
     return r;
   }
   function glyph(pk) {
@@ -454,16 +457,20 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       return '<rect x="' + (i * 8) + '" y="' + (25 - h).toFixed(1) + '" width="6" height="' + h.toFixed(1) + '" fill="' + (v >= 0.45 ? 'var(--field)' : 'var(--soil)') + '"/>';
     }).join('') + '</svg>';
   }
-  const rowSub = (s) => s.site_id + ', ' + (s.confidence === 'uncertain' ? T('row_before') : T('row_since', { m: fm(s.onset) }));
+  const rowSub = (s) => s.site_id + ', ' + (low(s) ? T(s.tier === 'regrew' ? 'row_regrew' : 'row_bare') : (s.confidence === 'uncertain' ? T('row_before') : T('row_since', { m: fm(s.onset) })));
   function renderRows() {
-    const r = listed(), n = { open: 0, visit: 0, dismissed: 0 };
-    SITES.forEach((s) => { n[triOf(s.site_id)]++; });
-    $('railSum').innerHTML = T('rail_sum', { n: nf(SITES.length), ha: nf(META.metrics.candidate_change_total_area_ha) });
-    document.querySelectorAll('.tri button').forEach((b) => { const t = b.dataset.t; b.textContent = T('tri_' + t) + ' ' + nf(n[t]); b.setAttribute('aria-pressed', String(t === triFilter)); });
-    $('exportBtn').disabled = n.visit === 0; $('exportBtn').textContent = n.visit ? T('export_n', { n: n.visit }) : T('export');
-    $('rows').innerHTML = r.length ? r.map((s) =>
+    const r = listed(), n = { open: 0, visit: 0, dismissed: 0 }, all = SITES.concat(SITES2 || []), nLow = (META.tiers.regrew || 0) + (META.tiers.bare_before || 0);
+    (tierView === 'low' ? (SITES2 || []) : SITES).forEach((s) => { n[triOf(s.site_id)]++; });
+    const nVisit = all.filter((s) => triOf(s.site_id) === 'visit').length;
+    $('railSum').innerHTML = T('rail_sum', { n: nf(SITES.length), ha: nf(META.metrics.confirmed_total_area_ha), n2: nf(nLow) });
+    $('tierConf').textContent = T('tier_conf') + ' ' + nf(SITES.length); $('tierLow').textContent = T('tier_low') + ' ' + nf(nLow);
+    $('tierConf').setAttribute('aria-pressed', String(tierView === 'conf')); $('tierLow').setAttribute('aria-pressed', String(tierView === 'low'));
+    document.querySelectorAll('#triSeg button').forEach((b) => { const t = b.dataset.t; b.textContent = T('tri_' + t) + ' ' + nf(n[t]); b.setAttribute('aria-pressed', String(t === triFilter)); });
+    $('exportBtn').disabled = nVisit === 0; $('exportBtn').textContent = nVisit ? T('export_n', { n: nVisit }) : T('export');
+    $('rows').innerHTML = r.length ? r.slice(0, rowLimit).map((s) =>
       '<button class="row" data-id="' + s.site_id + '"' + (cur && cur.site_id === s.site_id ? ' aria-current="true"' : '') + '><span class="rk">' + s.priority_rank + '</span>' + glyph(s.pk) +
-      '<span class="tt"><b>' + area(s.area_m2) + '</b><span>' + rowSub(s) + '</span></span><span class="st" data-s="' + triOf(s.site_id) + '"></span></button>').join('')
+      '<span class="tt"><b>' + area(s.area_m2) + '</b><span>' + rowSub(s) + '</span></span><span class="st" data-s="' + triOf(s.site_id) + '"></span></button>').join('') +
+        (r.length > rowLimit ? '<button class="row" id="moreRows" style="display:block;text-align:center;font-weight:600">' + T('more', { n: nf(Math.min(250, r.length - rowLimit)) }) + '</button>' : '')
       : '<p class="small" style="padding:14px">' + T(triFilter === 'visit' ? 'empty_visit' : triFilter === 'dismissed' ? 'empty_dismissed' : 'empty_filter') + '</p>';
   }
   function select(id, doFly) {
@@ -474,12 +481,47 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     if (doFly && !in3d) fly(s.bbox);
     $('v3d').disabled = !HIRES[id]; $('v3d').title = HIRES[id] ? '' : T('d3_disabled');
     if (in3d) { if (HIRES[id]) open3d(); else show3d(false); }
-    renderSheet(); drawTime();
+    if (low(s)) renderSheetLow(); else renderSheet();
+    drawTime();
   }
   function stepSite(d) {
     const r = listed(); if (!r.length) return;
     const i = cur ? r.findIndex((s) => s.site_id === cur.site_id) : -1;
     select(r[clamp(i + d, 0, r.length - 1)].site_id, true);
+  }
+
+  function loadLow(cb) {
+    if (SITES2) { cb(); return; }
+    get('sites2', 1).then((d) => { SITES2 = Array.isArray(d) ? d : []; SITES2.forEach((s) => { byId[s.site_id] = s; }); cb(); });
+  }
+  function setTier(t) {
+    tierView = t; rowLimit = 250; triFilter = 'open';
+    if (t === 'low') loadLow(() => { if (!map.hasLayer(lay.rej)) { lay.rej.addTo(map); $('lRej').checked = true; } renderRows(); const r = listed(); if (r.length) select(r[0].site_id, true); });
+    else { renderRows(); select(SITES[0].site_id, true); }
+  }
+  function openSite(id) {                      /* open a site from either tier (used by the sample check) */
+    const go = () => { const s = byId[id]; if (!s) return; tierView = low(s) ? 'low' : 'conf'; rowLimit = Math.max(250, tierView === 'low' ? SITES2.indexOf(s) + 20 : 250); if (low(s) && !map.hasLayer(lay.rej)) { lay.rej.addTo(map); $('lRej').checked = true; } renderRows(); select(id, true); };
+    if (byId[id]) go(); else loadLow(go);
+  }
+  function renderSheetLow() {
+    const s = cur, rg = s.tier === 'regrew', r = listed(), pos = r.findIndex((x) => x.site_id === s.site_id), ns = T(rg ? 'ns_regrew' : 'ns_bare');
+    $('sheet').innerHTML =
+      '<div class="who"><h2>' + s.site_id + '</h2><span class="of">' + T('priority_of', { r: nf(s.priority_rank), n: nf(META.metrics.candidate_change_sites_count) }) + '</span>' +
+      '<span class="step"><button id="prevS" aria-label="' + T('prev') + '"' + (pos <= 0 ? ' disabled' : '') + '>‹</button><button id="nextS" aria-label="' + T('next') + '"' + (pos < 0 || pos >= r.length - 1 ? ' disabled' : '') + '>›</button></span></div>' +
+      '<div class="badges"><span class="badge review">' + T('requires_review') + '</span><span class="badge">' + T('b_low') + '</span><span class="badge">' + T('tn_' + s.tier) + '</span></div>' +
+      '<p class="verdict">' + esc(T(rg ? 'verdict_regrew' : 'verdict_bare', { a: area(s.area_m2), p: dec(s.peak_post, 2) })) + '</p>' +
+      '<div class="sec"><h3>' + T('next_h') + '</h3><div class="next"><b>' + ns[0] + '</b>' + fill(ns[1], { p: dec(s.peak_post, 2) }) + '<ul><li>' + T('ck_register') + '</li></ul></div></div>' +
+      '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '<p class="small">' + T('years_hint') + '</p></div>' +
+      '<div class="sec"><h3>' + T('s2_h') + ' <span>10 ' + T('m') + '</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
+      '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div>' +
+      '<div class="sec"><h3>' + T('record_h') + '</h3><dl class="facts">' +
+      [[T('f_status'), 'requires_review'], [T('f_tier'), T('tn_' + s.tier)], [T('f_area'), nf(s.area_m2) + ' ' + T('m') + '²'], [T('f_sam'), dec(s.sam_deg, 0) + '°'], [T('f_bright'), (s.d_bright >= 0 ? '+' : '−') + dec(Math.abs(s.d_bright), 2)],
+       [T('f_road'), nf(s.dist_major_road_m) + ' ' + T('m')], [T('f_sensors'), s.sensors_used], [T('f_ll'), s.lat.toFixed(5) + ', ' + s.lon.toFixed(5)]]
+        .map((f) => '<dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd>').join('') + '</dl><p class="small">' + esc(T(rg ? 'evidence_regrew' : 'evidence_bare', { n1: dec(s.ndvi_p1, 2), n2: dec(s.ndvi_p2, 2), p0: dec(s.peak_pre, 2), p1: dec(s.peak_post, 2) })) + '</p></div>';
+    $('sheet').scrollTop = 0;
+    $('prevS').onclick = () => stepSite(-1); $('nextS').onclick = () => stepSite(1);
+    $('sheet').querySelectorAll('.years figure').forEach((f) => { f.style.cursor = 'pointer'; f.onclick = () => { show3d(false); setSeason(+f.dataset.y); }; });
+    renderActs(); drawChips(); markYears();
   }
 
   /* =============================== dossier =============================== */
@@ -562,9 +604,9 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   }
   function exportVisits() {
     const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const rows = SITES.filter((s) => triOf(s.site_id) === 'visit');
-    const csv = ['site_id,lat,lon,area_m2,priority_rank,status,triage,vegetation_gone_since,note,priority_reason']
-      .concat(rows.map((s) => [s.site_id, s.lat, s.lon, s.area_m2, s.priority_rank, 'requires_review', 'visit_planned', s.onset, q((TRI[s.site_id] || {}).n), q(s.priority_reason)].join(','))).join('\n');
+    const rows = SITES.concat(SITES2 || []).filter((s) => triOf(s.site_id) === 'visit');
+    const csv = ['site_id,lat,lon,area_m2,priority_rank,tier,status,triage,vegetation_gone_since,note']
+      .concat(rows.map((s) => [s.site_id, s.lat, s.lon, s.area_m2, s.priority_rank, s.tier || 'confirmed', 'requires_review', 'visit_planned', s.onset || '', q((TRI[s.site_id] || {}).n)].join(','))).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'argus_visit_list.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
 
@@ -629,13 +671,13 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     for (let i = 0; i < D.length; i++) { if (vals[i] == null) continue; const x = X(day(D[i])).toFixed(1), y = Y(clamp(vals[i] / 100, -0.05, 0.95)).toFixed(1); path += (path ? 'L' : 'M') + x + ' ' + y; dots += '<circle cx="' + x + '" cy="' + y + '" r="2.1"/>'; }
     g += '<path d="' + path + '" fill="none" stroke="' + ink + '" stroke-width="1" opacity="0.4"/><g fill="' + ink + '">' + dots + '</g>';
     [[META.p1, T('first_image')], [META.p2, T('second_image')]].forEach((p) => { const x = X(day(p[0])); g += '<line x1="' + x + '" x2="' + x + '" y1="' + (PT - 4) + '" y2="' + (h - PB) + '" stroke="' + ink + '" stroke-width="1.2" stroke-dasharray="5 3"/><text x="' + (x + 4) + '" y="' + (PT + 8) + '" font-size="12" fill="' + ink + '">' + p[1] + '</text>'; });
-    if (cur) {
+    if (cur && !low(cur)) {
       const a = X(day(cur.onset_from)), b = X(day(cur.onset_to)), x = X(day(cur.onset));
       g += '<rect x="' + a + '" y="' + PT + '" width="' + Math.max(2, b - a) + '" height="' + (h - PT - PB) + '" fill="#f2654f" opacity="0.16"/><line x1="' + x + '" x2="' + x + '" y1="' + PT + '" y2="' + (h - PB) + '" stroke="#d2452f" stroke-width="2"/>';
       if (in3d && HIRES[cur.site_id] && g3) HIRES[cur.site_id].frames.forEach((f, i) => { const fx = X(day(f.date)); g += '<path d="M' + (fx - 5) + ' ' + (PT - 6) + ' L' + (fx + 5) + ' ' + (PT - 6) + ' L' + fx + ' ' + (PT + 2) + ' Z" fill="' + (i === g3.fi ? '#00b8d4' : ink2) + '"/>'; });
     }
     $('timeSvg').setAttribute('viewBox', '0 0 ' + w + ' ' + h); $('timeSvg').innerHTML = g;
-    $('timeCap').innerHTML = o ? '<span><b>' + (cur ? cur.site_id : curPt.point_id) + '</b>: ' + T('time_cap', { n: vals.filter((v) => v != null).length }) + '</span>' + (cur ? '<span style="color:#d2452f;font-weight:600">' + T('time_gone', { m: fm(cur.onset) }) + '</span>' : '') : '';
+    $('timeCap').innerHTML = o ? '<span><b>' + (cur ? cur.site_id : curPt.point_id) + '</b>: ' + (cur && low(cur) ? T('time_cap2') : T('time_cap', { n: vals.filter((v) => v != null).length })) + '</span>' + (cur && !low(cur) ? '<span style="color:#d2452f;font-weight:600">' + T('time_gone', { m: fm(cur.onset) }) + '</span>' : '') : '';
     $('timeSvg').querySelectorAll('.yr').forEach((el) => { const go = () => { show3d(false); setSeason(+el.dataset.y); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   }
 
@@ -811,7 +853,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     $('sheet').innerHTML =
       '<div class="who"><h2>' + p.point_id + '</h2><span class="of">' + T(p.split === 'validation' ? 'val_point' : 'dev_point') + '</span></div>' +
       '<div class="badges">' + (p.category ? '<span class="badge"><span class="cat" data-k="' + p.category + '">' + cat(p.category) + '</span></span>' : '') + '</div>' +
-      '<dl class="facts" style="margin-top:12px"><dt>' + T('ref_label') + '</dt><dd>' + esc(ref(p.reference)) + '</dd><dt>' + T('argus') + '</dt><dd>' + (p.model_output ? T(p.model_output === 'requires_review' ? 'flagged' : 'not_flagged') : T('not_scored')) + '</dd>' + (p.site_id ? '<dt>' + T('matched') + '</dt><dd><button class="btn small" id="toSite">' + p.site_id + '</button></dd>' : '') + '</dl>' +
+      '<dl class="facts" style="margin-top:12px"><dt>' + T('ref_label') + '</dt><dd>' + esc(ref(p.reference)) + '</dd><dt>' + T('argus') + '</dt><dd>' + (p.model_output ? T(p.model_output === 'requires_review' ? 'flagged' : 'not_flagged') : T('not_scored')) + '</dd>' + (p.site_id ? '<dt>' + T('matched') + '</dt><dd><button class="btn small" id="toSite">' + p.site_id + '</button></dd><dt>' + T('f_tier') + '</dt><dd>' + T('tn_' + (p.tier || 'confirmed')) + '</dd>' : '') + (p.cat1 && p.cat1 !== p.category ? '<dt>' + T('cat1_label') + '</dt><dd>' + cat(p.cat1) + '</dd>' : '') + '</dl>' +
       (au ? '<div class="sec"><h3>' + T('reading_h') + '</h3><p class="verdict" style="font-size:15.5px;margin:0">' + esc(au) + '</p><p class="small">' + T('reading_by') + '</p></div>' : '') +
       '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(p.pk) + '</div>' +
       '<div class="sec"><h3>' + T('s2_h') + ' <span>10 ' + T('m') + '</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + '</figcaption></figure><figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + '</figcaption></figure></div></div>' +
@@ -819,7 +861,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       (p.notes ? '<div class="sec"><h3>' + T('rule_trace') + '</h3><p class="small" style="margin:0">' + esc(p.notes) + '</p></div>' : '');
     $('sheet').scrollTop = 0; $('acts').style.display = 'none';
     $('auditImg').onclick = () => { $('lightImg').src = $('auditImg').src; $('lightbox').style.display = 'grid'; };
-    if (p.site_id) $('toSite').onclick = () => { setView('queue'); select(p.site_id, true); };
+    if (p.site_id) $('toSite').onclick = () => { setView('queue'); openSite(p.site_id); };
     $('sheet').querySelectorAll('.years figure').forEach((f) => { f.style.cursor = 'pointer'; f.onclick = () => setSeason(+f.dataset.y); });
     drawChips(); markYears(); drawTime();
   }
@@ -838,9 +880,10 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   function bind() {
     $('navQueue').onclick = () => setView('queue'); $('navCheck').onclick = () => setView('check'); $('navMethod').onclick = () => setView('method');
     document.querySelectorAll('.lang button').forEach((b) => { b.onclick = () => applyLang(b.dataset.l); });
-    $('rows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (b) select(b.dataset.id, true); });
+    $('rows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (!b) return; if (b.id === 'moreRows') { rowLimit += 250; renderRows(); return; } select(b.dataset.id, true); });
+    $('tierConf').onclick = () => setTier('conf'); $('tierLow').onclick = () => setTier('low');
     $('prows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (b) selectPoint(b.dataset.id, true); });
-    document.querySelectorAll('.tri button').forEach((b) => { b.onclick = () => { triFilter = b.dataset.t; renderRows(); }; });
+    document.querySelectorAll('#triSeg button').forEach((b) => { b.onclick = () => { triFilter = b.dataset.t; renderRows(); }; });
     ['fSort', 'fSize', 'fConf'].forEach((id) => $(id).addEventListener('change', renderRows));
     $('exportBtn').onclick = exportVisits;
     document.querySelectorAll('#segImg button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
@@ -880,9 +923,9 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       '<div class="prop"><div class="barr" role="img"><i style="width:' + share.toFixed(1) + '%"></i></div><div class="lab"><span>' + T('m_bar_l', { ha: nf(f.confirmed_area_ha), n: nf(f.confirmed_sites) }) + '</span><span style="text-align:right">' + T('m_bar_r', { ha: nf(f.two_date_area_ha), n: nf(f.two_date_sites) }) + '</span></div></div>' +
       '<h2>' + T('m_how') + '</h2><div class="steps">' + st.map((x, i) => '<div><b>' + x[0] + '</b><span>' + fill(x[1], pv) + '</span><em>' + fill(x[2], { n: stepN[i] }) + '</em></div>').join('') + '</div>' +
       '<h2>' + T('m_dossier_h') + '</h2><p>' + T('m_dossier', { n: N }) + '</p>' +
-      '<h2>' + T('m_check_h') + '</h2><p>' + T('m_check_1', { a: n(CATS[0]), b: n(CATS[1]), c: n(CATS[2]), d: n(CATS[3]), e: n(CATS[4]) }) + '</p><p>' + T('m_check_2') + '</p>' +
+      '<h2>' + T('m_check_h') + '</h2><p>' + T('m_check_1', { a: n(CATS[0]), b: n(CATS[1]), c: n(CATS[2]), d: n(CATS[3]), e: n(CATS[4]) }) + '</p><p>' + T('m_check_2', { a: val.filter((p) => p.cat1 === CATS[0]).length, c: val.filter((p) => p.cat1 === CATS[2]).length }) + '</p>' +
       '<div style="overflow-x:auto"><table><tr><th>' + T('th_point') + '</th><th>' + T('th_ref') + '</th><th>' + T('argus') + '</th><th>' + T('th_cat') + '</th><th>' + T('th_reading') + '</th></tr>' +
-      val.map((p) => '<tr><td class="k">' + p.point_id + '</td><td>' + esc(ref(p.reference)) + '</td><td>' + T(p.model_output === 'requires_review' ? 'flagged' : 'not_flagged') + '</td><td><span class="cat" data-k="' + p.category + '">' + cat(p.category) + '</span></td><td>' + esc(audit(p)) + '</td></tr>').join('') + '</table></div>' +
+      val.map((p) => '<tr><td class="k">' + p.point_id + '</td><td>' + esc(ref(p.reference)) + '</td><td>' + (p.model_output === 'requires_review' ? T('tn_' + (p.tier || 'confirmed')) : T('not_flagged')) + '</td><td><span class="cat" data-k="' + p.category + '">' + cat(p.category) + '</span></td><td>' + esc(audit(p)) + '</td></tr>').join('') + '</table></div>' +
       (ks.length ? '<h2>' + T('m_ai_h', { n: ks.length }) + '</h2><p>' + T('m_ai', { n: ks.length, a: c.build, b: c.agri, c: c.unclear }) + '</p>' : '') +
       '<h2>' + T('m_params') + '</h2><div style="overflow-x:auto"><table><tr><th>' + T('th_param') + '</th><th>' + T('th_value') + '</th><th>' + T('th_basis') + '</th></tr>' +
       T('m_prm').map((r) => '<tr><td>' + r[0] + '</td><td class="k">' + fill(r[1], pv) + '</td><td>' + r[2] + '</td></tr>').join('') + '</table></div>' +
