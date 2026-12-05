@@ -317,11 +317,13 @@ No personal data, no owner information, no approval records.
 - **AI readings of the top 60 sites.** A vision-language model (Claude) was shown the before/after sub-metre frames of each of the 60 highest-priority sites and wrote what is visible, the likely activity and what to check on site. Result: 47 described as construction-related (15 buildings, 23 earthworks, 7 roads, 1 paving, 1 quarry), 11 as farmland cleared with no construction visible, 2 as unclear; see `outputs/ai_site_readings.json`. These readings are shown in the dossier with a label, do not change rank or status, and have not been checked by an expert.
 - **Suggested next step** in the dossier is rule-based (onset recency, size, tier), not generated.
 - **3D structures.** `src/buildings_sam.py` outlines roof-like shapes on the newest sub-metre frame with Segment Anything (Meta, ViT-H). Height is not measured: the same vision-language model estimated the typical number of storeys per site from the imagery, and the scene draws 3.2 m per storey.
+- **Demo video.** The screen recording is the real dashboard running in Docker, driven scene by scene by `tools/record_demo.js`; nothing is mocked. The English voiceover is synthesised with ElevenLabs from the script in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 - **Code and documentation.** The code, the visual readings of the evidence sheets, the translations and this README were written with an AI coding assistant (Claude) under the team's direction. The team chose the direction (site history instead of two images, the dossier, the 3D view), reviewed the results and is responsible for them.
 
 ## Documents for the team
 
 - [`docs/HOW_IT_WORKS_RU.md`](docs/HOW_IT_WORKS_RU.md): how outlines, the 3D dossier, the models and the benchmarks work, in plain Russian.
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md): the demo video script, scene by scene, and how to re-make the video.
 - [`docs/DEFENSE_QA_EN.md`](docs/DEFENSE_QA_EN.md): short answers to the questions the jury is likely to ask.
 - [`docs/DEFENSE_QA_RU.md`](docs/DEFENSE_QA_RU.md): the same in Russian, in more detail.
 - [`docs/SUBMISSION_CHECKLIST_RU.md`](docs/SUBMISSION_CHECKLIST_RU.md): what the challenge requires and what is left to do.

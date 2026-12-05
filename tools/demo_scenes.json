@@ -1,0 +1,39 @@
+{
+  "words_per_second": 2.4,
+  "pad_seconds": 1.0,
+  "scenes": [
+    {"id": "01_problem", "lines": [
+      "This is Argus.",
+      "Between August 2023 and August 2025, a fifth of the New Tashkent pilot area looks changed on satellite images.",
+      "Most of that is farming. No inspection team can visit seven and a half thousand sites."]},
+    {"id": "02_queue", "lines": [
+      "Argus turns this into a review queue.",
+      "One thousand sixty-seven sites where vegetation was lost and never came back are ranked first.",
+      "Each row shows what is there, since when the ground is bare, and how large the site is."]},
+    {"id": "03_timelapse", "lines": [
+      "We open site two. The film strip shows the same place on five dates.",
+      "In 2022 it is a field. By late 2026 it is a block of apartment buildings.",
+      "The outline comes from our detection on Sentinel-2."]},
+    {"id": "04_evidence", "lines": [
+      "Why trust it? Under the map is the greenness of this site on one hundred and forty-eight Sentinel-2 dates.",
+      "Every summer it turns green. Since December 2024 it is bare, and it never returned.",
+      "Two images cannot tell a harvested field from a cleared site. The time series can."]},
+    {"id": "05_card", "lines": [
+      "The site card tells the inspector what to do.",
+      "Before and after photos with their capture dates, a short AI reading, clearly labelled, and a rule-based next step.",
+      "One click plans a visit, and the visit list exports as a file for the field team."]},
+    {"id": "06_3d", "lines": [
+      "As an extra view, the 3D dossier.",
+      "The ground is a real archive photo, the glowing outline is our detection, and buildings are outlined by the Segment Anything model.",
+      "Heights are an AI estimate, not a measurement. This view takes no part in finding or ranking sites."]},
+    {"id": "07_benchmarks", "lines": [
+      "How good is it? On identical terms, spectral angle alone flags forty-six percent of the area, with four false positives.",
+      "Argus step one finds nine of ten reference changes with one false positive. The confirmed tier is two point four percent of the area, with none.",
+      "This is a sample check on twenty-six points, not area-wide accuracy."]},
+    {"id": "08_close", "lines": [
+      "No neural network draws the outlines: four rule steps, with every threshold in one place in the code.",
+      "One Docker command reproduces everything.",
+      "Every site is marked requires review: imagery shows physical change, not whether work is approved.",
+      "Argus: which sites to visit first."]}
+  ]
+}
