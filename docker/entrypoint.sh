@@ -33,6 +33,7 @@ Argus: construction change review queue for the New Tashkent pilot area.
   pipeline              full run from the data pack: time series, cube, features, detection, evidence, dashboard data
   detect                detection and dashboard data only (about a minute; needs the cube from "pipeline")
   inspect LAT LON       rule trace and figure for any point of the pilot area (needs the cube)
+  benchmark             classical two-date baselines against the Argus steps on the 26 validation points
   help                  this text
 
 Anything else is run as a command inside the container, e.g. "python src/explore_dev.py".
@@ -105,6 +106,11 @@ case "$cmd" in
     step python src/site_assets.py 0
     step python src/export_app.py
     say "detection finished. Results: ./outputs, dashboard data: ./app/data"
+    ;;
+
+  benchmark)
+    need_pack; need_cube
+    python src/benchmark.py
     ;;
 
   inspect)

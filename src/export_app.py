@@ -131,7 +131,14 @@ info = json.load(open(os.path.join(OUT, "run_info.json")))
 sm = pd.read_csv(os.path.join(OUT, "summary_metrics.csv"))
 info.update({"p1": P1, "p2": P2, "grid": {"w": W, "h": H, "xmin": XMIN, "ymin": YMIN, "res": 10, "crs": "EPSG:32642"},
              "metrics": {r.metric: r.value for r in sm.itertuples()}, "tiers": gdf.tier.value_counts().to_dict(), "onset_days": {"p1": p1, "p2": p2, "origin": meta[0]["date"]},
-             "generated": dt.date.today().isoformat()})
+             "generated": dt.date.today().isoformat(),
+             # Esri World Imagery archive releases for the sub-metre basemap of the dashboard (display only):
+             # the last release before Period 1 and the newest one when this was written.
+             "wayback": {"tile": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/{r}/{z}/{y}/{x}",
+                         "before": {"rel": 17632, "date": "2023-08-10"}, "now": {"rel": 3692, "date": "2026-11-18"},
+                         # timelapse: the last release before each half-year mark
+                         "steps": [{"rel": r, "date": d} for r, d in ((10312, "2022-02-24"), (45441, "2022-08-31"), (57965, "2023-02-23"), (17632, "2023-08-10"),
+                                   (37965, "2024-02-08"), (32553, "2024-08-15"), (34007, "2025-02-27"), (49999, "2025-07-31"), (64001, "2026-02-26"), (3692, "2026-11-18"))]}})
 json.dump(info, open(os.path.join(APP, "meta.json"), "w"), indent=1)
 
 os.makedirs(os.path.join(APP, "outputs"), exist_ok=True)

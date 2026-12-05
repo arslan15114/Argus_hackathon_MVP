@@ -1,0 +1,8 @@
+method,name,inputs,rule,sites,area_ha,share_of_area_pct,supported,false_positives,missed,correctly_unchanged,uncertain,dev_changed_flagged,dev_unchanged_flagged
+organizer_baseline,"Organisers' example baseline (reported, not re-run)",two dates,not published,6340,11185.8,21.2,7,0,3,10,6,,
+ndvi_diff,NDVI differencing,two dates,NDVI drop >= 0.15,7315,11163.0,21.2,9,2,1,8,6,3.0,0.0
+cva,Change vector magnitude,two dates,6-band change magnitude >= 0.082,8625,25717.3,48.8,10,4,0,6,6,4.0,1.0
+sam,Spectral angle,two dates,angle >= 6 deg,9162,24249.8,46.0,10,4,0,6,6,4.0,0.0
+argus_step1,Argus step 1: angle and no vegetation at Period 2,two dates,angle >= 6 deg and NDVI at Period 2 <= 0.30,7551,10287.7,19.5,9,1,1,9,6,3.0,0.0
+argus_confirmed,Argus tier 1: confirmed by the time series,149 dates,"step 1 and seasonal peak: >= 0.45 before, <= 0.35 in 2026, drop >= 0.25",1067,1249.6,2.4,2,0,8,10,6,1.0,0.0
+argus_queue,"Argus review queue: tier 1 first, then tier 2",149 dates,tier 1 ranked first; unconfirmed step-1 change kept at lower priority,9139,10215.2,19.4,9,1,1,9,6,3.0,0.0

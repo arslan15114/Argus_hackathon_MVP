@@ -63,5 +63,58 @@
   "p2": 1310,
   "origin": "2022-01-14"
  },
- "generated": "2026-12-05"
+ "generated": "2026-12-05",
+ "wayback": {
+  "tile": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/{r}/{z}/{y}/{x}",
+  "before": {
+   "rel": 17632,
+   "date": "2023-08-10"
+  },
+  "now": {
+   "rel": 3692,
+   "date": "2026-11-18"
+  },
+  "steps": [
+   {
+    "rel": 10312,
+    "date": "2022-02-24"
+   },
+   {
+    "rel": 45441,
+    "date": "2022-08-31"
+   },
+   {
+    "rel": 57965,
+    "date": "2023-02-23"
+   },
+   {
+    "rel": 17632,
+    "date": "2023-08-10"
+   },
+   {
+    "rel": 37965,
+    "date": "2024-02-08"
+   },
+   {
+    "rel": 32553,
+    "date": "2024-08-15"
+   },
+   {
+    "rel": 34007,
+    "date": "2025-02-27"
+   },
+   {
+    "rel": 49999,
+    "date": "2025-07-31"
+   },
+   {
+    "rel": 64001,
+    "date": "2026-02-26"
+   },
+   {
+    "rel": 3692,
+    "date": "2026-11-18"
+   }
+  ]
+ }
 }

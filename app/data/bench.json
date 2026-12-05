@@ -1,0 +1,182 @@
+{
+ "aoi_ha": 52700.1,
+ "n_validation": 26,
+ "methods": [
+  {
+   "method": "organizer_baseline",
+   "name": "Organisers' example baseline (reported, not re-run)",
+   "inputs": "two dates",
+   "rule": "not published",
+   "sites": 6340,
+   "area_ha": 11185.8,
+   "share_of_area_pct": 21.2,
+   "supported": 7,
+   "false_positives": 0,
+   "missed": 3,
+   "correctly_unchanged": 10,
+   "uncertain": 6,
+   "dev_changed_flagged": null,
+   "dev_unchanged_flagged": null
+  },
+  {
+   "method": "ndvi_diff",
+   "name": "NDVI differencing",
+   "inputs": "two dates",
+   "rule": "NDVI drop >= 0.15",
+   "sites": 7315,
+   "area_ha": 11163.0,
+   "share_of_area_pct": 21.2,
+   "supported": 9,
+   "false_positives": 2,
+   "missed": 1,
+   "correctly_unchanged": 8,
+   "uncertain": 6,
+   "dev_changed_flagged": 3,
+   "dev_unchanged_flagged": 0
+  },
+  {
+   "method": "cva",
+   "name": "Change vector magnitude",
+   "inputs": "two dates",
+   "rule": "6-band change magnitude >= 0.082",
+   "sites": 8625,
+   "area_ha": 25717.3,
+   "share_of_area_pct": 48.8,
+   "supported": 10,
+   "false_positives": 4,
+   "missed": 0,
+   "correctly_unchanged": 6,
+   "uncertain": 6,
+   "dev_changed_flagged": 4,
+   "dev_unchanged_flagged": 1
+  },
+  {
+   "method": "sam",
+   "name": "Spectral angle",
+   "inputs": "two dates",
+   "rule": "angle >= 6 deg",
+   "sites": 9162,
+   "area_ha": 24249.8,
+   "share_of_area_pct": 46.0,
+   "supported": 10,
+   "false_positives": 4,
+   "missed": 0,
+   "correctly_unchanged": 6,
+   "uncertain": 6,
+   "dev_changed_flagged": 4,
+   "dev_unchanged_flagged": 0
+  },
+  {
+   "method": "argus_step1",
+   "name": "Argus step 1: angle and no vegetation at Period 2",
+   "inputs": "two dates",
+   "rule": "angle >= 6 deg and NDVI at Period 2 <= 0.30",
+   "sites": 7551,
+   "area_ha": 10287.7,
+   "share_of_area_pct": 19.5,
+   "supported": 9,
+   "false_positives": 1,
+   "missed": 1,
+   "correctly_unchanged": 9,
+   "uncertain": 6,
+   "dev_changed_flagged": 3,
+   "dev_unchanged_flagged": 0
+  },
+  {
+   "method": "argus_confirmed",
+   "name": "Argus tier 1: confirmed by the time series",
+   "inputs": "149 dates",
+   "rule": "step 1 and seasonal peak: >= 0.45 before, <= 0.35 in 2026, drop >= 0.25",
+   "sites": 1067,
+   "area_ha": 1249.6,
+   "share_of_area_pct": 2.4,
+   "supported": 2,
+   "false_positives": 0,
+   "missed": 8,
+   "correctly_unchanged": 10,
+   "uncertain": 6,
+   "dev_changed_flagged": 1,
+   "dev_unchanged_flagged": 0
+  },
+  {
+   "method": "argus_queue",
+   "name": "Argus review queue: tier 1 first, then tier 2",
+   "inputs": "149 dates",
+   "rule": "tier 1 ranked first; unconfirmed step-1 change kept at lower priority",
+   "sites": 9139,
+   "area_ha": 10215.2,
+   "share_of_area_pct": 19.4,
+   "supported": 9,
+   "false_positives": 1,
+   "missed": 1,
+   "correctly_unchanged": 9,
+   "uncertain": 6,
+   "dev_changed_flagged": 3,
+   "dev_unchanged_flagged": 0
+  }
+ ],
+ "dev": [
+  {
+   "point_id": "DEV-01",
+   "label": "construction_change",
+   "ndvi_drop": 0.253,
+   "cva": 0.113,
+   "sam_deg": 12.8
+  },
+  {
+   "point_id": "DEV-02",
+   "label": "construction_change",
+   "ndvi_drop": 0.034,
+   "cva": 0.101,
+   "sam_deg": 8.3
+  },
+  {
+   "point_id": "DEV-03",
+   "label": "construction_change",
+   "ndvi_drop": 0.246,
+   "cva": 0.256,
+   "sam_deg": 11.1
+  },
+  {
+   "point_id": "DEV-04",
+   "label": "construction_change",
+   "ndvi_drop": 0.309,
+   "cva": 0.235,
+   "sam_deg": 23.5
+  },
+  {
+   "point_id": "DEV-05",
+   "label": "unchanged",
+   "ndvi_drop": -0.019,
+   "cva": 0.026,
+   "sam_deg": 2.6
+  },
+  {
+   "point_id": "DEV-06",
+   "label": "unchanged",
+   "ndvi_drop": 0.05,
+   "cva": 0.023,
+   "sam_deg": 2.7
+  },
+  {
+   "point_id": "DEV-07",
+   "label": "unchanged",
+   "ndvi_drop": -0.015,
+   "cva": 0.063,
+   "sam_deg": 2.5
+  },
+  {
+   "point_id": "DEV-08",
+   "label": "uncertain",
+   "ndvi_drop": 0.177,
+   "cva": 0.127,
+   "sam_deg": 6.7
+  }
+ ],
+ "thresholds": {
+  "ndvi_drop": 0.148,
+  "cva": 0.0821,
+  "sam_deg": 6.0
+ },
+ "recipe": "midpoint between the highest unchanged and the lowest changed development point above it"
+}

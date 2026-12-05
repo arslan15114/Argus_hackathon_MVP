@@ -94,6 +94,19 @@ kbd { font-family: var(--cond); font-weight: 600; border: 1px solid var(--rule);
 .ui { position: absolute; z-index: 800; display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; }
 .ui.tl { left: 10px; top: 10px; max-width: calc(100% - 130px); } .ui.tr { right: 10px; top: 10px; justify-content: flex-end; }
 .ui.bl { left: 10px; bottom: 10px; } .ui.br { right: 54px; bottom: 10px; }
+.ui.bc { left: 270px; right: 200px; bottom: 10px; pointer-events: none; z-index: 790; }
+.tbar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: #101b20e6; color: #fff; border-radius: 4px; padding: 5px 12px 5px 6px; font-size: 13px; white-space: nowrap; }
+.tbar button { width: 30px; height: 30px; border: 0; border-radius: 3px; background: #fff; color: #101b20; font-size: 13px; cursor: pointer; }
+.tbar input { width: 150px; min-width: 60px; flex: 1 1 60px; accent-color: #00e5ff; }
+.tbar b { font-family: var(--cond); font-size: 17px; font-weight: 700; min-width: 76px; }
+.tbar span { color: #b9c7ce; font-size: 12px; } .tbar span:empty { display: none; }
+.ui.bc { flex-direction: column; align-items: center; flex-wrap: nowrap; }
+.attr { font-size: 10.5px; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; align-self: flex-end; margin-right: 4px; }
+.sheet details { margin-top: 8px; } .sheet details > summary { cursor: pointer; font-size: 13.5px; color: var(--ink2); }
+.sheet details.more { margin-top: 22px; border-top: 1px solid var(--rule); padding-top: 12px; } .sheet details.more > summary { font-weight: 600; color: var(--ink); font-size: 14.5px; }
+.resnote:empty { display: none; }
+.resnote { background: #101b20e6; color: #fff; border-radius: 4px; padding: 5px 10px; font-size: 12px; line-height: 1.35; max-width: 330px; text-align: center; }
+.leaflet-image-layer.inset-img { outline: 1.5px solid #ffffffc0; outline-offset: -1px; }
 .seg { display: flex; background: #fffffff2; border: 1px solid #17242b; border-radius: 4px; overflow: hidden; }
 .seg button { background: none; border: 0; border-right: 1px solid #17242b33; padding: 6px 11px; font-weight: 600; font-size: 13.5px; color: #17242b; }
 .seg button:last-child { border-right: 0; }
@@ -197,6 +210,13 @@ kbd { font-family: var(--cond); font-weight: 600; border: 1px solid var(--rule);
 .steps b { display: block; margin-bottom: 3px; }
 .steps span { color: var(--ink2); font-size: 13.5px; display: block; }
 .steps em { font-style: normal; font-family: var(--cond); font-weight: 700; font-size: 22px; display: block; margin-top: 8px; }
+table.bench td.num, table.bench th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.bench tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--act); } table.bench tr.ext { color: var(--ink2); font-style: italic; }
+table.bench .dim { font-size: 12.5px; color: var(--ink2); font-weight: 400; font-style: normal; }
+table.bench .barcell { min-width: 210px; } table.bench .barcell span { font-size: 13px; font-variant-numeric: tabular-nums; }
+.bbar { height: 8px; background: var(--rule); border-radius: 2px; margin-bottom: 3px; } .bbar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; } tr.ours .bbar i { background: var(--act); }
+table.bench td.good { font-weight: 700; } table.bench td.bad { color: var(--miss); font-weight: 700; }
+.page ul.plain { margin: 6px 0 0; padding-left: 20px; max-width: 72ch; } .page ul.plain li { margin-top: 6px; }
 table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--rule); font-size: 14px; margin-top: 10px; }
 th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 th { font-weight: 600; color: var(--ink2); font-size: 13px; background: var(--well); }
@@ -231,6 +251,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   <nav class="nav" aria-label="Views">
     <button id="navQueue" aria-current="page"></button>
     <button id="navCheck"></button>
+    <button id="navBench"></button>
     <button id="navMethod"></button>
   </nav>
   <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ru">RU</button><button data-l="uz">UZ</button></div>
@@ -269,20 +290,24 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       <div class="swipe" id="swipe"><span class="a" id="swA"></span><span class="b" id="swB"></span><div class="grip" id="grip" role="slider" aria-label="Divider between the two images" tabindex="0"></div></div>
       <div class="ui tl">
         <div class="seg" role="group" aria-label="View"><button id="vMap" aria-pressed="true"></button><button id="v3d" aria-pressed="false"></button></div>
-        <div class="seg" role="group" aria-label="Imagery" id="segImg"><button data-m="p1" aria-pressed="false">2023</button><button data-m="swipe" aria-pressed="true" id="mCompare"></button><button data-m="p2" aria-pressed="false">2025</button><button data-m="season" aria-pressed="false" id="mSeasons"></button></div>
+        <div class="seg" role="group" aria-label="Imagery" id="segImg"><button data-m="time" aria-pressed="true" id="mTime"></button><button data-m="swipe" aria-pressed="false" id="mCompare"></button><button data-m="season" aria-pressed="false" id="mSeasons"></button></div>
+        <div class="seg" role="group" aria-label="Base imagery" id="segBase"><button data-b="hi" aria-pressed="false" id="bHi"></button><button data-b="s2" aria-pressed="true" id="bS2"></button></div>
         <div class="seg" role="group" aria-label="Capture dates" id="seg3d" style="display:none"></div>
         <div class="seg" role="group" aria-label="3D options" id="seg3o" style="display:none"><button id="play3d" aria-pressed="false"></button><button id="phase3d" aria-pressed="false"></button><button id="spin3d" aria-pressed="false"></button></div>
       </div>
       <div class="ui tr" id="uiLayers">
         <details class="layers"><summary id="layersSum"></summary>
           <label><input type="checkbox" id="lOnset" checked><i style="background:linear-gradient(90deg,#5e2b8a,#f2654f,#fbf3a3)"></i><span id="tOnset"></span></label>
+          <label><input type="checkbox" id="lHi" checked><i style="background:#fff;border:1.5px solid #00a7c2"></i><span id="tHi"></span></label>
           <label><input type="checkbox" id="lRej"><i style="background:#00e5ff"></i><span id="tRej"></span></label>
           <label><input type="checkbox" id="lPins" checked><i style="background:#17242b;border-radius:50%;width:11px;height:11px"></i><span id="tPins"></span></label>
           <label><input type="checkbox" id="lPts"><i style="background:#fff;border:1px solid #17242b;border-radius:50%;width:11px;height:11px"></i><span id="tPts"></span></label>
         </details>
       </div>
       <div class="ui bl" id="uiKey"><div class="key" id="key"></div></div>
+      <div class="ui bc" id="uiRes"><div class="resnote" id="resNote"></div><div class="tbar" id="tbar"><button id="tPlay" aria-label="Play"></button><input type="range" id="tRange" min="0" max="1" step="1" value="1" aria-label="Date"><b id="tLab"></b><span id="tSrc"></span></div></div>
       <div class="ui br" id="uiScale"><div class="scale" id="scale"></div></div>
+      <div class="ui" id="uiAttr" style="right:54px;bottom:44px;z-index:780;pointer-events:none"><div class="attr" id="attr"></div></div>
     </div>
     <div class="time" id="time"><div class="cap" id="timeCap"></div><svg id="timeSvg" role="img" aria-label="Vegetation signal over time for the selected site"></svg></div>
   </section>
@@ -318,7 +343,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   const dparts = (d) => ({ y: d.slice(0, 4), d: String(+d.slice(8, 10)), mon: T('mon')[+d.slice(5, 7) - 1], monLong: T('monLong')[+d.slice(5, 7) - 1] });
   const fm = (d) => T('fm', dparts(d)), fl = (d) => T('fl', dparts(d)), fd = (d) => T('fd', dparts(d));
 
-  let META, SITES, SITES2 = null, SERIES, HIRES, POINTS, BRIEFS = {}, AUD = {}, BUILD = {}, H, W, byId = {}, cur = null, curPt = null, view = 'queue', tierView = 'conf', rowLimit = 250;
+  let META, SITES, SITES2 = null, SERIES, HIRES, POINTS, BRIEFS = {}, AUD = {}, BUILD = {}, BENCH = null, H, W, byId = {}, cur = null, curPt = null, view = 'queue', tierView = 'conf', rowLimit = 250;
   const low = (s) => s.tier && s.tier !== 'confirmed';
   const imgs = {};
   let TRI = {};
@@ -329,8 +354,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   const audit = (p) => (AUD[LANG] && AUD[LANG][p.point_id]) || p.audit || '';
 
   const get = (n, opt) => fetch('data/' + n + '.json').then((r) => { if (!r.ok) throw new Error(n); return r.json(); }).catch((e) => { if (opt) return {}; throw e; });
-  Promise.all([get('meta'), get('sites'), get('series'), get('hires', 1), get('points'), get('briefs', 1), get('buildings', 1), get('briefs_ru', 1), get('briefs_uz', 1), get('audit_i18n', 1)])
-    .then((a) => { META = a[0]; SITES = a[1]; SERIES = a[2]; HIRES = a[3]; POINTS = a[4]; BRIEFS = { en: a[5], ru: a[7], uz: a[8] }; BUILD = a[6]; AUD = a[9]; start(); })
+  Promise.all([get('meta'), get('sites'), get('series'), get('hires', 1), get('points'), get('briefs', 1), get('buildings', 1), get('briefs_ru', 1), get('briefs_uz', 1), get('audit_i18n', 1), get('bench', 1)])
+    .then((a) => { META = a[0]; SITES = a[1]; SERIES = a[2]; HIRES = a[3]; POINTS = a[4]; BRIEFS = { en: a[5], ru: a[7], uz: a[8] }; BUILD = a[6]; AUD = a[9]; BENCH = a[10] && a[10].methods ? a[10] : null; start(); })
     .catch((e) => { $('sheet').innerHTML = '<p class="verdict">' + T('load_fail') + '</p><p class="small">' + T('load_fail_hint') + '</p>'; console.error(e); });
 
   function start() {
@@ -349,11 +374,11 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     $('html').setAttribute('lang', l);
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
     $('ctx').innerHTML = T('ctx', { d1: fd(META.p1), d2: fd(META.p2) });
-    $('navQueue').textContent = T('nav_queue'); $('navCheck').textContent = T('nav_check'); $('navMethod').textContent = T('nav_method');
+    $('navQueue').textContent = T('nav_queue'); $('navCheck').textContent = T('nav_check'); $('navMethod').textContent = T('nav_method'); $('navBench').textContent = T('nav_bench');
     $('keysHint').innerHTML = T('keys_hint'); $('checkNote').textContent = T('check_note');
-    $('swA').textContent = fd(META.p1); $('swB').textContent = fd(META.p2);
-    $('vMap').textContent = T('v_map'); $('v3d').textContent = T('v_3d'); $('mCompare').textContent = T('m_compare'); $('mSeasons').textContent = T('m_seasons');
-    $('layersSum').textContent = T('layers'); $('tOnset').textContent = T('l_onset'); $('tRej').textContent = T('l_rej'); $('tPins').textContent = T('l_pins'); $('tPts').textContent = T('l_pts');
+    $('bHi').textContent = T('base_hi'); $('bS2').textContent = T('base_s2'); if (map) { swipeLabels(); $('attr').textContent = base === 'hi' ? T('attr_esri') : T('attr_s2'); if (mode === 'time') { $('tLab').textContent = base === 'hi' ? fm(timeSteps()[tIdx].date) : fd(timeSteps()[tIdx].date); } } else { $('swA').textContent = fd(META.p1); $('swB').textContent = fd(META.p2); }
+    $('vMap').textContent = T('v_map'); $('v3d').textContent = T('v_3d'); $('mCompare').textContent = T('m_compare'); $('mTime').textContent = T('m_time'); $('mSeasons').textContent = T('m_seasons');
+    $('layersSum').textContent = T('layers'); $('tOnset').textContent = T('l_onset'); $('tRej').textContent = T('l_rej'); $('tPins').textContent = T('l_pins'); $('tPts').textContent = T('l_pts'); $('tHi').textContent = T('l_hi'); if (map) drawRes();
     $('play3d').textContent = T('d3_play'); $('phase3d').textContent = T('d3_phases'); $('spin3d').textContent = T('d3_orbit');
     const keep = { s: $('fSort').value || 'rank', z: $('fSize').value || '0', c: $('fConf').value || '' };
     $('fSort').innerHTML = [['rank', 'sort_rank'], ['area', 'sort_area'], ['onset', 'sort_onset']].map((o) => '<option value="' + o[0] + '">' + T(o[1]) + '</option>').join('');
@@ -361,7 +386,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     $('fConf').innerHTML = '<option value="">' + T('conf_any') + '</option>' + ['high', 'medium', 'uncertain'].map((c) => '<option value="' + c + '">' + T('conf_' + c) + '</option>').join('');
     $('fSort').value = keep.s; $('fSize').value = keep.z; $('fConf').value = keep.c;
     SITES.forEach((s) => { if (polys[s.site_id]) polys[s.site_id].setTooltipContent('#' + s.priority_rank + ' ' + s.site_id + ', ' + area(s.area_m2)); });
-    renderRows(); renderPoints(); renderPage(); drawKey();
+    renderRows(); renderPoints(); if (view === 'bench') renderBench(); else renderPage(); drawKey();
     if (first) return;
     if (curPt) selectPoint(curPt.point_id, false); else if (cur) { if (low(cur)) renderSheetLow(); else renderSheet(); if (in3d) open3d(true); }
     drawTime();
@@ -403,16 +428,111 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     lay.ptSel = L.circleMarker([0, 0], { radius: 13, color: '#00e5ff', weight: 2.5, fill: false, interactive: false });
     map.fitBounds(B);
     map.on('move zoom resize', () => { clip(); drawScale(); });
-    setMode('swipe'); drawScale();
+    map.on('zoomend', fadeOnset);
+    if (META.wayback) {
+      const o = { bounds: B, minZoom: -3, maxZoom: 4, tileSize: 256, keepBuffer: 1, updateWhenZooming: false };
+      lay.hi1 = new HiLayer(Object.assign({ pane: 'p1', rel: META.wayback.before.rel }, o));
+      lay.hi2 = new HiLayer(Object.assign({ pane: 'p2', rel: META.wayback.now.rel }, o));
+      document.querySelectorAll('#segBase button').forEach((b) => { b.onclick = () => { hiDown = false; setBase(b.dataset.b); }; });
+    } else $('segBase').style.display = 'none';
+    $('tPlay').onclick = () => { if (tPlayId) tStop(); else tPlay(); };
+    $('tRange').oninput = function () { tStop(); setTime(+this.value); };
+    base = META.wayback && navigator.onLine !== false ? 'hi' : 's2';
+    setMode('time'); drawScale(); setBase(base);
+  }
+
+  /* ---- sub-metre basemap for the whole area: Esri World Imagery archive tiles (Web Mercator), warped onto the
+     UTM grid of the map tile by tile. Display only: detection uses Sentinel-2. Falls back to Sentinel-2 offline. ---- */
+  let base = 's2', hiOk = 0, hiErr = 0, hiDown = false;
+  function utmToLL(E, N) {                                    // EPSG:32642 -> lon, lat (Krueger series)
+    const a = 6378137, f = 1 / 298.257223563, n = f / (2 - f), A = a / (1 + n) * (1 + n * n / 4 + n * n * n * n / 64);
+    const xi = N / (0.9996 * A), eta = (E - 500000) / (0.9996 * A);
+    const b1 = n / 2 - 2 * n * n / 3 + 37 * n * n * n / 96, b2 = n * n / 48 + n * n * n / 15, b3 = 17 * n * n * n / 480;
+    const x = xi - b1 * Math.sin(2 * xi) * Math.cosh(2 * eta) - b2 * Math.sin(4 * xi) * Math.cosh(4 * eta) - b3 * Math.sin(6 * xi) * Math.cosh(6 * eta);
+    const e = eta - b1 * Math.cos(2 * xi) * Math.sinh(2 * eta) - b2 * Math.cos(4 * xi) * Math.sinh(4 * eta) - b3 * Math.cos(6 * xi) * Math.sinh(6 * eta);
+    const chi = Math.asin(Math.sin(x) / Math.cosh(e));
+    const lat = chi + (2 * n - 2 * n * n / 3 - 2 * n * n * n) * Math.sin(2 * chi) + (7 * n * n / 3 - 8 * n * n * n / 5) * Math.sin(4 * chi) + (56 * n * n * n / 15) * Math.sin(6 * chi);
+    return [69 + Math.atan2(Math.sinh(e), Math.cos(x)) * 180 / Math.PI, lat * 180 / Math.PI];
+  }
+  const HiLayer = L.GridLayer.extend({
+    createTile: function (c, done) {
+      const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+      const sc = Math.pow(2, c.z), g = META.grid, rel = this.options.rel;
+      const Z = Math.max(3, Math.min(18, Math.ceil(Math.log2(156543.034 * 0.751 * sc / 10)))), n = 256 * Math.pow(2, Z);
+      const uv = (px, py) => {
+        const q = utmToLL(g.xmin + 10 * (c.x * S + px) / sc, g.ymin - 10 * (c.y * S + py) / sc), la = q[1] * Math.PI / 180;
+        return [(q[0] + 180) / 360 * n, (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n];
+      };
+      const p0 = uv(0, 0), p1 = uv(S, 0), p2 = uv(0, S), p3 = uv(S, S);
+      const a = (p1[0] - p0[0]) / S, b = (p2[0] - p0[0]) / S, cc = (p1[1] - p0[1]) / S, d = (p2[1] - p0[1]) / S, det = a * d - b * cc;
+      const ctx = cv.getContext('2d'); ctx.setTransform(d / det, -cc / det, -b / det, a / det, 0, 0);
+      const us = [p0[0], p1[0], p2[0], p3[0]], vs = [p0[1], p1[1], p2[1], p3[1]];
+      const X0 = Math.floor(Math.min.apply(null, us) / 256), X1 = Math.floor(Math.max.apply(null, us) / 256), Y0 = Math.floor(Math.min.apply(null, vs) / 256), Y1 = Math.floor(Math.max.apply(null, vs) / 256);
+      let left = (X1 - X0 + 1) * (Y1 - Y0 + 1);
+      const fin = () => { if (--left === 0) done(null, cv); };
+      const load = (X, Y, up) => {                            // a missing tile is replaced by its parent, up to three levels
+        const im = new Image(), k = Math.pow(2, up), w = 256 / k;
+        im.onload = () => { ctx.drawImage(im, (X % k) * w, (Y % k) * w, w, w, X * 256 - p0[0] - 0.4, Y * 256 - p0[1] - 0.4, 256.8, 256.8); hiStat(true); fin(); };
+        im.onerror = () => { if (up < 3 && Z - up > 3) load(X, Y, up + 1); else { hiStat(false); fin(); } };
+        im.src = META.wayback.tile.replace('{r}', rel).replace('{z}', Z - up).replace('{y}', Math.floor(Y / k)).replace('{x}', Math.floor(X / k));
+      };
+      for (let X = X0; X <= X1; X++) for (let Y = Y0; Y <= Y1; Y++) load(X, Y, 0);
+      return cv;
+    }
+  });
+  function hiStat(ok) { if (ok) hiOk++; else if (++hiErr >= 8 && !hiOk && base === 'hi') { hiDown = true; setBase('s2'); } }
+  function swipeLabels() {
+    const hi = base === 'hi';
+    $('swA').textContent = hi ? T('rel_lab', { d: fd(META.wayback.before.date) }) : fd(META.p1);
+    $('swB').textContent = hi ? T('rel_lab', { d: fd(META.wayback.now.date) }) : fd(META.p2);
+  }
+  const smoothLL = (s) => smoothPoly(s).map((pg) => pg.map((ring) => ring.map((p) => [p[1], p[0]])));
+  function setBase(b) {
+    if (b === 'hi' && !META.wayback) b = 's2';
+    const was = base; base = b;
+    document.querySelectorAll('#segBase button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.b === b)));
+    if (was !== b) SITES.forEach((s) => polys[s.site_id].setLatLngs(b === 'hi' ? smoothLL(s) : ll(s)));   // over sharp imagery the 10 m staircase is smoothed for display
+    tIdx = -1; applyBase(); swipeLabels(); drawInset();
+    $('attr').textContent = b === 'hi' ? T('attr_esri') : T('attr_s2');
+  }
+
+  /* ---- timelapse on the map: the same place through the dated archive releases (or the two Sentinel-2 images) ---- */
+  let tIdx = -1, tPlayId = 0, tLayer = null, tLayers = [];
+  const HIOPT = () => ({ pane: 'p2', bounds: [[0, 0], [H, W]], minZoom: -3, maxZoom: 4, tileSize: 256, keepBuffer: 1, updateWhenZooming: false });
+  const timeSteps = () => (base === 'hi' ? META.wayback.steps : [{ date: META.p1, s2: 1 }, { date: META.p2 }]);
+  function applyBase() {
+    const hi = base === 'hi' && !!META.wayback;
+    if (lay.hi1) [lay.hi1, lay.hi2].forEach((l) => { if (hi && mode === 'swipe') l.addTo(map); else map.removeLayer(l); });
+    if (!(hi && mode === 'time')) { tLayers.forEach((l) => map.removeLayer(l)); tLayers = []; tLayer = null; }
+    if (mode === 'time') setTime(tIdx < 0 ? timeSteps().length - 1 : tIdx);
+  }
+  function tStop() { clearTimeout(tPlayId); tPlayId = 0; if ($('tPlay')) $('tPlay').textContent = '▶'; }
+  function tPlay() { tStop(); $('tPlay').textContent = '❚❚'; tPlayId = -1; setTime(tIdx >= timeSteps().length - 1 ? 0 : tIdx + 1); }
+  function tNext() { if (!tPlayId) return; if (tIdx >= timeSteps().length - 1) { tStop(); return; } tPlayId = setTimeout(() => { if (tPlayId) setTime(tIdx + 1); }, 1400); }
+  function setTime(i) {
+    const steps = timeSteps(); tIdx = clamp(i, 0, steps.length - 1); const st = steps[tIdx];
+    $('tRange').max = steps.length - 1; $('tRange').value = tIdx;
+    $('tLab').textContent = base === 'hi' ? fm(st.date) : fd(st.date); $('tSrc').textContent = base === 'hi' ? '' : 'Sentinel-2';
+    if (base !== 'hi') { map.getPane('p1').style.display = st.s2 ? '' : 'none'; map.getPane('p1').style.clip = ''; tNext(); return; }
+    if (tLayer && tLayer.options.rel === st.rel) { tNext(); return; }
+    const nl = new HiLayer(Object.assign({ rel: st.rel, opacity: tLayer ? 0 : 1 }, HIOPT()));
+    tLayer = nl; tLayers.push(nl); nl.addTo(map); nl.getContainer().style.transition = 'opacity .45s';
+    nl.once('load', () => {
+      if (tLayer !== nl) { map.removeLayer(nl); tLayers = tLayers.filter((l) => l !== nl); return; }
+      nl.setOpacity(1);
+      setTimeout(() => { tLayers.filter((l) => l !== tLayer).forEach((l) => map.removeLayer(l)); tLayers = tLayer ? [tLayer] : []; }, 500);
+      tNext();
+    });
   }
   function setMode(m) {
-    mode = m;
+    mode = m; tStop();
     document.querySelectorAll('#segImg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
     $('swipe').style.display = (m === 'swipe' && !in3d) ? '' : 'none';
-    map.getPane('p1').style.display = (m === 'p2' || m === 'season') ? 'none' : '';
+    $('tbar').style.display = m === 'time' ? '' : 'none';
+    map.getPane('p1').style.display = m === 'swipe' ? '' : 'none';
     if (m === 'season') { lay.sea.setUrl('data/season_' + season + '.jpg'); lay.sea.addTo(map); map.removeLayer(lay.onset); }
     else { map.removeLayer(lay.sea); if ($('lOnset').checked) lay.onset.addTo(map); }
-    clip(); drawKey(); drawTime();
+    applyBase(); clip(); drawKey(); drawTime(); drawInset();
   }
   function setSeason(y) { season = y; setMode('season'); if (cur || curPt) markYears(); }
   function clip() {
@@ -421,6 +541,31 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     const size = map.getSize(), nw = map.containerPointToLayerPoint([0, 0]), se = map.containerPointToLayerPoint(size), x = nw.x + size.x * swipeX;
     pane.style.clip = 'rect(' + nw.y + 'px,' + x + 'px,' + se.y + 'px,' + nw.x + 'px)';
     $('swipe').style.left = (swipeX * 100) + '%';
+  }
+  /* Sub-metre frame of the selected site, laid on the map at its true position: the capture on or before the
+     first image on the 2023 side, the newest capture on the 2025 side. Sentinel-2 stays everywhere else. */
+  let inset = null;
+  function drawInset() {
+    ['hiA', 'hiB'].forEach((k) => { if (lay[k]) { map.removeLayer(lay[k]); lay[k] = null; } });
+    const hi = cur && !curPt && HIRES[cur.site_id], on = !!hi && $('lHi').checked && mode !== 'season' && base !== 'hi';
+    if (on) {
+      const g = META.grid, b = [[(hi.cy - hi.half_m - g.ymin) / 10, (hi.cx - hi.half_m - g.xmin) / 10], [(hi.cy + hi.half_m - g.ymin) / 10, (hi.cx + hi.half_m - g.xmin) / 10]];
+      const u = (k) => 'data/hires/' + cur.site_id + '_' + k + '.jpg';
+      lay.hiB = L.imageOverlay(u(hi.b), b, { pane: 'p2', className: 'inset-img' }).addTo(map);
+      lay.hiA = L.imageOverlay(u(hi.a), b, { pane: 'p1', className: 'inset-img' }).addTo(map);
+    }
+    inset = on ? hi : null;
+    if (cur && !curPt) {                                    // over a sharp frame the 10 m staircase is smoothed for display
+      const g = (on || base === 'hi') ? smoothLL(cur) : ll(cur);
+      lay.sel.setLatLngs(g); lay.halo.setLatLngs(g);
+    }
+    fadeOnset(); drawRes();
+  }
+  function fadeOnset() { const z = map.getZoom(); lay.onset.setOpacity(base === 'hi' ? (z >= 1 ? 0.3 : 0.6) : (inset && z >= 1 ? 0.3 : 0.88)); }
+  function drawRes() {
+    let t = hiDown ? T('res_off') : '';
+    if (inset && mode === 'swipe') t = T('res_hi2', { a: fd(inset.frames[inset.a].date), b: fd(inset.frames[inset.b].date) });
+    $('resNote').textContent = t;
   }
   function drawScale() {
     const pxPerM = Math.pow(2, map.getZoom()) / 10, nice = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
@@ -477,7 +622,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     const s = byId[id]; if (!s) return; cur = s; curPt = null;
     document.querySelectorAll('#rows .row').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === id)));
     const cu = document.querySelector('#rows .row[aria-current="true"]'); if (cu && cu.scrollIntoView) cu.scrollIntoView({ block: 'nearest' });
-    lay.sel.setLatLngs(ll(s)); lay.halo.setLatLngs(ll(s)); map.removeLayer(lay.ptSel);
+    lay.sel.setLatLngs(ll(s)); lay.halo.setLatLngs(ll(s)); map.removeLayer(lay.ptSel); drawInset();
     if (doFly && !in3d) fly(s.bbox);
     $('v3d').disabled = !HIRES[id]; $('v3d').title = HIRES[id] ? '' : T('d3_disabled');
     if (in3d) { if (HIRES[id]) open3d(); else show3d(false); }
@@ -511,7 +656,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       '<div class="badges"><span class="badge review">' + T('requires_review') + '</span><span class="badge">' + T('b_low') + '</span><span class="badge">' + T('tn_' + s.tier) + '</span></div>' +
       '<p class="verdict">' + esc(T(rg ? 'verdict_regrew' : 'verdict_bare', { a: area(s.area_m2), p: dec(s.peak_post, 2) })) + '</p>' +
       '<div class="sec"><h3>' + T('next_h') + '</h3><div class="next"><b>' + ns[0] + '</b>' + fill(ns[1], { p: dec(s.peak_post, 2) }) + '<ul><li>' + T('ck_register') + '</li></ul></div></div>' +
-      '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '<p class="small">' + T('years_hint') + '</p></div>' +
+      '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '</div>' +
       '<div class="sec"><h3>' + T('s2_h') + ' <span>10 ' + T('m') + '</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
       '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div>' +
       '<div class="sec"><h3>' + T('record_h') + '</h3><dl class="facts">' +
@@ -561,13 +706,13 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       '<span class="step"><button id="prevS" aria-label="' + T('prev') + '"' + (pos <= 0 ? ' disabled' : '') + '>‹</button><button id="nextS" aria-label="' + T('next') + '"' + (pos < 0 || pos >= r.length - 1 ? ' disabled' : '') + '>›</button></span></div>' +
       '<div class="badges"><span class="badge review">' + T('requires_review') + '</span><span class="badge">' + T('c_' + s.confidence) + '</span>' + (br ? '' : '<span class="badge">' + T('ct_' + s.change_type) + '</span>') + '</div>' +
       '<p class="verdict">' + esc(verdict(s)) + '</p>' +
-      '<div class="sec"><h3>' + T('next_h') + '</h3><div class="next"><b>' + ns.head + '</b>' + ns.why + '<ul>' + ns.checks.map((c) => '<li>' + c + '</li>').join('') + '</ul></div></div>' +
-      (br ? '<div class="sec"><h3>' + T('ai_h') + ' <span>' + T('ai_tag') + '</span></h3><div class="brief"><p>' + esc(br.seen) + '</p>' + (br.likely ? '<p><b>' + T('ai_likely') + '</b> ' + esc(br.likely) + '</p>' : '') + (br.check ? '<p><b>' + T('ai_check') + '</b> ' + esc(br.check) + '</p>' : '') +
+      '<div class="sec"><h3>' + T('next_h') + '</h3><div class="next"><b>' + ns.head + '</b>' + ns.why + '<details><summary>' + T('checks_sum', { n: ns.checks.length }) + '</summary><ul>' + ns.checks.map((c) => '<li>' + c + '</li>').join('') + '</ul></details></div></div>' +
+      (br ? '<div class="sec"><h3>' + T('ai_h') + ' <span>' + T('ai_tag') + '</span></h3><div class="brief">' + (br.likely ? '<p><b>' + T('ai_likely') + '</b> ' + esc(br.likely) + '</p>' : '') + '<details' + (br.likely ? '' : ' open') + '><summary>' + T('ai_more') + '</summary><p>' + esc(br.seen) + '</p>' + (br.check ? '<p><b>' + T('ai_check') + '</b> ' + esc(br.check) + '</p>' : '') + '</details>' +
         '<p class="by">' + T('ai_by') + '</p></div></div>' : '') +
       (hi ? '<div class="sec"><h3>' + T('sub_h') + ' <span>' + T('across', { w: 2 * hi.half_m }) + '</span></h3><div class="pair"><figure><canvas id="hA" width="400" height="400"></canvas><figcaption>' + T('captured', { d: fd(hi.frames[hi.a].date) }) + '</figcaption></figure>' +
         '<figure><canvas id="hB" width="400" height="400"></canvas><figcaption>' + T('captured', { d: fd(hi.frames[hi.b].date) }) + '</figcaption></figure></div>' +
         '<p class="small">' + T('sub_note', { p: esc(hi.frames.map((f) => f.provider).filter((v, i, a) => v && a.indexOf(v) === i).join(', ')) }) + ' <button class="btn small" id="go3d">' + T('open3d') + '</button></p></div>' : '') +
-      '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '<p class="small">' + T('years_hint') + '</p></div>' +
+      '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '</div>' +
       '<div class="sec"><h3>' + T('s2_h') + ' <span>10 ' + T('m') + '</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
       '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div>' +
       '<div class="sec"><h3>' + T('why_h', { r: s.priority_rank }) + ' <span>' + T('score_of', { s: dec(tot, 2) }) + '</span></h3><div class="stack" role="img">' + sc.map((v, i) => '<i style="width:' + (v * 100).toFixed(1) + '%;background:' + PCOL[i] + '"></i>').join('') + '</div>' +
@@ -685,11 +830,11 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   let in3d = false, g3 = null, playId = 0;
   function show3d(on) {
     if (on && !(cur && HIRES[cur.site_id])) return;
-    in3d = on;
+    in3d = on; if (on) tStop();
     $('scene3d').style.display = on ? 'block' : 'none'; $('map').style.visibility = on ? 'hidden' : '';
     $('vMap').setAttribute('aria-pressed', String(!on)); $('v3d').setAttribute('aria-pressed', String(on));
-    $('segImg').style.display = on ? 'none' : ''; $('seg3d').style.display = on ? '' : 'none'; $('seg3o').style.display = on ? '' : 'none';
-    ['uiLayers', 'uiKey', 'uiScale'].forEach((id) => { $(id).style.display = on ? 'none' : ''; });
+    $('segImg').style.display = on ? 'none' : ''; $('segBase').style.display = (on || !META.wayback) ? 'none' : ''; $('seg3d').style.display = on ? '' : 'none'; $('seg3o').style.display = on ? '' : 'none';
+    ['uiLayers', 'uiKey', 'uiScale', 'uiRes', 'uiAttr'].forEach((id) => { $(id).style.display = on ? 'none' : ''; });
     $('swipe').style.display = (!on && mode === 'swipe') ? '' : 'none';
     if (on) open3d(); else { spin(false); play(false); map.invalidateSize(); clip(); drawTime(); }
   }
@@ -846,7 +991,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     if (view !== 'check') setView('check', true);
     curPt = p; cur = null; show3d(false);
     document.querySelectorAll('#prows .row').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === id)));
-    lay.sel.setLatLngs([]); lay.halo.setLatLngs([]); lay.ptSel.setLatLng([p.px[1], p.px[0]]).addTo(map);
+    lay.sel.setLatLngs([]); lay.halo.setLatLngs([]); lay.ptSel.setLatLng([p.px[1], p.px[0]]).addTo(map); drawInset();
     if (!map.hasLayer(lay.pts)) { lay.pts.addTo(map); $('lPts').checked = true; }
     if (doFly) fly([p.px[0], p.px[1], p.px[0], p.px[1]], 75);
     $('v3d').disabled = true; const au = audit(p);
@@ -869,16 +1014,16 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   /* =============================== views =============================== */
   function setView(v, keep) {
     view = v;
-    [['navQueue', 'queue'], ['navCheck', 'check'], ['navMethod', 'method']].forEach((n) => { if (n[1] === v) $(n[0]).setAttribute('aria-current', 'page'); else $(n[0]).removeAttribute('aria-current'); });
-    $('work').style.display = v === 'method' ? 'none' : ''; $('page').style.display = v === 'method' ? 'block' : 'none';
+    [['navQueue', 'queue'], ['navCheck', 'check'], ['navBench', 'bench'], ['navMethod', 'method']].forEach((n) => { if (n[1] === v) $(n[0]).setAttribute('aria-current', 'page'); else $(n[0]).removeAttribute('aria-current'); });
+    const pg = v === 'method' || v === 'bench'; $('work').style.display = pg ? 'none' : ''; $('page').style.display = pg ? 'block' : 'none';
     $('railQueue').style.display = v === 'queue' ? 'flex' : 'none'; $('railCheck').style.display = v === 'check' ? 'flex' : 'none';
-    if (v === 'method') return;
+    if (pg) { tStop(); if (v === 'bench') renderBench(); else renderPage(); $('page').scrollTop = 0; return; }
     map.invalidateSize(); clip();
     if (v === 'check' && !keep) selectPoint(curPt ? curPt.point_id : 'VAL-08', true);
     if (v === 'queue') { if (map.hasLayer(lay.ptSel)) map.removeLayer(lay.ptSel); if (!cur) select(SITES[0].site_id, false); }
   }
   function bind() {
-    $('navQueue').onclick = () => setView('queue'); $('navCheck').onclick = () => setView('check'); $('navMethod').onclick = () => setView('method');
+    $('navQueue').onclick = () => setView('queue'); $('navCheck').onclick = () => setView('check'); $('navMethod').onclick = () => setView('method'); $('navBench').onclick = () => setView('bench');
     document.querySelectorAll('.lang button').forEach((b) => { b.onclick = () => applyLang(b.dataset.l); });
     $('rows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (!b) return; if (b.id === 'moreRows') { rowLimit += 250; renderRows(); return; } select(b.dataset.id, true); });
     $('tierConf').onclick = () => setTier('conf'); $('tierLow').onclick = () => setTier('low');
@@ -892,7 +1037,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     $('play3d').onclick = () => play(!playId);
     $('phase3d').onclick = () => { if (!g3) return; g3.phases = !g3.phases; g3.phase.visible = g3.phases; $('phase3d').setAttribute('aria-pressed', String(g3.phases)); render3d(); };
     const tog = (id, layer) => { $(id).onchange = function () { if (this.checked) layer.addTo(map); else map.removeLayer(layer); }; };
-    tog('lOnset', lay.onset); tog('lRej', lay.rej); tog('lPins', lay.pins); tog('lPts', lay.pts);
+    tog('lOnset', lay.onset); tog('lRej', lay.rej); tog('lPins', lay.pins); tog('lPts', lay.pts); $('lHi').onchange = drawInset;
     const grip = $('grip'), st = $('stage'); let drag = false;
     grip.addEventListener('pointerdown', (e) => { drag = true; grip.setPointerCapture(e.pointerId); });
     grip.addEventListener('pointermove', (e) => { if (!drag) return; const r = st.getBoundingClientRect(); swipeX = clamp((e.clientX - r.left) / r.width, 0.03, 0.97); clip(); });
@@ -905,12 +1050,32 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       const k = e.key.toLowerCase();
       if (k === 'j') stepSite(1); else if (k === 'k') stepSite(-1); else if (k === 'v' && cur && triOf(cur.site_id) === 'open') triage('visit'); else if (k === 'x' && cur && triOf(cur.site_id) === 'open') triage('dismissed');
       else if (in3d && g3 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { play(false); frame3d(clamp(g3.fi + (e.key === 'ArrowLeft' ? -1 : 1), 0, HIRES[cur.site_id].frames.length - 1)); }
+      else if (mode === 'time' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { tStop(); setTime(tIdx + (e.key === 'ArrowLeft' ? -1 : 1)); }
       else if (mode === 'season' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) setSeason(clamp(season + (e.key === 'ArrowLeft' ? -1 : 1), 2022, 2026));
     });
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawTime);
   }
 
   /* =============================== method page =============================== */
+  function renderBench() {
+    const B = BENCH;
+    if (!B) { $('pageIn').innerHTML = '<h1>' + T('bn_h1') + '</h1><p class="lead">' + T('bn_none') + '</p>'; return; }
+    const nm = T('bn_names'), mx = Math.max.apply(null, B.methods.map((m) => m.share_of_area_pct));
+    const row = (m) => '<tr class="' + (m.method.indexOf('argus') === 0 ? 'ours' : '') + (m.method === 'organizer_baseline' ? ' ext' : '') + '"><td><b>' + nm[m.method] + '</b><div class="dim">' + T('bn_in_' + (m.inputs === 'two dates' ? '2' : 'n')) + '</div></td>' +
+      '<td class="num">' + nf(m.sites) + '</td><td class="barcell"><div class="bbar"><i style="width:' + (100 * m.share_of_area_pct / mx).toFixed(1) + '%"></i></div><span>' + nf(Math.round(m.area_ha)) + ' ' + T('ha') + ' · ' + dec(m.share_of_area_pct, 1) + '%</span></td>' +
+      '<td class="num good">' + m.supported + '</td><td class="num' + (m.false_positives ? ' bad' : '') + '">' + m.false_positives + '</td><td class="num">' + m.missed + '</td><td class="num">' + m.correctly_unchanged + '</td><td class="num">' + m.uncertain + '</td></tr>';
+    $('pageIn').innerHTML =
+      '<h1>' + T('bn_h1') + '</h1><p class="lead">' + T('bn_lead') + '</p>' +
+      '<div style="overflow-x:auto"><table class="bench"><tr><th>' + T('bn_th_m') + '</th><th class="num">' + T('bn_th_sites') + '</th><th>' + T('bn_th_area') + '</th><th class="num">' + T('bn_th_sup') + '</th><th class="num">' + T('bn_th_fp') + '</th><th class="num">' + T('bn_th_miss') + '</th><th class="num">' + T('bn_th_ok') + '</th><th class="num">' + T('bn_th_unc') + '</th></tr>' +
+      B.methods.map(row).join('') + '</table></div>' +
+      '<p class="small">' + T('bn_caveat', { n: B.n_validation }) + '</p>' +
+      '<h2>' + T('bn_read_h') + '</h2><ul class="plain">' + T('bn_read').map((x) => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<h2>' + T('bn_fair_h') + '</h2><p>' + T('bn_fair', { a: dec(B.thresholds.ndvi_drop, 2), b: dec(B.thresholds.cva, 3), c: dec(B.thresholds.sam_deg, 0) }) + '</p>' +
+      '<h2>' + T('bn_ai_h') + '</h2><div style="overflow-x:auto"><table><tr>' + T('bn_ai_th').map((x) => '<th>' + x + '</th>').join('') + '</tr>' + T('bn_ai').map((r) => '<tr>' + r.map((c) => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>' +
+      '<h2>' + T('bn_speed_h') + '</h2><table><tr>' + T('bn_speed_th').map((x) => '<th>' + x + '</th>').join('') + '</tr>' + T('bn_speed').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>' +
+      '<p class="small">' + T('bn_speed_note') + '</p>' +
+      '<h2>' + T('bn_repro_h') + '</h2><p>' + T('bn_repro') + '</p>';
+  }
   function renderPage() {
     const f = META.funnel, P = META.params, val = POINTS.filter((p) => p.split === 'validation'), n = (c) => val.filter((p) => p.category === c).length;
     const share = f.confirmed_area_ha / f.two_date_area_ha * 100, N = META.series.scenes, st = T('m_steps');

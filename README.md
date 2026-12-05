@@ -115,17 +115,45 @@ All files are in [`outputs/`](outputs/):
 | `review_queue.geojson` | The same queue with polygons in EPSG:4326 |
 | `ai_site_readings.json` | AI readings of the 60 highest-priority sites (see "AI disclosure") |
 | `run_info.json` | Funnel counts and the parameters of this run |
+| `benchmark.csv` | Classical two-date baselines against the Argus steps on identical terms (see "Benchmarks") |
 
 ### Dashboard ([`app/`](app/), static, no server-side code)
 
-- **Map.** The two dates with a compare divider, and a *Seasons* mode that shows each year at its greenest (2022–2026): fields stay green, cleared sites stop.
+- **Map.** Three modes. *Timelapse* (default) plays the same place through ten dated releases of the sub-metre archive, 2022 to 2026. *Compare* puts the last release before the first image against the newest one with a divider. *Seasons* shows each year at its greenest (2022–2026): fields stay green, cleared sites stop.
+- **Sharp everywhere.** The base imagery is the Esri World Imagery archive (sub-metre, online), warped tile by tile onto the UTM grid of the detection. It is for display only: detection uses Sentinel-2, and one click switches the map to the two Sentinel-2 images at 10 m. Without the internet the map falls back to Sentinel-2 by itself and lays the stored sub-metre frame of the selected site on top.
 - **Timeline.** Under the map: the NDVI series of the selected site, the seasonal peaks the rule uses, both image dates and the dated onset. Selecting a year shows that season on the map.
 - **Queue.** Confirmed sites and the lower-priority tier, each with a five-bar glyph of its yearly peaks, filters, keyboard stepping (`J`/`K`).
 - **Dossier.** A one-sentence verdict, a suggested next step (rule-based), an AI reading of the sub-metre frames (top 60), before/after imagery with capture dates, the score composition and the record.
 - **Site in 3D (the 4D dossier).** For the top 60 sites: every sub-metre capture since 2022 (usually five dates) as the ground of a 3D scene that can be stepped through or played in time, the surroundings dimmed, the site boundary raised as a lit outline, the start-date colours as an optional overlay, and structure footprints raised where they were outlined.
 - **Triage.** *Plan a visit* / *Not construction* with a note, kept in the browser; *Export visit list* writes a CSV for the field team. The exported `status` is always `requires_review`.
 - **Sample check.** All 34 reference points with their evidence sheets and our reading of each.
+- **Benchmarks.** A separate page: the table below, the AI components and the measured run times.
 - **Three languages.** English, Russian and Uzbek. The Uzbek text was machine-translated and should be checked by a native speaker.
+
+## Benchmarks
+
+`python3 src/benchmark.py` (or `docker compose run --rm argus benchmark`) runs classical two-date methods and the Argus
+steps on identical terms: the same validity mask, the same grouping (8-connected, MMU 1,000 m²) and the challenge
+matching rule on the 26 validation points. Baseline thresholds come from the 8 development points with one recipe
+(the midpoint between the highest unchanged point and the lowest changed point above it).
+
+| Method | Sites | Flagged area | Share of the area | Supported | False positives | Missed | Correctly unchanged | Uncertain |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Organisers' example baseline (reported, not re-run) | 6,340 | 11,186 ha | 21.2% | 7 | 0 | 3 | 10 | 6 |
+| NDVI differencing (drop ≥ 0.15) | 7,315 | 11,163 ha | 21.2% | 9 | 2 | 1 | 8 | 6 |
+| Change vector magnitude (≥ 0.082) | 8,625 | 25,717 ha | 48.8% | 10 | 4 | 0 | 6 | 6 |
+| Spectral angle (≥ 6°) | 9,162 | 24,250 ha | 46.0% | 10 | 4 | 0 | 6 | 6 |
+| **Argus step 1** (angle and no vegetation at Period 2) | 7,551 | 10,288 ha | 19.5% | 9 | 1 | 1 | 9 | 6 |
+| **Argus tier 1** (confirmed by the time series) | 1,067 | 1,250 ha | 2.4% | 2 | 0 | 8 | 10 | 6 |
+| **Argus review queue** (tier 1, then tier 2) | 9,139 | 10,215 ha | 19.4% | 9 | 1 | 1 | 9 | 6 |
+
+Spectral angle and change magnitude find all 10 reference changes but flag almost half of the area and 4 of the 10
+unchanged points. Argus step 1 finds 9 with 1 false positive on a fifth of the area. The time series then gives what
+two images cannot: tier 1 is 2.4% of the area with no false positive and a start date for every site. On its own it
+would count 8 reference changes as missed, so the rest of step 1 stays in the queue below it.
+
+This is a sample check on 26 points whose labels are not expert-verified, not area-wide accuracy. The organisers' row
+is quoted from their pitch training. The script stops if its Argus row disagrees with `summary_metrics.csv`.
 
 ## Method
 
