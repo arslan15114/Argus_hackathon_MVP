@@ -37,17 +37,61 @@ dates when each of them started, and keeps everything else in the queue at lower
 
 ## Quick start
 
-View the dashboard with the results committed in this repository (no data download needed):
+### With Docker (recommended)
+
+The whole platform is one image: the dashboard and the detection pipeline. Only Docker is needed.
 
 ```bash
 git clone https://github.com/arslan15114/Argus_hackathon_MVP.git
 ```
 
 ```bash
-cd Argus_hackathon_MVP/app && python3 -m http.server 8000
+cd Argus_hackathon_MVP && docker compose up --build
 ```
 
 Open `http://localhost:8000`. The interface is in English, Russian and Uzbek (switch in the top bar).
+
+`docker compose up` starts two services:
+
+| Service | What it does |
+|---|---|
+| `argus` | Serves the dashboard with the results committed in this repository. Works offline. |
+| `frames` | One-shot job: downloads the sub-metre frames of the top 60 sites (296 frames, several minutes, needs the internet once) to `app/data/hires/`, then exits. They power the sub-metre pair and the 3D site view; reload the page when the job says `done`. On later starts it finds the frames and exits at once. |
+
+To re-run the method inside the container, unpack the challenge data pack to `data/uzspace_ch2_new_tashkent_pack/` and use:
+
+```bash
+docker compose run --rm argus pipeline
+```
+
+```bash
+docker compose run --rm argus detect
+```
+
+```bash
+docker compose run --rm argus inspect 41.2907 69.4843
+```
+
+`pipeline` is the full run from the data pack (downloads the Sentinel-2 series, about 2.3 GB). `detect` repeats detection
+and the dashboard export on the existing cube (about 30 s). `inspect` prints the rule trace for any point of the pilot
+area, the site and tier it falls in, and saves a figure to `work/` (about 4 s). `docker compose run --rm argus help`
+lists everything. Results land in `outputs/` and `app/data/` of this folder, exactly as in a run without Docker.
+
+Checked: `detect` in the container reproduces the committed `review_queue.csv`, `summary_metrics.csv`,
+`validation_results.csv` and every dashboard file byte for byte, and a GeoPackage with the same 9,139 sites,
+attributes and geometry.
+
+If port 8000 is taken, start with another one: `ARGUS_PORT=8080 docker compose up`.
+
+### Without Docker
+
+View the dashboard with the results committed in this repository (no data download needed):
+
+```bash
+cd Argus_hackathon_MVP/app && python3 -m http.server 8000
+```
+
+Open `http://localhost:8000`.
 The sub-metre frames and the 3D site view need one more step, see "Reproduce" (they are not redistributed here).
 
 Check any location live (after the "Reproduce" steps 1–5):
@@ -182,7 +226,10 @@ they are not an area-wide accuracy estimate.
 
 ## Reproduce
 
-Dependencies (Python 3.10+):
+With Docker, `docker compose run --rm argus pipeline` runs step 2 below in one go (step 1 is still needed).
+The image pins the exact library versions the committed results were produced with (`constraints.txt`, Python 3.13).
+
+Without Docker, dependencies (Python 3.10+):
 
 ```bash
 pip install -r requirements.txt

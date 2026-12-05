@@ -26,7 +26,7 @@ confirmed by a 149-scene Sentinel-2 time series, checked on 26 held-out referenc
 ## The six questions from the pitch training
 
 **"Can you run this live on another date or area right now?"**
-Yes. `python3 src/inspect_point.py LAT LON` checks any point in the area in 4 seconds and shows its full series; in the dashboard, Seasons mode shows any year from 2022 to 2026. Changing a threshold and re-running `detect.py` takes about 10 seconds.
+Yes. `docker compose run --rm argus inspect LAT LON` (or `python3 src/inspect_point.py LAT LON`) checks any point in the area in 4 seconds and shows its full series; in the dashboard, Seasons mode shows any year from 2022 to 2026. Changing a threshold and re-running detection (`docker compose run --rm argus detect`) takes about 30 seconds including the dashboard export.
 
 **"How did you count false positives and missed detections?"**
 With the challenge rule: a point is flagged if it is inside a site polygon or within 10 m of one. That gives 9 supported, 1 false positive (VAL-20, next to a field that changed), 1 missed (VAL-06, which changes after the second image).
@@ -124,6 +124,9 @@ No. It only describes and illustrates, and it is labelled everywhere.
 
 **What does each script do?**
 `fetch_series.py` downloads the series, `build_cube.py` stacks it, `features.py` computes seasonal peaks, `detect.py` produces sites, tiers, the queue and the sample check, `dating.py` holds the change-point function, `export_app.py` prepares the dashboard.
+
+**How do I run it?**
+`docker compose up --build`, then open `http://localhost:8000`. One image holds the dashboard and the pipeline, with library versions pinned in `constraints.txt`. Re-running detection in the container reproduces the committed queue, metrics and sample check byte for byte.
 
 **What is the dashboard built with?**
 A static page: Leaflet for the map, three.js for 3D, both vendored, so it runs offline.

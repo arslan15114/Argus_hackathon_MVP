@@ -1,0 +1,12 @@
+# The data pack, the intermediates and the sub-metre frames are mounted at run time, never baked into the image.
+data/
+work/
+.git/
+.gitignore
+**/__pycache__/
+**/*.pyc
+docker-compose.yml
+Dockerfile
+.dockerignore
+app/data/hires/
+app/data/hires.json

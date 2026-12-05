@@ -1,0 +1,37 @@
+# Argus: the whole platform in Docker.
+#
+#   docker compose up --build              build, start the dashboard, fetch the sub-metre frames once
+#   open http://localhost:8000
+#
+#   docker compose run --rm argus help     pipeline commands (full run, detection only, point inspection)
+#   docker compose down                    stop
+#
+name: argus
+
+x-argus: &argus
+  image: argus:latest
+  build: .
+  volumes:
+    - ./app/data:/argus/app/data     # dashboard data and sub-metre frames
+    - ./outputs:/argus/outputs       # review queue, GeoPackage, metrics, sample check
+    - ./work:/argus/work             # intermediates (time-series cube), inspect figures
+    - ./docs/audit:/argus/docs/audit # evidence sheets for the reference points
+    - ./data:/argus/data:ro          # challenge data pack, only needed to re-run the pipeline
+
+services:
+  # The dashboard. Works offline with the results committed in the repository.
+  argus:
+    <<: *argus
+    command: serve
+    ports:
+      - "${ARGUS_PORT:-8000}:8000"   # another host port: ARGUS_PORT=8080 docker compose up
+    environment:
+      ARGUS_PUBLIC_PORT: "${ARGUS_PORT:-8000}"
+    restart: unless-stopped
+
+  # One-shot job: sub-metre frames for the 3D site view (Esri World Imagery archive, not redistributed
+  # in the repository). Needs the internet the first time; afterwards the frames stay in ./app/data/hires.
+  frames:
+    <<: *argus
+    command: frames 60
+    restart: "no"
