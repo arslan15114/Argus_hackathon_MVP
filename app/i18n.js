@@ -1,6 +1,11 @@
 /* Argus interface strings: English, Russian, Uzbek (Latin). {name} marks a value filled in by the page. */
 window.ARGUS_I18N = {
   en: {
+    d3_toobig: 'The site is larger than the stored frame: use the timelapse.',
+    view_time: "Timelapse",
+    view_s2: "Sentinel-2: before / after",
+    view_3d: "3D",
+    kinds: {"buildings": "buildings", "earthworks": "earthworks", "road": "road", "paved": "paving", "quarry": "quarry", "agriculture": "farmland", "unclear": "unclear"},
     bn_h1: "Benchmarks: Argus against classical two-date methods",
     bn_lead: "Six ways to find change between the two images, on identical terms: the same validity mask, the same grouping into sites of at least 1,000 m², the same matching rule on the 26 validation points.",
     bn_none: "Run src/benchmark.py to produce the benchmark.",
@@ -139,6 +144,11 @@ window.ARGUS_I18N = {
   },
 
   ru: {
+    d3_toobig: 'Участок больше сохранённого кадра: смотрите таймлапс.',
+    view_time: "Таймлапс",
+    view_s2: "Sentinel-2: до и после",
+    view_3d: "3D",
+    kinds: {"buildings": "здания", "earthworks": "земляные работы", "road": "дорога", "paved": "покрытие", "quarry": "карьер", "agriculture": "пашня", "unclear": "неясно"},
     bn_h1: "Бенчмарки: Argus против классических двухдатных методов",
     bn_lead: "Шесть способов найти изменения между двумя снимками на одинаковых условиях: та же маска пригодных пикселей, та же группировка в участки от 1 000 м², то же правило сопоставления с 26 проверочными точками.",
     bn_none: "Запустите src/benchmark.py, чтобы получить бенчмарк.",
@@ -277,6 +287,11 @@ window.ARGUS_I18N = {
   },
 
   uz: {
+    d3_toobig: 'Uchastka saqlangan kadrdan katta: taymlapsdan foydalaning.',
+    view_time: "Taymlaps",
+    view_s2: "Sentinel-2: oldin / keyin",
+    view_3d: "3D",
+    kinds: {"buildings": "binolar", "earthworks": "yer ishlari", "road": "yo‘l", "paved": "qoplama", "quarry": "karyer", "agriculture": "dala", "unclear": "noaniq"},
     bn_h1: "Benchmarklar: Argus va klassik ikki sanali usullar",
     bn_lead: "Ikki surat orasidagi o‘zgarishni topishning olti usuli, bir xil shartlarda: bir xil yaroqlilik niqobi, 1 000 m² dan katta uchastkalarga bir xil guruhlash, 26 ta tekshiruv nuqtasi bilan bir xil solishtirish qoidasi.",
     bn_none: "Benchmarkni olish uchun src/benchmark.py ni ishga tushiring.",

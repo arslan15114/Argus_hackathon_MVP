@@ -105,6 +105,8 @@ kbd { font-family: var(--cond); font-weight: 600; border: 1px solid var(--rule);
 .sheet details { margin-top: 8px; } .sheet details > summary { cursor: pointer; font-size: 13.5px; color: var(--ink2); }
 .sheet details.more { margin-top: 22px; border-top: 1px solid var(--rule); padding-top: 12px; } .sheet details.more > summary { font-weight: 600; color: var(--ink); font-size: 14.5px; }
 .resnote:empty { display: none; }
+.years figure { cursor: default !important; } #timeSvg .yr { cursor: default !important; }
+.row .tt b .kd { display: inline; color: var(--ink2); font-weight: 400; font-size: 12.5px; margin-left: 8px; }
 .resnote { background: #101b20e6; color: #fff; border-radius: 4px; padding: 5px 10px; font-size: 12px; line-height: 1.35; max-width: 330px; text-align: center; }
 .leaflet-image-layer.inset-img { outline: 1.5px solid #ffffffc0; outline-offset: -1px; }
 .seg { display: flex; background: #fffffff2; border: 1px solid #17242b; border-radius: 4px; overflow: hidden; }
@@ -289,16 +291,19 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       <div id="scene3d"><canvas id="gl"></canvas><div id="tags"></div><div class="note3d" id="note3d"></div></div>
       <div class="swipe" id="swipe"><span class="a" id="swA"></span><span class="b" id="swB"></span><div class="grip" id="grip" role="slider" aria-label="Divider between the two images" tabindex="0"></div></div>
       <div class="ui tl">
+        <div class="seg" role="group" aria-label="View" id="segView"><button data-v="time" aria-pressed="true"></button><button data-v="s2" aria-pressed="false"></button><button data-v="3d" aria-pressed="false"></button></div>
+        <div style="display:none">
         <div class="seg" role="group" aria-label="View"><button id="vMap" aria-pressed="true"></button><button id="v3d" aria-pressed="false"></button></div>
         <div class="seg" role="group" aria-label="Imagery" id="segImg"><button data-m="time" aria-pressed="true" id="mTime"></button><button data-m="swipe" aria-pressed="false" id="mCompare"></button><button data-m="season" aria-pressed="false" id="mSeasons"></button></div>
         <div class="seg" role="group" aria-label="Base imagery" id="segBase"><button data-b="hi" aria-pressed="false" id="bHi"></button><button data-b="s2" aria-pressed="true" id="bS2"></button></div>
+        </div>
         <div class="seg" role="group" aria-label="Capture dates" id="seg3d" style="display:none"></div>
-        <div class="seg" role="group" aria-label="3D options" id="seg3o" style="display:none"><button id="play3d" aria-pressed="false"></button><button id="phase3d" aria-pressed="false"></button><button id="spin3d" aria-pressed="false"></button></div>
+        <div class="seg" role="group" aria-label="3D options" id="seg3o" style="display:none"><button id="play3d" aria-pressed="false"></button><button id="phase3d" aria-pressed="false" style="display:none"></button><button id="spin3d" aria-pressed="false"></button></div>
       </div>
       <div class="ui tr" id="uiLayers">
         <details class="layers"><summary id="layersSum"></summary>
           <label><input type="checkbox" id="lOnset" checked><i style="background:linear-gradient(90deg,#5e2b8a,#f2654f,#fbf3a3)"></i><span id="tOnset"></span></label>
-          <label><input type="checkbox" id="lHi" checked><i style="background:#fff;border:1.5px solid #00a7c2"></i><span id="tHi"></span></label>
+          <label style="display:none"><input type="checkbox" id="lHi" checked><i style="background:#fff;border:1.5px solid #00a7c2"></i><span id="tHi"></span></label>
           <label><input type="checkbox" id="lRej"><i style="background:#00e5ff"></i><span id="tRej"></span></label>
           <label><input type="checkbox" id="lPins" checked><i style="background:#17242b;border-radius:50%;width:11px;height:11px"></i><span id="tPins"></span></label>
           <label><input type="checkbox" id="lPts"><i style="background:#fff;border:1px solid #17242b;border-radius:50%;width:11px;height:11px"></i><span id="tPts"></span></label>
@@ -376,7 +381,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     $('ctx').innerHTML = T('ctx', { d1: fd(META.p1), d2: fd(META.p2) });
     $('navQueue').textContent = T('nav_queue'); $('navCheck').textContent = T('nav_check'); $('navMethod').textContent = T('nav_method'); $('navBench').textContent = T('nav_bench');
     $('keysHint').innerHTML = T('keys_hint'); $('checkNote').textContent = T('check_note');
-    $('bHi').textContent = T('base_hi'); $('bS2').textContent = T('base_s2'); if (map) { swipeLabels(); $('attr').textContent = base === 'hi' ? T('attr_esri') : T('attr_s2'); if (mode === 'time') { $('tLab').textContent = base === 'hi' ? fm(timeSteps()[tIdx].date) : fd(timeSteps()[tIdx].date); } } else { $('swA').textContent = fd(META.p1); $('swB').textContent = fd(META.p2); }
+    document.querySelectorAll('#segView button').forEach((b) => { b.textContent = T('view_' + b.dataset.v); }); $('bHi').textContent = T('base_hi'); $('bS2').textContent = T('base_s2'); if (map) { swipeLabels(); $('attr').textContent = base === 'hi' ? T('attr_esri') : T('attr_s2'); if (mode === 'time') { $('tLab').textContent = base === 'hi' ? fm(timeSteps()[tIdx].date) : fd(timeSteps()[tIdx].date); } } else { $('swA').textContent = fd(META.p1); $('swB').textContent = fd(META.p2); }
     $('vMap').textContent = T('v_map'); $('v3d').textContent = T('v_3d'); $('mCompare').textContent = T('m_compare'); $('mTime').textContent = T('m_time'); $('mSeasons').textContent = T('m_seasons');
     $('layersSum').textContent = T('layers'); $('tOnset').textContent = T('l_onset'); $('tRej').textContent = T('l_rej'); $('tPins').textContent = T('l_pins'); $('tPts').textContent = T('l_pts'); $('tHi').textContent = T('l_hi'); if (map) drawRes();
     $('play3d').textContent = T('d3_play'); $('phase3d').textContent = T('d3_phases'); $('spin3d').textContent = T('d3_orbit');
@@ -493,7 +498,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     document.querySelectorAll('#segBase button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.b === b)));
     if (was !== b) SITES.forEach((s) => polys[s.site_id].setLatLngs(b === 'hi' ? smoothLL(s) : ll(s)));   // over sharp imagery the 10 m staircase is smoothed for display
     tIdx = -1; applyBase(); swipeLabels(); drawInset();
-    $('attr').textContent = b === 'hi' ? T('attr_esri') : T('attr_s2');
+    $('attr').textContent = b === 'hi' ? T('attr_esri') : T('attr_s2'); syncView();
   }
 
   /* ---- timelapse on the map: the same place through the dated archive releases (or the two Sentinel-2 images) ---- */
@@ -513,7 +518,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     const steps = timeSteps(); tIdx = clamp(i, 0, steps.length - 1); const st = steps[tIdx];
     $('tRange').max = steps.length - 1; $('tRange').value = tIdx;
     $('tLab').textContent = base === 'hi' ? fm(st.date) : fd(st.date); $('tSrc').textContent = base === 'hi' ? '' : 'Sentinel-2';
-    if (base !== 'hi') { map.getPane('p1').style.display = st.s2 ? '' : 'none'; map.getPane('p1').style.clip = ''; tNext(); return; }
+    if (base !== 'hi') { map.getPane('p1').style.display = st.s2 ? '' : 'none'; map.getPane('p1').style.clip = ''; drawRes(); tNext(); return; }
     if (tLayer && tLayer.options.rel === st.rel) { tNext(); return; }
     const nl = new HiLayer(Object.assign({ rel: st.rel, opacity: tLayer ? 0 : 1 }, HIOPT()));
     tLayer = nl; tLayers.push(nl); nl.addTo(map); nl.getContainer().style.transition = 'opacity .45s';
@@ -532,9 +537,23 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     map.getPane('p1').style.display = m === 'swipe' ? '' : 'none';
     if (m === 'season') { lay.sea.setUrl('data/season_' + season + '.jpg'); lay.sea.addTo(map); map.removeLayer(lay.onset); }
     else { map.removeLayer(lay.sea); if ($('lOnset').checked) lay.onset.addTo(map); }
-    applyBase(); clip(); drawKey(); drawTime(); drawInset();
+    applyBase(); clip(); drawKey(); drawTime(); drawInset(); syncView();
   }
-  function setSeason(y) { season = y; setMode('season'); if (cur || curPt) markYears(); }
+  function setSeason(y) { }                                 // the Seasons map mode is retired: the yearly strip and the timeline carry it
+  function goView(v) {
+    if (v === '3d') { show3d(true); return; }
+    show3d(false);
+    if (v === 's2') { mode = 'swipe'; setBase('s2'); setMode('swipe'); }
+    else { mode = 'time'; if (META.wayback && base !== 'hi') { hiDown = false; hiOk = hiErr = 0; setBase('hi'); } setMode('time'); }
+  }
+  const has3d = (s) => { const hi = s && HIRES[s.site_id]; return !!hi && Math.max(s.bbox[2] - s.bbox[0], s.bbox[3] - s.bbox[1]) * 10 <= 2 * hi.half_m; };
+  function syncView() {
+    const on = in3d ? '3d' : (mode === 'swipe' ? 's2' : 'time');
+    document.querySelectorAll('#segView button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.v === on));
+      if (b.dataset.v === '3d') { b.disabled = !has3d(cur); b.title = b.disabled ? T(cur && HIRES[cur.site_id] ? 'd3_toobig' : 'd3_disabled') : ''; }
+    });
+  }
   function clip() {
     const pane = map.getPane('p1');
     if (mode !== 'swipe') { pane.style.clip = ''; return; }
@@ -547,7 +566,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   let inset = null;
   function drawInset() {
     ['hiA', 'hiB'].forEach((k) => { if (lay[k]) { map.removeLayer(lay[k]); lay[k] = null; } });
-    const hi = cur && !curPt && HIRES[cur.site_id], on = !!hi && $('lHi').checked && mode !== 'season' && base !== 'hi';
+    const hi = cur && !curPt && HIRES[cur.site_id], on = !!hi && mode === 'time' && base !== 'hi';
     if (on) {
       const g = META.grid, b = [[(hi.cy - hi.half_m - g.ymin) / 10, (hi.cx - hi.half_m - g.xmin) / 10], [(hi.cy + hi.half_m - g.ymin) / 10, (hi.cx + hi.half_m - g.xmin) / 10]];
       const u = (k) => 'data/hires/' + cur.site_id + '_' + k + '.jpg';
@@ -561,10 +580,10 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     }
     fadeOnset(); drawRes();
   }
-  function fadeOnset() { const z = map.getZoom(); lay.onset.setOpacity(base === 'hi' ? (z >= 1 ? 0.3 : 0.6) : (inset && z >= 1 ? 0.3 : 0.88)); }
+  function fadeOnset() { const z = map.getZoom(); lay.sel.setStyle({ weight: z < 0 ? 1.2 : 2.5 }); lay.halo.setStyle({ opacity: z < 0 ? 0 : 0.9 }); lay.onset.setOpacity(z >= 1 ? (base === 'hi' || inset ? 0.3 : 0.5) : (base === 'hi' ? 0.6 : 0.88)); }
   function drawRes() {
     let t = hiDown ? T('res_off') : '';
-    if (inset && mode === 'swipe') t = T('res_hi2', { a: fd(inset.frames[inset.a].date), b: fd(inset.frames[inset.b].date) });
+    if (inset) t = (t ? t + ' ' : '') + T('res_hi1', { d: fd(inset.frames[tIdx === 0 ? inset.a : inset.b].date) });
     $('resNote').textContent = t;
   }
   function drawScale() {
@@ -602,6 +621,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       return '<rect x="' + (i * 8) + '" y="' + (25 - h).toFixed(1) + '" width="6" height="' + h.toFixed(1) + '" fill="' + (v >= 0.45 ? 'var(--field)' : 'var(--soil)') + '"/>';
     }).join('') + '</svg>';
   }
+  const kindOf = (s) => { const b = brief(s.site_id); return b && b.kind && T('kinds')[b.kind] ? '<span class="kd">' + T('kinds')[b.kind] + '</span>' : ''; };   // AI reading of the frames, top 60 only
   const rowSub = (s) => s.site_id + ', ' + (low(s) ? T(s.tier === 'regrew' ? 'row_regrew' : 'row_bare') : (s.confidence === 'uncertain' ? T('row_before') : T('row_since', { m: fm(s.onset) })));
   function renderRows() {
     const r = listed(), n = { open: 0, visit: 0, dismissed: 0 }, all = SITES.concat(SITES2 || []), nLow = (META.tiers.regrew || 0) + (META.tiers.bare_before || 0);
@@ -614,7 +634,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     $('exportBtn').disabled = nVisit === 0; $('exportBtn').textContent = nVisit ? T('export_n', { n: nVisit }) : T('export');
     $('rows').innerHTML = r.length ? r.slice(0, rowLimit).map((s) =>
       '<button class="row" data-id="' + s.site_id + '"' + (cur && cur.site_id === s.site_id ? ' aria-current="true"' : '') + '><span class="rk">' + s.priority_rank + '</span>' + glyph(s.pk) +
-      '<span class="tt"><b>' + area(s.area_m2) + '</b><span>' + rowSub(s) + '</span></span><span class="st" data-s="' + triOf(s.site_id) + '"></span></button>').join('') +
+      '<span class="tt"><b>' + area(s.area_m2) + kindOf(s) + '</b><span>' + rowSub(s) + '</span></span><span class="st" data-s="' + triOf(s.site_id) + '"></span></button>').join('') +
         (r.length > rowLimit ? '<button class="row" id="moreRows" style="display:block;text-align:center;font-weight:600">' + T('more', { n: nf(Math.min(250, r.length - rowLimit)) }) + '</button>' : '')
       : '<p class="small" style="padding:14px">' + T(triFilter === 'visit' ? 'empty_visit' : triFilter === 'dismissed' ? 'empty_dismissed' : 'empty_filter') + '</p>';
   }
@@ -624,8 +644,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     const cu = document.querySelector('#rows .row[aria-current="true"]'); if (cu && cu.scrollIntoView) cu.scrollIntoView({ block: 'nearest' });
     lay.sel.setLatLngs(ll(s)); lay.halo.setLatLngs(ll(s)); map.removeLayer(lay.ptSel); drawInset();
     if (doFly && !in3d) fly(s.bbox);
-    $('v3d').disabled = !HIRES[id]; $('v3d').title = HIRES[id] ? '' : T('d3_disabled');
-    if (in3d) { if (HIRES[id]) open3d(); else show3d(false); }
+    $('v3d').disabled = !HIRES[id]; $('v3d').title = HIRES[id] ? '' : T('d3_disabled'); syncView();
+    if (in3d) { if (has3d(s)) open3d(); else show3d(false); }
     if (low(s)) renderSheetLow(); else renderSheet();
     drawTime();
   }
@@ -711,7 +731,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
         '<p class="by">' + T('ai_by') + '</p></div></div>' : '') +
       (hi ? '<div class="sec"><h3>' + T('sub_h') + ' <span>' + T('across', { w: 2 * hi.half_m }) + '</span></h3><div class="pair"><figure><canvas id="hA" width="400" height="400"></canvas><figcaption>' + T('captured', { d: fd(hi.frames[hi.a].date) }) + '</figcaption></figure>' +
         '<figure><canvas id="hB" width="400" height="400"></canvas><figcaption>' + T('captured', { d: fd(hi.frames[hi.b].date) }) + '</figcaption></figure></div>' +
-        '<p class="small">' + T('sub_note', { p: esc(hi.frames.map((f) => f.provider).filter((v, i, a) => v && a.indexOf(v) === i).join(', ')) }) + ' <button class="btn small" id="go3d">' + T('open3d') + '</button></p></div>' : '') +
+        '<p class="small">' + T('sub_note', { p: esc(hi.frames.map((f) => f.provider).filter((v, i, a) => v && a.indexOf(v) === i).join(', ')) }) + (has3d(s) ? ' <button class="btn small" id="go3d">' + T('open3d') + '</button>' : '') + '</p></div>' : '') +
       '<div class="sec"><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '</div>' +
       '<div class="sec"><h3>' + T('s2_h') + ' <span>10 ' + T('m') + '</span></h3><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
       '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div>' +
@@ -724,7 +744,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
         .map((f) => '<dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd>').join('') + '</dl><p class="small">' + esc(T('evidence', { n1: dec(s.ndvi_p1, 2), n2: dec(s.ndvi_p2, 2), p1: dec(s.peak_post, 2) }) + (s.confidence === 'uncertain' ? T('evidence_unc') : '')) + '</p></div>';
     $('sheet').scrollTop = 0;
     $('prevS').onclick = () => stepSite(-1); $('nextS').onclick = () => stepSite(1);
-    if (hi) $('go3d').onclick = () => show3d(true);
+    if (hi && $('go3d')) $('go3d').onclick = () => show3d(true);
     $('sheet').querySelectorAll('.years figure').forEach((f) => { f.style.cursor = 'pointer'; f.onclick = () => { show3d(false); setSeason(+f.dataset.y); }; });
     renderActs(); drawChips(); markYears();
   }
@@ -792,7 +812,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
       const im = new Image(); im.onload = () => {
         if (cur !== s) return; const ctx = cv.getContext('2d'); ctx.drawImage(im, 0, 0, cv.width, cv.height);
         const k = cv.width / (2 * hi.half_m), g = META.grid;
-        outline(ctx, s, (p) => [(p[0] * 10 + g.xmin - hi.cx + hi.half_m) * k, (hi.cy - (p[1] * 10 + g.ymin) + hi.half_m) * k], '#00e5ff', 2, true);
+        if (has3d(s)) outline(ctx, s, (p) => [(p[0] * 10 + g.xmin - hi.cx + hi.half_m) * k, (hi.cy - (p[1] * 10 + g.ymin) + hi.half_m) * k], '#00e5ff', 2, true);   // a frame that lies inside a larger site gets no outline
       }; im.src = 'data/hires/' + s.site_id + '_' + hi[t[1]] + '.jpg';
     });
   }
@@ -829,8 +849,8 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
   /* =============================== 3D site view (the 4D dossier) =============================== */
   let in3d = false, g3 = null, playId = 0;
   function show3d(on) {
-    if (on && !(cur && HIRES[cur.site_id])) return;
-    in3d = on; if (on) tStop();
+    if (on && !has3d(cur)) return;
+    in3d = on; if (on) tStop(); syncView();
     $('scene3d').style.display = on ? 'block' : 'none'; $('map').style.visibility = on ? 'hidden' : '';
     $('vMap').setAttribute('aria-pressed', String(!on)); $('v3d').setAttribute('aria-pressed', String(on));
     $('segImg').style.display = on ? 'none' : ''; $('segBase').style.display = (on || !META.wayback) ? 'none' : ''; $('seg3d').style.display = on ? '' : 'none'; $('seg3o').style.display = on ? '' : 'none';
@@ -1033,6 +1053,7 @@ td.k { white-space: nowrap; font-family: var(--cond); font-weight: 600; font-siz
     $('exportBtn').onclick = exportVisits;
     document.querySelectorAll('#segImg button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
     $('vMap').onclick = () => show3d(false); $('v3d').onclick = () => show3d(true);
+    document.querySelectorAll('#segView button').forEach((b) => { b.onclick = () => goView(b.dataset.v); });
     $('spin3d').onclick = () => spin(!spinning);
     $('play3d').onclick = () => play(!playId);
     $('phase3d').onclick = () => { if (!g3) return; g3.phases = !g3.phases; g3.phase.visible = g3.phases; $('phase3d').setAttribute('aria-pressed', String(g3.phases)); render3d(); };

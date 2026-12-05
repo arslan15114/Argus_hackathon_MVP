@@ -119,12 +119,12 @@ All files are in [`outputs/`](outputs/):
 
 ### Dashboard ([`app/`](app/), static, no server-side code)
 
-- **Map.** Three modes. *Timelapse* (default) plays the same place through ten dated releases of the sub-metre archive, 2022 to 2026. *Compare* puts the last release before the first image against the newest one with a divider. *Seasons* shows each year at its greenest (2022–2026): fields stay green, cleared sites stop.
-- **Sharp everywhere.** The base imagery is the Esri World Imagery archive (sub-metre, online), warped tile by tile onto the UTM grid of the detection. It is for display only: detection uses Sentinel-2, and one click switches the map to the two Sentinel-2 images at 10 m. Without the internet the map falls back to Sentinel-2 by itself and lays the stored sub-metre frame of the selected site on top.
-- **Timeline.** Under the map: the NDVI series of the selected site, the seasonal peaks the rule uses, both image dates and the dated onset. Selecting a year shows that season on the map.
+- **Three views, one switch.** *Timelapse* (default) plays the same place through ten dated releases of the sub-metre archive, 2022 to 2026. *Sentinel-2: before / after* shows the two images the detection used, at 10 m, with a divider. *3D* opens the site dossier.
+- **Sharp everywhere.** The timelapse imagery is the Esri World Imagery archive (sub-metre, online), warped tile by tile onto the UTM grid of the detection. It is for display only: detection uses Sentinel-2. Without the internet the timelapse falls back to the two Sentinel-2 images and lays the stored sub-metre frame of the selected site on top.
+- **Timeline.** Under the map: the NDVI series of the selected site, the seasonal peaks the rule uses, both image dates and the dated onset. 
 - **Queue.** Confirmed sites and the lower-priority tier, each with a five-bar glyph of its yearly peaks, filters, keyboard stepping (`J`/`K`).
 - **Dossier.** A one-sentence verdict, a suggested next step (rule-based), an AI reading of the sub-metre frames (top 60), before/after imagery with capture dates, the score composition and the record.
-- **Site in 3D (the 4D dossier).** For the top 60 sites: every sub-metre capture since 2022 (usually five dates) as the ground of a 3D scene that can be stepped through or played in time, the surroundings dimmed, the site boundary raised as a lit outline, the start-date colours as an optional overlay, and structure footprints raised where they were outlined.
+- **Site in 3D (the 4D dossier).** For the top 60 sites: every sub-metre capture since 2022 (usually five dates) as the ground of a 3D scene that can be stepped through or played in time, the surroundings dimmed, the site boundary raised as a lit outline, and structure footprints raised where they were outlined. Queue rows of these sites carry a one-word tag from the AI reading (buildings, earthworks, road, farmland).
 - **Triage.** *Plan a visit* / *Not construction* with a note, kept in the browser; *Export visit list* writes a CSV for the field team. The exported `status` is always `requires_review`.
 - **Sample check.** All 34 reference points with their evidence sheets and our reading of each.
 - **Benchmarks.** A separate page: the table below, the AI components and the measured run times.
