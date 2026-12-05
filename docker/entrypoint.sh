@@ -90,6 +90,8 @@ case "$cmd" in
     fi
     say "sharp basemap of the whole area on five dates (about 150 MB, a few minutes the first time)"
     if [ "$force" -eq 1 ]; then python src/basemap.py --force; else python src/basemap.py; fi
+    [ -f app/data/base.json ] || fail "the basemap was not downloaded. Check the internet connection and run 'docker compose run --rm frames' again.
+        Until then the map uses online tiles, or the Sentinel-2 images when offline."
     say "done. Reload the dashboard page."
     ;;
 

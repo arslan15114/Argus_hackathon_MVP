@@ -314,6 +314,15 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
 .extra { background: var(--review-bg); color: var(--review); border-left: 4px solid var(--saffron); padding: 9px 12px; font-size: 13.5px; margin-top: 12px; }
 
 .tbar { display: none !important; }
+.sheet-body { display: flex; flex-direction: column; }
+.sheet-body > * { order: 10; } .sheet-body > .who { order: 1; } .sheet-body > .badges { order: 2; } .sheet-body > .verdict { order: 3; }
+.sheet-body > .s-pair { order: 4; } .sheet-body > .s-ai { order: 5; } .sheet-body > .s-next { order: 6; } .sheet-body > .s-why { order: 7; }
+.row { grid-template-columns: 20px 50px minmax(0, 1fr) auto 8px; gap: 8px; padding: 8px 10px 8px 8px; }
+.row .th { width: 52px; height: 40px; display: block; background: var(--well); }
+.row .ar { font-family: var(--cond); font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+.row .tt b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .rk { font-size: 13.5px; }
+.time .cap span { color: var(--ink); font-size: 13.5px; }
 .centre > .stage { grid-row: 1; } .centre > .film { grid-row: 2; } .centre > .time { grid-row: 3; }
 .who { flex-wrap: wrap; row-gap: 2px; } .who h2 { font-size: 24px; white-space: nowrap; } .who .of { white-space: nowrap; font-size: 13px; }
 .acts .btn { font-size: 13.5px; padding: 8px 6px; }
@@ -638,10 +647,10 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     }
     f.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === tIdx)));
   }
-  function filmThumb(cv, rel) {                          // the selected place on that date, cut from the local tiles
-    const o = cur || curPt, ctx = cv.getContext('2d'), AR = cv.width / cv.height;
+  function filmThumb(cv, rel, obj) {                     // a place on that date, cut from the local tiles
+    const ctx = cv.getContext('2d'), AR = cv.width / cv.height, st = obj || cur;
     let cx = W / 2, cy = H / 2, hh = H / 2;
-    if (cur) { const b = cur.bbox; cx = (b[0] + b[2]) / 2; cy = (b[1] + b[3]) / 2; hh = Math.max((b[3] - b[1]) * 0.8, (b[2] - b[0]) * 0.8 / AR, 16) + 8; }
+    if (st) { const b = st.bbox; cx = (b[0] + b[2]) / 2; cy = (b[1] + b[3]) / 2; hh = Math.max((b[3] - b[1]) * 0.8, (b[2] - b[0]) * 0.8 / AR, 16) + 8; }
     else if (curPt) { cx = curPt.px[0]; cy = curPt.px[1]; hh = 30; }
     const hw = hh * AR, z = clamp(Math.ceil(Math.log2(cv.width / (2 * hw))), BASE.minz, BASE.maxz), sc = Math.pow(2, z), k = cv.width / (2 * hw * sc);
     const X0 = (cx - hw) * sc, X1 = (cx + hw) * sc, Y0 = (cy - hh) * sc, Y1 = (cy + hh) * sc;      // Y is counted from the bottom edge
@@ -769,8 +778,18 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
       return '<rect x="' + (i * 8) + '" y="' + (25 - h).toFixed(1) + '" width="6" height="' + h.toFixed(1) + '" fill="' + (v >= 0.45 ? 'var(--field)' : 'var(--soil)') + '"/>';
     }).join('') + '</svg>';
   }
-  const kindOf = (s) => { const b = brief(s.site_id); return b && b.kind && T('kinds')[b.kind] ? '<span class="kd">' + T('kinds')[b.kind] + '</span>' : ''; };   // AI reading of the frames, top 60 only
-  const rowSub = (s) => s.site_id + ', ' + (low(s) ? T(s.tier === 'regrew' ? 'row_regrew' : 'row_bare') : (s.confidence === 'uncertain' ? T('row_before') : T('row_since', { m: fm(s.onset) })));
+  const rowTitle = (s) => { const b = brief(s.site_id), k = b && b.kind && T('kinds')[b.kind]; return k ? k.charAt(0).toUpperCase() + k.slice(1) : T(low(s) ? (s.tier === 'regrew' ? 'row_t_regrew' : 'row_t_bare') : 'row_t_plain'); };
+  const rowSub = (s) => (low(s) ? s.site_id : (s.confidence === 'uncertain' ? T('row_before') : T('row_since', { m: fm(s.onset) })));
+  let thumbIO = null;
+  function rowThumbs() {                                  // drawn only for the rows on screen
+    if (thumbIO) thumbIO.disconnect();
+    const draw = (cv) => { const s = byId[cv.parentNode.dataset.id]; if (!s || cv.dataset.done) return; cv.dataset.done = 1;
+      if (BASE) filmThumb(cv, BASE.steps[BASE.steps.length - 1].rel, s); else if (imgs.p2) drawCrop(cv, imgs.p2, s, false); };
+    const all = document.querySelectorAll('#rows canvas.th');
+    if (!window.IntersectionObserver) { all.forEach(draw); return; }
+    thumbIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { draw(e.target); thumbIO.unobserve(e.target); } }), { root: $('rows'), rootMargin: '200px' });
+    all.forEach((cv) => thumbIO.observe(cv));
+  }
   function renderRows() {
     const r = listed(), n = { open: 0, visit: 0, dismissed: 0 }, all = SITES.concat(SITES2 || []), nLow = (META.tiers.regrew || 0) + (META.tiers.bare_before || 0);
     (tierView === 'low' ? (SITES2 || []) : SITES).forEach((s) => { n[triOf(s.site_id)]++; });
@@ -781,10 +800,11 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     document.querySelectorAll('#triSeg button').forEach((b) => { const t = b.dataset.t; b.textContent = T('tri_' + t) + ' ' + nf(n[t]); b.setAttribute('aria-pressed', String(t === triFilter)); });
     $('exportBtn').disabled = nVisit === 0; $('exportBtn').textContent = nVisit ? T('export_n', { n: nVisit }) : T('export');
     $('rows').innerHTML = r.length ? r.slice(0, rowLimit).map((s) =>
-      '<button class="row" data-id="' + s.site_id + '"' + (cur && cur.site_id === s.site_id ? ' aria-current="true"' : '') + '><span class="rk">' + s.priority_rank + '</span>' + glyph(s.pk) +
-      '<span class="tt"><b>' + area(s.area_m2) + kindOf(s) + '</b><span>' + rowSub(s) + '</span></span><span class="st" data-s="' + triOf(s.site_id) + '"></span></button>').join('') +
+      '<button class="row" data-id="' + s.site_id + '"' + (cur && cur.site_id === s.site_id ? ' aria-current="true"' : '') + '><span class="rk">' + s.priority_rank + '</span><canvas class="th" width="104" height="80"></canvas>' +
+      '<span class="tt"><b>' + rowTitle(s) + '</b><span>' + rowSub(s) + '</span></span><span class="ar">' + area(s.area_m2) + '</span><span class="st" data-s="' + triOf(s.site_id) + '"></span></button>').join('') +
         (r.length > rowLimit ? '<button class="row" id="moreRows" style="display:block;text-align:center;font-weight:600">' + T('more', { n: nf(Math.min(250, r.length - rowLimit)) }) + '</button>' : '')
       : '<p class="small" style="padding:14px">' + T(triFilter === 'visit' ? 'empty_visit' : triFilter === 'dismissed' ? 'empty_dismissed' : 'empty_filter') + '</p>';
+    rowThumbs();
   }
   function select(id, doFly) {
     const s = byId[id]; if (!s) return; cur = s; curPt = null;
@@ -891,16 +911,16 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
       '<span class="step"><button id="prevS" aria-label="' + T('prev') + '"' + (pos <= 0 ? ' disabled' : '') + '>‹</button><button id="nextS" aria-label="' + T('next') + '"' + (pos < 0 || pos >= r.length - 1 ? ' disabled' : '') + '>›</button></span></div>' +
       '<div class="badges"><span class="badge review">' + T('requires_review') + '</span><span class="badge">' + T('c_' + s.confidence) + '</span>' + (br ? '' : '<span class="badge">' + T('ct_' + s.change_type) + '</span>') + '</div>' +
       '<p class="verdict">' + esc(verdict(s)) + '</p>' +
-      '<div class="sec"><h3>' + T('next_h') + '</h3><div class="next"><b>' + ns.head + '</b>' + ns.why + '<details><summary>' + T('checks_sum', { n: ns.checks.length }) + '</summary><ul>' + ns.checks.map((c) => '<li>' + c + '</li>').join('') + '</ul></details></div></div>' +
-      (br ? '<div class="sec"><h3>' + T('ai_h') + ' <span>' + T('ai_tag') + '</span></h3><div class="brief">' + (br.likely ? '<p><b>' + T('ai_likely') + '</b> ' + esc(br.likely) + '</p>' : '') + '<details' + (br.likely ? '' : ' open') + '><summary>' + T('ai_more') + '</summary><p>' + esc(br.seen) + '</p>' + (br.check ? '<p><b>' + T('ai_check') + '</b> ' + esc(br.check) + '</p>' : '') + '</details>' +
+      '<div class="sec s-next"><h3>' + T('next_h') + '</h3><div class="next"><b>' + ns.head + '</b>' + ns.why + '<details><summary>' + T('checks_sum', { n: ns.checks.length }) + '</summary><ul>' + ns.checks.map((c) => '<li>' + c + '</li>').join('') + '</ul></details></div></div>' +
+      (br ? '<div class="sec s-ai"><h3>' + T('ai_h') + ' <span>' + T('ai_tag') + '</span></h3><div class="brief">' + (br.likely ? '<p><b>' + T('ai_likely') + '</b> ' + esc(br.likely) + '</p>' : '') + '<details' + (br.likely ? '' : ' open') + '><summary>' + T('ai_more') + '</summary><p>' + esc(br.seen) + '</p>' + (br.check ? '<p><b>' + T('ai_check') + '</b> ' + esc(br.check) + '</p>' : '') + '</details>' +
         '<p class="by">' + T('ai_by') + '</p></div></div>' : '') +
-      (hi ? '<div class="sec"><h3>' + T('sub_h') + ' <span>' + T('across', { w: 2 * hi.half_m }) + '</span></h3><div class="pair"><figure><canvas id="hA" width="400" height="400"></canvas><figcaption>' + T('captured', { d: fd(hi.frames[hi.a].date) }) + '</figcaption></figure>' +
-        '<figure><canvas id="hB" width="400" height="400"></canvas><figcaption>' + T('captured', { d: fd(hi.frames[hi.b].date) }) + '</figcaption></figure></div>' +
+      (hi ? '<div class="sec s-pair"><h3>' + T('sub_h') + ' <span>' + T('across', { w: 2 * hi.half_m }) + '</span></h3><div class="pair"><figure><canvas id="hA" width="400" height="400"></canvas><figcaption>' + T('was', { d: fd(hi.frames[hi.a].date) }) + '</figcaption></figure>' +
+        '<figure><canvas id="hB" width="400" height="400"></canvas><figcaption>' + T('now', { d: fd(hi.frames[hi.b].date) }) + '</figcaption></figure></div>' +
         '<p class="small">' + T('sub_note', { p: esc(hi.frames.map((f) => f.provider).filter((v, i, a) => v && a.indexOf(v) === i).join(', ')) }) + (has3d(s) ? ' <button class="btn small" id="go3d">' + T('open3d') + '</button>' : '') + '</p></div>' : '') +
       '<div class="sec" hidden><h3>' + T('years_h') + ' <span>' + T('peak_ndvi') + '</span></h3>' + yearsFig(s.pk) + '</div>' +
       '<details class="more"><summary>' + T('s2_h') + '</summary><div class="sec"><div class="pair"><figure><canvas id="c1" width="300" height="300"></canvas><figcaption>' + fd(META.p1) + ', NDVI ' + dec(s.ndvi_p1, 2) + '</figcaption></figure>' +
       '<figure><canvas id="c2" width="300" height="300"></canvas><figcaption>' + fd(META.p2) + ', NDVI ' + dec(s.ndvi_p2, 2) + '</figcaption></figure></div></div></details>' +
-      '<div class="sec"><h3>' + T('why_h', { r: s.priority_rank }) + ' <span>' + T('score_of', { s: dec(tot, 2) }) + '</span></h3><div class="stack" role="img">' + sc.map((v, i) => '<i style="width:' + (v * 100).toFixed(1) + '%;background:' + PCOL[i] + '"></i>').join('') + '</div>' +
+      '<div class="sec s-why"><h3>' + T('why_h', { r: s.priority_rank }) + ' <span>' + T('score_of', { s: dec(tot, 2) }) + '</span></h3><div class="stack" role="img">' + sc.map((v, i) => '<i style="width:' + (v * 100).toFixed(1) + '%;background:' + PCOL[i] + '"></i>').join('') + '</div>' +
       '<div class="stack-key">' + sc.map((v, i) => '<span><i style="background:' + PCOL[i] + '"></i>' + parts[i] + '<b>' + dec(v, 2) + '</b></span>').join('') + '</div>' +
       '<p class="small">' + esc(reason(s)) + '</p></div>' +
       '<details class="more"><summary>' + T('record_h') + '</summary><div class="sec"><dl class="facts">' +
@@ -995,8 +1015,9 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
       g += '<g class="yr" data-y="' + y + '" tabindex="0" role="button" aria-label="' + T('yr_aria', { y: y }) + '"><rect x="' + a + '" y="' + PT + '" width="' + (b - a) + '" height="' + (h - PT) + '" fill="' + (on ? css('--well') : 'transparent') + '"/>' +
         '<line x1="' + a + '" x2="' + a + '" y1="' + PT + '" y2="' + (h - PB) + '" stroke="' + rule + '"/><text x="' + ((a + b) / 2) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="13" font-weight="' + (on ? 700 : 400) + '" fill="' + (on ? ink : ink2) + '">' + y + '</text></g>';
     });
-    [0, 0.3, 0.6, 0.9].forEach((n) => { g += '<line x1="' + PL + '" x2="' + (w - PR) + '" y1="' + Y(n) + '" y2="' + Y(n) + '" stroke="' + rule + '" stroke-dasharray="2 4"/><text x="' + (PL - 6) + '" y="' + (Y(n) + 4) + '" text-anchor="end" font-size="12" fill="' + ink2 + '">' + dec(n, 1) + '</text>'; });
-    if (pk) YEARS.forEach((y, i) => { const a = X(day(y + '-03-01')), b = X(day(y + '-10-31')), yy = Y(clamp(pk[i], -0.05, 0.95)); g += '<line x1="' + a + '" x2="' + b + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (pk[i] >= 0.45 ? field : soil) + '" stroke-width="4" stroke-linecap="round" opacity="0.85"/>'; });
+    [0, 0.3, 0.6, 0.9].forEach((n) => { g += '<line x1="' + PL + '" x2="' + (w - PR) + '" y1="' + Y(n) + '" y2="' + Y(n) + '" stroke="' + rule + '" stroke-dasharray="2 4"/>'; });
+    g += '<text x="' + (PL + 4) + '" y="' + (Y(0.9) + 13) + '" font-size="12" fill="' + field + '">' + T('ax_green') + '</text><text x="' + (PL + 4) + '" y="' + (Y(0) - 5) + '" font-size="12" fill="' + ink2 + '">' + T('ax_bare') + '</text>';
+    if (false) YEARS.forEach((y, i) => { const a = X(day(y + '-03-01')), b = X(day(y + '-10-31')), yy = Y(clamp(pk[i], -0.05, 0.95)); g += '<line x1="' + a + '" x2="' + b + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (pk[i] >= 0.45 ? field : soil) + '" stroke-width="4" stroke-linecap="round" opacity="0.85"/>'; });
     let path = '', dots = '';
     for (let i = 0; i < D.length; i++) { if (vals[i] == null) continue; const x = X(day(D[i])).toFixed(1), y = Y(clamp(vals[i] / 100, -0.05, 0.95)).toFixed(1); path += (path ? 'L' : 'M') + x + ' ' + y; dots += '<circle cx="' + x + '" cy="' + y + '" r="2.1"/>'; }
     const mA = path.match(/^M([\d.]+)/), mB = path.match(/L([\d.]+) [\d.-]+$/);
@@ -1009,7 +1030,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
       if (in3d && HIRES[cur.site_id] && g3) HIRES[cur.site_id].frames.forEach((f, i) => { const fx = X(day(f.date)); g += '<path d="M' + (fx - 5) + ' ' + (PT - 6) + ' L' + (fx + 5) + ' ' + (PT - 6) + ' L' + fx + ' ' + (PT + 2) + ' Z" fill="' + (i === g3.fi ? '#00b8d4' : ink2) + '"/>'; });
     }
     $('timeSvg').setAttribute('viewBox', '0 0 ' + w + ' ' + h); $('timeSvg').innerHTML = g;
-    $('timeCap').innerHTML = o ? '<span><b>' + (cur ? cur.site_id : curPt.point_id) + '</b>: ' + (cur && low(cur) ? T('time_cap2') : T('time_cap', { n: vals.filter((v) => v != null).length })) + '</span>' + (cur && !low(cur) ? '<span style="color:#d2452f;font-weight:600">' + T('time_gone', { m: fm(cur.onset) }) + '</span>' : '') : '';
+    $('timeCap').innerHTML = o ? '<span><b>' + (cur ? cur.site_id : curPt.point_id) + '</b>: ' + (cur && low(cur) ? T('time_cap2') : (cur ? T(cur.confidence === 'uncertain' ? 'time_story_unc' : 'time_story', { m: fm(cur.onset) }) : T('time_cap', { n: vals.filter((v) => v != null).length }))) + '</span>' : '';
     $('timeSvg').querySelectorAll('.yr').forEach((el) => { const go = () => { show3d(false); setSeason(+el.dataset.y); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   }
 
