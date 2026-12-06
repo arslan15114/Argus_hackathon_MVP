@@ -9,6 +9,8 @@
 
 Every alert has `status = requires_review`. Imagery shows physical change only; nothing here says whether work is approved.
 
+**Demo video (2:56):** [https://youtu.be/E6kG3l6IMU0](https://youtu.be/E6kG3l6IMU0)
+
 ## Team and roles
 
 | Member | Role | In this project |
@@ -356,7 +358,7 @@ No personal data, no owner information, no approval records.
 | [`tools/`](tools/) | Scripts that record and assemble the demo video |
 | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`constraints.txt`](constraints.txt) | One image for the dashboard and the pipeline, with pinned library versions |
 
-The demo video itself is not in the repository: by the hackathon rules it is played from the team leader's laptop.
+The demo video file is not in the repository: by the hackathon rules it is played from the team leader's laptop. An online copy is at [https://youtu.be/E6kG3l6IMU0](https://youtu.be/E6kG3l6IMU0).
 
 ## Documents for the team
 
