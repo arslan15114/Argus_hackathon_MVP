@@ -1,0 +1,11 @@
+threshold,value,baseline,area_ha,change_pct,overlap_iou
+sam_min_deg,5.0,6.0,1367.3,9.4,0.914
+sam_min_deg,7.0,6.0,1130.5,-9.5,0.905
+ndvi_p2_max,0.25,0.3,1201.8,-3.8,0.962
+ndvi_p2_max,0.35,0.3,1276.0,2.1,0.979
+peak_pre_min,0.4,0.45,1295.5,3.7,0.965
+peak_pre_min,0.5,0.45,1194.9,-4.4,0.956
+peak_post_max,0.3,0.35,1109.2,-11.2,0.888
+peak_post_max,0.4,0.35,1370.8,9.7,0.912
+peak_drop_min,0.2,0.25,1274.4,2.0,0.981
+peak_drop_min,0.3,0.25,1207.0,-3.4,0.966
