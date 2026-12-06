@@ -1,7 +1,8 @@
-# Argus · Construction Change Review Queue
+# Argus: Construction Change Review Queue
 
-**Team:** Argus · **Challenge 2:** Illegal Construction Monitoring (monitoring potentially unpermitted construction)
-**UZSpace Hackathon 2026**, Tashkent, 5–6 December 2026
+**Team:** Argus. **Challenge 2** of the UZSpace Hackathon 2026 (Tashkent, 5–6 December 2026), official title "Illegal Construction Monitoring: Monitoring Potentially Unpermitted Construction". The product itself only reports physical change that requires review.
+
+![The Argus review queue: ranked sites, the map with the two task images, and the site card](docs/screenshot.jpg)
 
 > Argus helps municipal construction and cadastral inspectors decide which sites to visit first, using a two-date
 > Sentinel-2 change rule confirmed by a 149-scene Sentinel-2 time series, checked on 26 held-out reference points.
@@ -107,7 +108,7 @@ cd Argus_hackathon_MVP/app && python3 -m http.server 8000
 ```
 
 Open `http://localhost:8000`.
-The sub-metre frames and the 3D site view need one more step, see "Reproduce" (they are not redistributed here).
+The sharp basemap and the 3D dossier need the imagery, which is not redistributed here: `python3 src/basemap.py` and `python3 src/site_assets.py 60 --no-series` download it (see "Reproduce").
 
 Check any location live (after the "Reproduce" steps 1–5):
 
@@ -131,24 +132,31 @@ All files are in [`outputs/`](outputs/):
 | `ai_site_readings.json` | AI readings of the 60 highest-priority sites (see "AI disclosure") |
 | `run_info.json` | Funnel counts and the parameters of this run |
 | `benchmark.csv` | Classical two-date baselines against the Argus steps on identical terms (see "Benchmarks") |
+| `boundary_stability.csv` | How the confirmed area changes when each threshold is moved (see "How exact the outlines are") |
 
 ### Dashboard ([`app/`](app/), static, no server-side code)
 
-- **Queue.** The working screen: the ranked list, the map and the site card.
-- **Timelapse** (default map view). The same place on five dates, 2022 to 2026, as a film strip under the map; one click or *Play* changes the date. The imagery is a sharp basemap of the whole area (Esri World Imagery archive, 2.5 m per pixel) that `src/basemap.py` stores locally once, so the map needs no internet and nothing has to load when the date changes. It is for display only: detection uses Sentinel-2. If the local basemap is missing the map uses online tiles, and offline it falls back to the two Sentinel-2 images.
-- **Sentinel-2: 2023 | 2025.** The two images of the task, 17 August 2023 and 16 August 2025, at 10 m, with a divider and the acquisition dates on the map.
-- **Greenness.** The seasonal greenness peak of summer 2023 against summer 2026, from Sentinel-2, with a divider: what the second step of the method tests.
-- **3D dossier.** Its own tab, marked as an extra visualisation, with a card that says which layer is a fact and which is an estimate.
-- **Who it serves.** Four views drawn from the same queue, with nothing added to detection: the ranked sites for inspectors; green land cleared for good in the order it happened, for land protection; hectares cleared per square kilometre since January 2024, for utilities and planners; and everything cleared within two kilometres of a point, for banks and developers. Plus the plan for the next three months.
-- **How it works.** The four steps, how a site outline appears (no neural network draws it), the models used, parameters and limits.
-- **Timeline.** Under the map: the NDVI series of the selected site, the seasonal peaks the rule uses, both image dates and the dated onset. 
-- **Queue.** Confirmed sites and the lower-priority tier, each with a five-bar glyph of its yearly peaks, filters, keyboard stepping (`J`/`K`).
-- **Site card.** A one-sentence verdict, a suggested next step (rule-based), an AI reading of the sub-metre frames (top 60), before/after imagery with capture dates, the score composition and the record.
-- **What the 3D shows.** For 59 of the top 60 sites: every sub-metre capture since 2022 (usually five dates) as the ground of a 3D scene that can be stepped through or played in time, the surroundings dimmed, the site boundary raised as a lit outline, and structure footprints raised where they were outlined. Queue rows of these sites carry a one-word tag from the AI reading (buildings, earthworks, road, farmland).
-- **Triage.** *Plan a visit* / *Not construction* with a note, kept in the browser; *Export visit list* writes a CSV for the field team. The exported `status` is always `requires_review`.
-- **Sample check.** All 34 reference points with their evidence sheets and our reading of each.
-- **Benchmarks.** A separate page: the table below, the AI components and the measured run times.
-- **Three languages.** English, Russian and Uzbek. The Uzbek text was machine-translated and should be checked by a native speaker.
+Five tabs, three languages (English, Russian, Uzbek). Leaflet, three.js and the fonts ship with the app, so it runs offline.
+
+| Tab | What it shows |
+|---|---|
+| **Review queue** | The working screen. Left: the ranked sites, each with a thumbnail, what is there, since when the ground is bare and its area; the confirmed tier and the lower-priority tier; filters; keyboard stepping (`J`/`K`). Centre: the map and, under it, the greenness of the selected site on every date with the dated start. Right: the site card. |
+| **3D dossier** | An extra view for 59 of the top 60 sites: every sub-metre capture since 2022 as the ground of a 3D scene that can be played in time, the site boundary raised as a lit outline, and structure footprints raised where they were outlined. A card says which layer is a fact and which is an estimate. |
+| **Benchmarks** | The comparison with classical two-date methods (see below), the AI components, measured run times, and a button that opens the 34 reference points on the map with their evidence sheets and our reading of each. |
+| **Who it serves** | Four views drawn from the same queue, with nothing added to detection: the ranked sites for inspectors; green land cleared for good in the order it happened, for land protection; hectares cleared per square kilometre since January 2024, for utilities and planners; everything cleared within two kilometres of a point, for banks and developers. Plus the plan for the next three months. |
+| **How it works** | The four steps, how a site outline appears (no neural network draws it), the models used, parameters, limits and the output files. |
+
+The map of the review queue has three views:
+
+| View | What it shows |
+|---|---|
+| **Timelapse** (default) | The same place on five dates, 2022 to 2026, as a film strip under the map. The imagery is a sharp basemap of the whole area (Esri World Imagery archive, 2.5 m per pixel) that `src/basemap.py` stores locally once. The dates are archive release dates; capture dates are in the site card. Display only: detection uses Sentinel-2. If the local basemap is missing the map uses online tiles, and offline it falls back to Sentinel-2. |
+| **Sentinel-2: 2023 \| 2025** | The two images of the task, 17 August 2023 and 16 August 2025, at 10 m, with a divider and the acquisition dates on the map. |
+| **Greenness** | The seasonal greenness peak of summer 2023 against summer 2026, with a divider: what the second step of the method tests. |
+
+The site card gives a one-sentence verdict, before and after sub-metre photos with capture dates, an AI reading of them (top 60 sites, labelled), a rule-based next step, the composition of the priority score with its written reason, the two Sentinel-2 images and the record. *Plan a visit* and *Not construction* are kept in the browser; *Export visit list* writes a CSV for the field team. The exported `status` is always `requires_review`.
+
+The Uzbek text was machine-translated and should be checked by a native speaker.
 
 ## Benchmarks
 
@@ -262,15 +270,27 @@ Full per-point notes are in [`docs/audit_notes.json`](docs/audit_notes.json) and
 `expert_verified = False`, so the table measures agreement with image-based labels, not field truth. 26 points describe the checked sample only;
 they are not an area-wide accuracy estimate.
 
+## How exact the outlines are
+
+An outline is the outer edge of the 10 m pixels that passed both rules, so it is exact to about one pixel and steps in
+10 m squares. The dashboard smooths it for display over sharp imagery; the exported files keep the exact pixels.
+`python3 src/explain_boundary.py` measures two things on this run:
+
+- **Stability.** Moving any single threshold by a clear step (for example the spectral angle from 6° to 5° or 7°) changes the confirmed area by at most 11%, and the overlap with the published sites stays at 0.89 or more ([`outputs/boundary_stability.csv`](outputs/boundary_stability.csv)).
+- **Edge pixels.** 837 of the 1,067 confirmed sites are smaller than 0.5 ha, and in them a median of 89% of the pixels lie on the edge; for sites over 10 ha it is 27%. For small sites the location is reliable and the shape and area are approximate.
+
+There are no reference polygons, so no boundary accuracy is claimed. [`docs/boundary_steps.png`](docs/boundary_steps.png) shows how the outline of one site appears, step by step.
+
 ## Limits of this version
 
 - **Confirmation only works on land that carried vegetation.** New buildings on land that was already bare or paved in 2023, and road resurfacing, end up in tier 2 and are not confirmed (VAL-02, VAL-03, DEV-02). Sentinel-1 double-bounce is the planned co-sensor for this class; it is not in this version.
 - **Tier 2 is large.** 8,072 sites that are mostly farmland stay in the queue by design, below every confirmed site.
 - **Onset is the loss of vegetation**, i.e. site clearing, not the first concrete. Sampling is one scene per ten days where clouds allow.
 - **Confirmation uses the 2026 season**, after Period 2. In live use the newest alerts would stay `medium` until one season has passed.
-- **One site per connected zone.** By the challenge grouping rule the New Tashkent core is a single 465 ha site. The start-date colours in the dashboard show its phases.
+- **One site per connected zone.** By the challenge grouping rule the New Tashkent core is a single 465 ha site. Its card advises a desk review first and visits by phase.
 - **The 3D scene is an illustration.** Ground and roofs are real sub-metre pixels; footprints come from Segment Anything; building height is an AI estimate of storeys, not a measurement.
 - **No approval data.** No real or synthetic approval records are used anywhere.
+- **The sharp basemap is dated by archive release**, not by capture. Capture dates are read from tile metadata only for the frames in the site card and the 3D dossier.
 
 ## Reproduce
 
@@ -295,6 +315,9 @@ python3 src/detect.py            # candidate sites, tiers, queue, metrics, sampl
 python3 src/audit_points.py      # evidence sheets for the 34 reference points -> docs/audit/
 python3 src/site_assets.py 60    # series for tier-1 sites, sub-metre frames for the top 60 -> app/data/
 python3 src/export_app.py        # dashboard data -> app/data/
+python3 src/basemap.py           # sharp basemap of the whole area on five dates -> app/data/base/ (display only)
+python3 src/benchmark.py         # classical baselines against the Argus steps -> outputs/benchmark.csv
+python3 src/explain_boundary.py  # outline stability and the step-by-step figure -> outputs/, docs/
 cd app && python3 -m http.server 8000
 ```
 
@@ -308,7 +331,7 @@ cd app && python3 -m http.server 8000
 | Copernicus Sentinel-2B L2A, data pack | 2023-08-17 and 2025-08-16, 10 m, 6 bands, tile 42TWL, EPSG:32642; processed via Microsoft Planetary Computer | Copernicus open data policy | Two-date rule |
 | Copernicus Sentinel-2 L2A, Earth Search STAC (Element 84), COGs on AWS Open Data | 149 scenes, Jan 2022 – Nov 2026, 10 m red and NIR, SCL at 20 m, same grid | Copernicus open data policy | Confirmation, onset dating |
 | OpenStreetMap roads (data pack) | undated | ODbL, © OpenStreetMap contributors | Road-distance term only; OSM buildings are not used |
-| Esri World Imagery (Wayback), Maxar and Vantor captures | 0.3–0.5 m, capture dates read from tile metadata | Esri terms of use; not redistributed in this repository | Auditing reference points and the top 60 sites |
+| Esri World Imagery (Wayback), Maxar and Vantor captures | 0.3–0.5 m, capture dates read from tile metadata | Esri terms of use; not redistributed in this repository | Auditing reference points and the top 60 sites; the display basemap and the 3D dossier. Downloaded to the user's disk by the `frames` job, never used for detection |
 
 Contains modified Copernicus Sentinel data 2022–2026. The pack scene of 2023-08-17 and our copy of it agree to a median NDVI difference of 0.001.
 No personal data, no owner information, no approval records.
@@ -317,14 +340,28 @@ No personal data, no owner information, no approval records.
 
 - **Detection, dating, tiers and ranking use no machine-learned model.** They are the transparent rules above and can be reproduced with the commands in "Reproduce".
 - **AI readings of the top 60 sites.** A vision-language model (Claude) was shown the before/after sub-metre frames of each of the 60 highest-priority sites and wrote what is visible, the likely activity and what to check on site. Result: 47 described as construction-related (15 buildings, 23 earthworks, 7 roads, 1 paving, 1 quarry), 11 as farmland cleared with no construction visible, 2 as unclear; see `outputs/ai_site_readings.json`. These readings are shown in the dossier with a label, do not change rank or status, and have not been checked by an expert.
-- **Suggested next step** in the dossier is rule-based (onset recency, size, tier), not generated.
+- **Suggested next step** in the site card is rule-based (onset recency, size, tier), not generated.
 - **3D structures.** `src/buildings_sam.py` outlines roof-like shapes on the newest sub-metre frame with Segment Anything (Meta, ViT-H). Height is not measured: the same vision-language model estimated the typical number of storeys per site from the imagery, and the scene draws 3.2 m per storey.
 - **Demo video.** The screen recording is the real dashboard running in Docker, driven scene by scene by `tools/record_demo.js`; nothing is mocked. The English voiceover is synthesised with ElevenLabs from the script in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
-- **Code and documentation.** The code, the visual readings of the evidence sheets, the translations and this README were written with an AI coding assistant (Claude) under the team's direction. The team chose the direction (site history instead of two images, the dossier, the 3D view), reviewed the results and is responsible for them.
+- **Code and documentation.** The code, the visual readings of the evidence sheets, the translations and this README were written with an AI coding assistant (Claude) under the team's direction. The team chose the direction (site history instead of two images, two tiers, the site card, the 3D dossier), reviewed the results and is responsible for them.
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| [`src/`](src/) | The method: series download, cube, features, detection, dating, exports, benchmark, point inspection |
+| [`outputs/`](outputs/) | The required result files and the extra ones listed above |
+| [`app/`](app/) | The dashboard and its data |
+| [`docs/`](docs/) | Evidence sheets for the reference points, the briefing for the Q&A, the demo script |
+| [`tools/`](tools/) | Scripts that record and assemble the demo video |
+| [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`constraints.txt`](constraints.txt) | One image for the dashboard and the pipeline, with pinned library versions |
+
+The demo video itself is not in the repository: by the hackathon rules it is played from the team leader's laptop.
 
 ## Documents for the team
 
 - [`docs/QA_PREP_EN.md`](docs/QA_PREP_EN.md) and [`docs/QA_PREP_RU.md`](docs/QA_PREP_RU.md) (also as PDF): the full briefing for the jury Q&A: project, algorithm step by step, outlines, 3D, models, benchmarks, and a bank of 54 questions with ready English answers.
+- [`docs/BOUNDARIES_AND_3D_RU.md`](docs/BOUNDARIES_AND_3D_RU.md) (also as PDF): how the outlines and the 3D scene are built, with the measurements above.
 - [`docs/HOW_IT_WORKS_RU.md`](docs/HOW_IT_WORKS_RU.md): how outlines, the 3D dossier, the models and the benchmarks work, in plain Russian.
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md): the demo video script, scene by scene, and how to re-make the video.
 - [`docs/DEFENSE_QA_EN.md`](docs/DEFENSE_QA_EN.md): short answers to the questions the jury is likely to ask.
