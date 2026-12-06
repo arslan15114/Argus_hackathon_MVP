@@ -136,7 +136,8 @@ All files are in [`outputs/`](outputs/):
 
 - **Queue.** The working screen: the ranked list, the map and the site card.
 - **Timelapse** (default map view). The same place on five dates, 2022 to 2026, as a film strip under the map; one click or *Play* changes the date. The imagery is a sharp basemap of the whole area (Esri World Imagery archive, 2.5 m per pixel) that `src/basemap.py` stores locally once, so the map needs no internet and nothing has to load when the date changes. It is for display only: detection uses Sentinel-2. If the local basemap is missing the map uses online tiles, and offline it falls back to the two Sentinel-2 images.
-- **Greenness: before / after.** The seasonal greenness peak of summer 2023 against summer 2026, from Sentinel-2, with a divider: what the second step of the method tests. The two images of the task are in the site card.
+- **Sentinel-2: 2023 | 2025.** The two images of the task, 17 August 2023 and 16 August 2025, at 10 m, with a divider and the acquisition dates on the map.
+- **Greenness.** The seasonal greenness peak of summer 2023 against summer 2026, from Sentinel-2, with a divider: what the second step of the method tests.
 - **3D dossier.** Its own tab, marked as an extra visualisation, with a card that says which layer is a fact and which is an estimate.
 - **Who it serves.** Four views drawn from the same queue, with nothing added to detection: the ranked sites for inspectors; green land cleared for good in the order it happened, for land protection; hectares cleared per square kilometre since January 2024, for utilities and planners; and everything cleared within two kilometres of a point, for banks and developers. Plus the plan for the next three months.
 - **How it works.** The four steps, how a site outline appears (no neural network draws it), the models used, parameters and limits.

@@ -431,7 +431,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
       <div id="scene3d"><canvas id="gl"></canvas><div id="tags"></div><div class="note3d" id="note3d"></div></div>
       <div class="swipe" id="swipe"><span class="a" id="swA"></span><span class="b" id="swB"></span><div class="grip" id="grip" role="slider" aria-label="Divider between the two images" tabindex="0"></div></div>
       <div class="ui tl">
-        <div class="seg" role="group" aria-label="View" id="segView"><button data-v="time" aria-pressed="true"></button><button data-v="s2" aria-pressed="false"></button></div>
+        <div class="seg" role="group" aria-label="View" id="segView"><button data-v="time" aria-pressed="true"></button><button data-v="s2" aria-pressed="false"></button><button data-v="green" aria-pressed="false"></button></div>
         <div style="display:none">
         <div class="seg" role="group" aria-label="View"><button id="vMap" aria-pressed="true"></button><button id="v3d" aria-pressed="false"></button></div>
         <div class="seg" role="group" aria-label="Imagery" id="segImg"><button data-m="time" aria-pressed="true" id="mTime"></button><button data-m="swipe" aria-pressed="false" id="mCompare"></button><button data-m="season" aria-pressed="false" id="mSeasons"></button></div>
@@ -633,7 +633,8 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
   });
   function hiStat(ok) { if (ok) hiOk++; else if (++hiErr >= 8 && !hiOk && base === 'hi') { hiDown = true; setBase('s2'); } }
   function swipeLabels() {
-    $('swA').textContent = T('summer', { y: 2023 }); $('swB').textContent = T('summer', { y: 2026 });
+    const gr = swipeKind === 'green';
+    $('swA').textContent = gr ? T('summer', { y: 2023 }) : 'Sentinel-2, ' + fd(META.p1); $('swB').textContent = gr ? T('summer', { y: 2026 }) : 'Sentinel-2, ' + fd(META.p2);
     $('gTitle').textContent = T('g_title'); $('gBare').textContent = T('ax_bare'); $('gGreen').textContent = T('ax_green');
   }
   const smoothLL = (s) => smoothPoly(s).map((pg) => pg.map((ring) => ring.map((p) => [p[1], p[0]])));
@@ -715,20 +716,21 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     map.getPane('p1').style.display = m === 'swipe' ? '' : 'none';
     if (m === 'season') { lay.sea.setUrl('data/season_' + season + '.jpg'); lay.sea.addTo(map); map.removeLayer(lay.onset); }
     else { map.removeLayer(lay.sea); if ($('lOnset').checked) lay.onset.addTo(map); }
-    applyBase(); [lay.g1, lay.g2].forEach((l) => { if (m === 'swipe') l.addTo(map); else map.removeLayer(l); });
+    applyBase(); [lay.g1, lay.g2].forEach((l) => { if (m === 'swipe' && swipeKind === 'green') l.addTo(map); else map.removeLayer(l); });
     outlineStyle(); swipeLabels(); clip(); drawKey(); drawTime(); drawInset(); syncView(); syncFilm();
   }
   function setSeason(y) { }                                 // the Seasons map mode is retired: the yearly strip and the timeline carry it
+  let swipeKind = 's2';                                     // what the divider compares: the two task images, or greenness
   function goView(v) {
     if (v === '3d') { show3d(true); return; }
     show3d(false);
-    if (v === 's2') { mode = 'swipe'; setBase('s2'); setMode('swipe'); }
+    if (v === 's2' || v === 'green') { swipeKind = v; mode = 'swipe'; setBase('s2'); setMode('swipe'); }
     else { mode = 'time'; if ((BASE || META.wayback) && base !== 'hi') { hiDown = false; hiOk = hiErr = 0; setBase('hi'); } setMode('time'); }
   }
   const has3d = (s) => { const hi = s && HIRES[s.site_id]; return !!hi && Math.max(s.bbox[2] - s.bbox[0], s.bbox[3] - s.bbox[1]) * 10 <= 2 * hi.half_m; };
   function syncView() {
-    const on = in3d ? '3d' : (mode === 'swipe' ? 's2' : 'time');
-    $('uiG').style.display = (mode === 'swipe' && !in3d) ? '' : 'none';
+    const on = in3d ? '3d' : (mode === 'swipe' ? swipeKind : 'time');
+    $('uiG').style.display = (mode === 'swipe' && swipeKind === 'green' && !in3d) ? '' : 'none';
     document.querySelectorAll('#segView button').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.v === on));
       if (b.dataset.v === '3d') { b.disabled = !has3d(cur); b.title = b.disabled ? T(cur && HIRES[cur.site_id] ? 'd3_toobig' : 'd3_disabled') : ''; }

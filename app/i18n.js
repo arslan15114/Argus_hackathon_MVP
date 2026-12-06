@@ -1,6 +1,7 @@
 /* Argus interface strings: English, Russian, Uzbek (Latin). {name} marks a value filled in by the page. */
 window.ARGUS_I18N = {
   en: {
+    view_green: "Greenness",
     nav_uses: "Who it serves",
     u_h1: "One queue, four users",
     u_lead: "Everything on this page is drawn from the same review queue. Nothing is added to the detection.",
@@ -44,7 +45,7 @@ window.ARGUS_I18N = {
     d3_back: "Back to the review queue",
     d3_toobig: 'The site is larger than the stored frame: use the timelapse.',
     view_time: "Timelapse",
-    view_s2: "Greenness: before / after",
+    view_s2: "Sentinel-2: 2023 | 2025",
     view_3d: "3D",
     kinds: {"buildings": "buildings", "earthworks": "earthworks", "road": "road", "paved": "paving", "quarry": "quarry", "agriculture": "farmland", "unclear": "unclear"},
     bn_h1: "Benchmarks: Argus against classical two-date methods",
@@ -81,7 +82,7 @@ window.ARGUS_I18N = {
     checks_sum: 'What to check on site ({n})',
     src_esri: 'Esri archive',
     attr_s2: 'Copernicus Sentinel-2',
-    attr_esri: 'Imagery: Esri, Maxar, Vantor',
+    attr_esri: "Sharp photos: Esri archive by release date; capture dates are in the site card",
     m_time: 'Timelapse',
     _name: 'EN', _locale: 'en-US',
     mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -185,6 +186,7 @@ window.ARGUS_I18N = {
   },
 
   ru: {
+    view_green: "Зелень",
     nav_uses: "Кому это нужно",
     u_h1: "Одна очередь, четыре пользователя",
     u_lead: "Всё на этой странице построено из той же очереди на проверку. В обнаружение ничего не добавлено.",
@@ -228,7 +230,7 @@ window.ARGUS_I18N = {
     d3_back: "Назад к очереди",
     d3_toobig: 'Участок больше сохранённого кадра: смотрите таймлапс.',
     view_time: "Таймлапс",
-    view_s2: "Зелень: до и после",
+    view_s2: "Sentinel-2: 2023 | 2025",
     view_3d: "3D",
     kinds: {"buildings": "здания", "earthworks": "земляные работы", "road": "дорога", "paved": "покрытие", "quarry": "карьер", "agriculture": "пашня", "unclear": "неясно"},
     bn_h1: "Бенчмарки: Argus против классических двухдатных методов",
@@ -265,7 +267,7 @@ window.ARGUS_I18N = {
     checks_sum: 'Что проверить на месте ({n})',
     src_esri: 'архив Esri',
     attr_s2: 'Copernicus Sentinel-2',
-    attr_esri: 'Снимки: Esri, Maxar, Vantor',
+    attr_esri: "Резкие снимки: архив Esri по дате выпуска; даты съёмки указаны в карточке",
     m_time: 'Таймлапс',
     _name: 'RU', _locale: 'ru-RU',
     mon: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
@@ -369,6 +371,7 @@ window.ARGUS_I18N = {
   },
 
   uz: {
+    view_green: "Yashillik",
     nav_uses: "Kimga kerak",
     u_h1: "Bitta navbat, to‘rt foydalanuvchi",
     u_lead: "Bu sahifadagi hamma narsa o‘sha tekshiruv navbatidan olingan. Aniqlashga hech narsa qo‘shilmagan.",
@@ -412,7 +415,7 @@ window.ARGUS_I18N = {
     d3_back: "Navbatga qaytish",
     d3_toobig: 'Uchastka saqlangan kadrdan katta: taymlapsdan foydalaning.',
     view_time: "Taymlaps",
-    view_s2: "Yashillik: oldin / keyin",
+    view_s2: "Sentinel-2: 2023 | 2025",
     view_3d: "3D",
     kinds: {"buildings": "binolar", "earthworks": "yer ishlari", "road": "yo‘l", "paved": "qoplama", "quarry": "karyer", "agriculture": "dala", "unclear": "noaniq"},
     bn_h1: "Benchmarklar: Argus va klassik ikki sanali usullar",
@@ -449,7 +452,7 @@ window.ARGUS_I18N = {
     checks_sum: 'Joyida nimani tekshirish kerak ({n})',
     src_esri: 'Esri arxivi',
     attr_s2: 'Copernicus Sentinel-2',
-    attr_esri: 'Suratlar: Esri, Maxar, Vantor',
+    attr_esri: "Aniq suratlar: Esri arxivi, nashr sanasi bo‘yicha; suratga olish sanalari kartochkada",
     m_time: 'Taymlaps',
     _name: 'UZ', _locale: 'ru-RU',
     mon: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'],
