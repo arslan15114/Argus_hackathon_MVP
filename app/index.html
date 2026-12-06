@@ -347,6 +347,25 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
 .film .frames button[aria-pressed="true"] span { background: var(--saffron); color: var(--lapis); font-weight: 600; }
 .film.plain .frames canvas { display: none; } .film.plain { padding-top: 0; }
 
+.uses { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 0; height: calc(100vh - 52px); margin: -34px -24px -70px; max-width: none; }
+.page-in:has(.uses) { max-width: none; padding: 0; } .page-in:has(.uses) .uses { margin: 0; }
+.u-left { padding: 26px 26px 20px; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--rule); }
+.u-left h1 { font-size: 30px; max-width: none; } .u-left .lead { font-size: 15px; margin-top: 10px; } .u-left h2 { font-size: 18px; margin: 22px 0 8px; }
+.u-list { margin-top: 16px; display: grid; gap: 8px; }
+.u-list button { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; text-align: left; background: var(--paper); border: 0; border-left: 4px solid var(--rule); padding: 10px 12px; }
+.u-list button i { grid-row: 1 / 4; width: 34px; height: 34px; display: grid; place-items: center; background: var(--lapis); color: #fff; font-style: normal; font-family: var(--cond); font-weight: 600; font-size: 16px; }
+.u-list button b { font-family: var(--cond); font-weight: 600; font-size: 15.5px; } .u-list button span { font-size: 13.5px; color: var(--ink2); }
+.u-list button em { font-style: normal; font-size: 12.5px; color: var(--glaze); font-weight: 600; margin-top: 2px; }
+.u-list button[aria-pressed="true"] { background: var(--lapis); color: #fff; border-left-color: var(--saffron); }
+.u-list button[aria-pressed="true"] i { background: var(--saffron); color: var(--lapis); } .u-list button[aria-pressed="true"] span { color: #c5cdea; } .u-list button[aria-pressed="true"] em { color: #7fe9f0; }
+.u-road { display: grid; gap: 0; border: 1px solid var(--rule); } .u-road div { padding: 8px 12px; border-bottom: 1px solid var(--rule); } .u-road div:last-child { border-bottom: 0; }
+.u-road b { display: block; font-family: var(--cond); font-weight: 600; font-size: 14px; } .u-road span { font-size: 13.5px; color: var(--ink2); }
+.u-stage { position: relative; background: var(--table); min-width: 0; } .u-stage canvas { display: block; width: 100%; height: 100%; }
+.u-stat { position: absolute; left: 22px; bottom: 22px; background: #101a3af2; color: #fff; padding: 14px 18px 14px; max-width: 420px; border-left: 4px solid var(--saffron); }
+.u-stat em { display: block; font-style: normal; font-family: var(--cond); font-size: 15px; color: #7fe9f0; } .u-stat b { display: block; font-family: var(--cond); font-weight: 700; font-size: 44px; line-height: 1.05; }
+.u-stat span { display: block; font-size: 14px; color: #c5cdea; margin-top: 3px; } .u-stat ol { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+.u-cap { position: absolute; left: 22px; top: 20px; right: 22px; color: #fff; font-family: var(--cond); font-weight: 600; font-size: 19px; text-shadow: 0 1px 6px #000; }
+
 @media (max-width: 1180px) {
   .work { grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: 70vh auto; height: auto; }
   .sheet { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule); }
@@ -374,6 +393,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     <button id="navD3"></button>
     <button id="navCheck" style="display:none"></button>
     <button id="navBench"></button>
+    <button id="navUses"></button>
     <button id="navMethod"></button>
   </nav>
   <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ru">RU</button><button data-l="uz">UZ</button></div>
@@ -501,7 +521,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     $('html').setAttribute('lang', l);
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
     $('ctx').innerHTML = T('ctx', { d1: fd(META.p1), d2: fd(META.p2) });
-    $('navQueue').textContent = T('nav_queue'); $('navCheck').textContent = T('nav_check'); $('navMethod').textContent = T('nav_method'); $('navBench').textContent = T('nav_bench'); $('navD3').textContent = T('nav_d3');
+    $('navQueue').textContent = T('nav_queue'); $('navCheck').textContent = T('nav_check'); $('navMethod').textContent = T('nav_method'); $('navBench').textContent = T('nav_bench'); $('navD3').textContent = T('nav_d3'); $('navUses').textContent = T('nav_uses');
     $('keysHint').innerHTML = T('keys_hint'); $('checkNote').textContent = T('check_note');
     document.querySelectorAll('#segView button').forEach((b) => { b.textContent = T('view_' + b.dataset.v); }); $('bHi').textContent = T('base_hi'); $('bS2').textContent = T('base_s2'); if (map) { swipeLabels(); $('attr').textContent = base === 'hi' ? T('attr_esri') : T('attr_s2'); if (mode === 'time') { $('tLab').textContent = base === 'hi' ? fm(timeSteps()[tIdx].date) : fd(timeSteps()[tIdx].date); } } else { $('swA').textContent = fd(META.p1); $('swB').textContent = fd(META.p2); }
     $('vMap').textContent = T('v_map'); $('v3d').textContent = T('v_3d'); $('mCompare').textContent = T('m_compare'); $('mTime').textContent = T('m_time'); $('mSeasons').textContent = T('m_seasons');
@@ -513,7 +533,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     $('fConf').innerHTML = '<option value="">' + T('conf_any') + '</option>' + ['high', 'medium', 'uncertain'].map((c) => '<option value="' + c + '">' + T('conf_' + c) + '</option>').join('');
     $('fSort').value = keep.s; $('fSize').value = keep.z; $('fConf').value = keep.c;
     SITES.forEach((s) => { if (polys[s.site_id]) polys[s.site_id].setTooltipContent('#' + s.priority_rank + ' ' + s.site_id + ', ' + area(s.area_m2)); });
-    renderRows(); renderPoints(); if (view === 'bench') renderBench(); else renderPage(); drawKey();
+    renderRows(); renderPoints(); if (view === 'bench') renderBench(); else if (view === 'uses') renderUses(); else renderPage(); drawKey();
     if (first) return;
     if (curPt) selectPoint(curPt.point_id, false); else if (cur) { if (low(cur)) renderSheetLow(); else renderSheet(); if (in3d) open3d(true); }
     drawTime();
@@ -1244,10 +1264,11 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
   function setView(v, keep) {
     view = v;
     document.body.dataset.view = v;
-    [['navQueue', 'queue'], ['navD3', 'd3'], ['navBench', 'bench'], ['navBench', 'check'], ['navMethod', 'method']].forEach((n) => { if (n[1] === v) $(n[0]).setAttribute('aria-current', 'page'); else if (!(n[0] === 'navBench' && (v === 'bench' || v === 'check'))) $(n[0]).removeAttribute('aria-current'); });
-    const pg = v === 'method' || v === 'bench'; $('work').style.display = pg ? 'none' : ''; $('page').style.display = pg ? 'block' : 'none';
+    [['navQueue', 'queue'], ['navD3', 'd3'], ['navBench', 'bench'], ['navBench', 'check'], ['navUses', 'uses'], ['navMethod', 'method']].forEach((n) => { if (n[1] === v) $(n[0]).setAttribute('aria-current', 'page'); else if (!(n[0] === 'navBench' && (v === 'bench' || v === 'check'))) $(n[0]).removeAttribute('aria-current'); });
+    const pg = v === 'method' || v === 'bench' || v === 'uses'; cancelAnimationFrame(uRaf); $('work').style.display = pg ? 'none' : ''; $('page').style.display = pg ? 'block' : 'none';
     $('railQueue').style.display = (v === 'queue' || v === 'd3') ? 'flex' : 'none'; $('railCheck').style.display = v === 'check' ? 'flex' : 'none';
-    if (pg) { tStop(); if (v === 'bench') renderBench(); else renderPage(); $('page').scrollTop = 0; return; }
+    if (pg) { tStop(); if (g3) { spin(false); play(false); }   // a hidden 3D scene must not keep turning
+      if (v === 'bench') renderBench(); else if (v === 'uses') renderUses(); else renderPage(); $('page').scrollTop = 0; return; }
     map.invalidateSize(); clip();
     if (v === 'check' && !keep) selectPoint(curPt ? curPt.point_id : 'VAL-08', true);
     if (v === 'd3') {
@@ -1264,7 +1285,7 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
     }
   }
   function bind() {
-    $('navQueue').onclick = () => setView('queue'); $('navCheck').onclick = () => setView('check'); $('navMethod').onclick = () => setView('method'); $('navBench').onclick = () => setView('bench'); $('navD3').onclick = () => setView('d3');
+    $('navQueue').onclick = () => setView('queue'); $('navCheck').onclick = () => setView('check'); $('navMethod').onclick = () => setView('method'); $('navBench').onclick = () => setView('bench'); $('navD3').onclick = () => setView('d3'); $('navUses').onclick = () => setView('uses');
     document.querySelectorAll('.lang button').forEach((b) => { b.onclick = () => applyLang(b.dataset.l); });
     $('rows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (!b) return; if (b.id === 'moreRows') { rowLimit += 250; renderRows(); return; } select(b.dataset.id, true); });
     $('tierConf').onclick = () => setTier('conf'); $('tierLow').onclick = () => setTier('low');
@@ -1299,6 +1320,72 @@ body[data-view="d3"] #railQueue .tri, body[data-view="d3"] #railQueue .pick, bod
   }
 
   /* =============================== method page =============================== */
+  /* ---------------- who it serves: four views of the same queue, drawn from the real outputs ---------------- */
+  let uRaf = 0, uMode = 'land', uZone = null, uGrid = null;
+  const uDay = (d) => Date.parse(d) / 864e5;
+  function renderUses() {
+    const U = T('uses');
+    $('pageIn').innerHTML = '<div class="uses"><div class="u-left"><h1>' + T('u_h1') + '</h1><p class="lead">' + T('u_lead') + '</p>' +
+      '<div class="u-list">' + ['insp', 'land', 'grid', 'watch'].map((k, i) => '<button data-u="' + k + '"><i>' + (i + 1) + '</i><b>' + U[k][0] + '</b><span>' + U[k][1] + '</span><em>' + U[k][2] + '</em></button>').join('') + '</div>' +
+      '<h2>' + T('u_next_h') + '</h2><div class="u-road">' + T('u_next').map((r) => '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>').join('') + '</div></div>' +
+      '<div class="u-stage" id="uStage"><canvas id="uCv"></canvas><div class="u-stat" id="uStat"></div><div class="u-cap" id="uCap"></div></div></div>';
+    document.querySelectorAll('.u-list button').forEach((b) => { b.onclick = () => setUse(b.dataset.u); });
+    $('uCv').onclick = (e) => { if (uMode !== 'watch') return; const g = uGeom(), r = $('uCv').getBoundingClientRect(); uZone = { x: (e.clientX - r.left - g.ox) / g.k, y: H - (e.clientY - r.top - g.oy) / g.k }; drawUse(0); };
+    setUse(uMode);
+  }
+  function uGeom() { const cv = $('uCv'), st = $('uStage'), cw = st.clientWidth, ch = st.clientHeight, k = Math.min(cw / W, ch / H); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } return { cw, ch, k, ox: (cw - W * k) / 2, oy: (ch - H * k) / 2 }; }
+  function setUse(m) {
+    uMode = m; cancelAnimationFrame(uRaf);
+    document.querySelectorAll('.u-list button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.u === m)));
+    $('uCap').textContent = T('uses')[m][3];
+    if (m === 'land') { const t0 = performance.now(); let last = 0; const loop = (now) => { if (now - last >= 80) { last = now; drawUse(((now - t0) / 9000) % 1.18); } if (view === 'uses' && uMode === 'land') uRaf = requestAnimationFrame(loop); }; uRaf = requestAnimationFrame(loop); }   // about 12 frames a second is enough here
+    else drawUse(0);
+  }
+  function uPath(ctx, s, g) { ctx.beginPath(); s.poly.forEach((pg) => pg.forEach((ring) => { ring.forEach((p, i) => { const x = g.ox + p[0] * g.k, y = g.oy + (H - p[1]) * g.k; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); })); }
+  function drawUse(f) {
+    if (!$('uCv')) return; const g = uGeom(), ctx = $('uCv').getContext('2d'), X = (x) => g.ox + x * g.k, Y = (y) => g.oy + (H - y) * g.k;
+    ctx.fillStyle = '#101a3a'; ctx.fillRect(0, 0, g.cw, g.ch);
+    if (imgs.p2) { ctx.globalAlpha = uMode === 'insp' ? 0.75 : 0.42; ctx.drawImage(imgs.p2, g.ox, g.oy, W * g.k, H * g.k); ctx.globalAlpha = 1; } else setTimeout(() => drawUse(f), 400);
+    const cen = (s) => [(s.bbox[0] + s.bbox[2]) / 2, (s.bbox[1] + s.bbox[3]) / 2]; let stat = '';
+    if (uMode === 'insp') {
+      ctx.strokeStyle = '#f6b90f'; ctx.lineWidth = 1.2; SITES.forEach((s) => { uPath(ctx, s, g); ctx.stroke(); });
+      SITES.slice(0, 20).forEach((s) => { const c = cen(s), x = X(c[0]), y = Y(c[1]); ctx.fillStyle = '#14245c'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = '600 11.5px Geologica, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.priority_rank, x, y + 0.5); });
+      stat = '<b>' + nf(SITES.length) + '</b><span>' + T('u_s_insp', { ha: nf(META.metrics.confirmed_total_area_ha) }) + '</span>';
+    } else if (uMode === 'land') {
+      const d0 = uDay('2023-01-01'), d1 = uDay(META.p2), t = d0 + (d1 - d0) * Math.min(1, f); let ha = 0, n = 0;
+      SITES.forEach((s) => { const o = uDay(s.onset); if (o > t) return; n++; ha += s.area_m2 / 1e4; const age = t - o, fresh = age < 75 && f < 1;
+        uPath(ctx, s, g); ctx.fillStyle = fresh ? 'rgba(0,229,255,0.9)' : 'rgba(246,185,15,0.85)'; ctx.fill('evenodd');
+        const c = cen(s); ctx.beginPath(); ctx.arc(X(c[0]), Y(c[1]), fresh ? 2.5 + (75 - age) / 9 : 2, 0, 7); ctx.strokeStyle = fresh ? 'rgba(0,229,255,' + (1 - age / 75).toFixed(2) + ')' : 'rgba(246,185,15,0.9)'; ctx.lineWidth = fresh ? 2 : 1; ctx.stroke(); });
+      const dt = new Date(t * 864e5).toISOString().slice(0, 10);
+      stat = '<em>' + fm(dt) + '</em><b>' + nf(Math.round(ha)) + ' ' + T('ha') + '</b><span>' + T('u_s_land', { n: nf(n) }) + '</span>';
+    } else if (uMode === 'grid') {
+      if (!uGrid) {                                         // hectares cleared since January 2024 in every square kilometre
+        const q = 0.25, oc = document.createElement('canvas'); oc.width = Math.ceil(W * q); oc.height = Math.ceil(H * q); const o = oc.getContext('2d'); o.fillStyle = '#fff';
+        SITES.forEach((s) => { if (s.onset < '2024-01-01') return; o.beginPath(); s.poly.forEach((pg) => pg.forEach((ring) => { ring.forEach((p, i) => { if (i) o.lineTo(p[0] * q, (H - p[1]) * q); else o.moveTo(p[0] * q, (H - p[1]) * q); }); o.closePath(); })); o.fill('evenodd'); });
+        const px = o.getImageData(0, 0, oc.width, oc.height).data, C = 25, nx = Math.ceil(oc.width / C), ny = Math.ceil(oc.height / C), cells = new Float32Array(nx * ny);
+        for (let y = 0; y < oc.height; y++) for (let x = 0; x < oc.width; x++) { const a = px[(y * oc.width + x) * 4 + 3]; if (a) cells[Math.floor(y / C) * nx + Math.floor(x / C)] += 0.16 * a / 255; }   // alpha is the share of the 40 m cell that is covered
+        uGrid = { nx, ny, cells, top: Array.from(cells).map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 6) };
+      }
+      const cs = 100 * g.k; let hot = 0, tot = 0;
+      for (let j = 0; j < uGrid.ny; j++) for (let i = 0; i < uGrid.nx; i++) { const v = uGrid.cells[j * uGrid.nx + i]; if (v < 0.5) continue; tot += v; if (v >= 5) hot++;
+        const a = Math.min(1, v / 40); ctx.fillStyle = 'rgba(' + Math.round(20 + 235 * a) + ',' + Math.round(200 - 15 * a) + ',' + Math.round(230 - 215 * a) + ',' + (0.3 + 0.55 * a).toFixed(2) + ')'; ctx.fillRect(g.ox + i * cs + 0.5, g.oy + j * cs + 0.5, cs - 1, cs - 1); }
+      ctx.font = '600 12px Geologica, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      uGrid.top.forEach((c) => { const i = c[1] % uGrid.nx, j = Math.floor(c[1] / uGrid.nx), x = g.ox + (i + 0.5) * cs, y = g.oy + (j + 0.5) * cs; ctx.fillStyle = '#101a3a'; ctx.fillText(Math.round(c[0]), x, y); });
+      stat = '<b>' + hot + '</b><span>' + T('u_s_grid', { ha: nf(Math.round(tot)) }) + '</span>';
+    } else {
+      const z = uZone || { x: (byId['CHG-0002'].bbox[0] + byId['CHG-0002'].bbox[2]) / 2 + 30, y: (byId['CHG-0002'].bbox[1] + byId['CHG-0002'].bbox[3]) / 2 - 20 }, R = 200;      // 2 km
+      const inz = SITES.filter((s) => { const c = cen(s); return Math.hypot(c[0] - z.x, c[1] - z.y) <= R; });
+      ctx.strokeStyle = 'rgba(246,185,15,0.55)'; ctx.lineWidth = 1; SITES.forEach((s) => { uPath(ctx, s, g); ctx.stroke(); });
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, g.cw, g.ch); ctx.arc(X(z.x), Y(z.y), R * g.k, 0, 7, true); ctx.fillStyle = 'rgba(16,26,58,0.45)'; ctx.fill('evenodd'); ctx.restore();
+      inz.forEach((s) => { uPath(ctx, s, g); ctx.fillStyle = 'rgba(0,229,255,0.9)'; ctx.fill('evenodd'); });
+      ctx.beginPath(); ctx.arc(X(z.x), Y(z.y), R * g.k, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(X(z.x), Y(z.y), 4, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+      const ha = inz.reduce((a, s) => a + s.area_m2 / 1e4, 0), last = inz.map((s) => s.onset).sort().pop();
+      stat = '<b>' + inz.length + '</b><span>' + T('u_s_watch', { ha: dec(ha, 1), d: last ? fm(last) : '' }) + '</span>' +
+        '<ol>' + inz.slice().sort((a, b) => b.area_m2 - a.area_m2).slice(0, 4).map((s) => '<li>' + s.site_id + ', ' + area(s.area_m2) + ', ' + T('row_since', { m: fm(s.onset) }) + '</li>').join('') + '</ol>';
+    }
+    $('uStat').innerHTML = stat;
+  }
   function renderBench() {
     const B = BENCH;
     if (!B) { $('pageIn').innerHTML = '<h1>' + T('bn_h1') + '</h1><p class="lead">' + T('bn_none') + '</p>'; return; }

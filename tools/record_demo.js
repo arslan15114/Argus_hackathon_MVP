@@ -12,7 +12,7 @@ const SC = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo_scenes.json'), 
 const words = (t) => t.split(/\s+/).filter(Boolean).length;
 const durFile = path.join(OUT, 'durations.json');
 const given = fs.existsSync(durFile) ? JSON.parse(fs.readFileSync(durFile, 'utf8')) : null;
-const DUR = SC.scenes.map((s, i) => (given && given[i]) ? given[i] + 0.5 : words(s.lines.join(' ')) / SC.words_per_second + SC.pad_seconds);
+const DUR = SC.scenes.map((s, i) => (given && given[i]) ? given[i] + 0.4 : words(s.lines.join(' ')) / SC.words_per_second + SC.pad_seconds);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
@@ -24,7 +24,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.goto(URL0 + '/index.html?lang=en'); await p.waitForSelector('#rows .row'); await sleep(2500);
   // a visible pointer and a subtitle band; the app is given the space above the band
   await p.addStyleTag({ content: `
-    .work, .page { height: calc(100vh - 52px - 84px) !important; min-height: 0 !important; }
+    .work, .page, .uses { height: calc(100vh - 52px - 84px) !important; min-height: 0 !important; }
     #demoCap { position: fixed; left: 0; right: 0; bottom: 0; height: 84px; background: #0b1230; color: #fff; z-index: 99998; display: grid; place-items: center;
       font: 500 27px/1.25 "Golos Text", Arial, sans-serif; padding: 0 60px; text-align: center; }
     #demoCur { position: fixed; left: 0; top: 0; width: 26px; height: 26px; z-index: 99999; pointer-events: none; transform: translate(-3px, -2px); }
@@ -56,7 +56,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const q = typeof to === 'string' ? await pos(to) : to, dur = ms || 700, t1 = Date.now(), x0 = mx, y0 = my;
     for (;;) { const k = Math.min(1, (Date.now() - t1) / dur), e = k * k * (3 - 2 * k); await p.mouse.move(x0 + (q.x - x0) * e, y0 + (q.y - y0) * e); if (k >= 1) break; await sleep(33); }
     mx = q.x; my = q.y; };
-  const click = async (sel, ms) => { await move(sel, ms); await sleep(180); await p.mouse.down(); await sleep(90); await p.mouse.up(); await sleep(250); };
+  const click = async (sel, ms) => { const c0 = Date.now(); await move(sel, ms); await sleep(180); await p.mouse.down(); await sleep(90); await p.mouse.up(); await sleep(250); if (process.env.DBG) console.log('  click', sel, ((Date.now() - c0) / 1000).toFixed(1), 's, planned', (((ms || 700) + 520) / 1000).toFixed(1)); };
   const subs = []; let clock = 0;
   const scene = async (i, act) => {
     const s = SC.scenes[i], d = DUR[i], tot = words(s.lines.join(' ')), start = Date.now(); let acc = 0; console.log('scene', s.id, d.toFixed(1), 's, frames so far', n);
@@ -105,17 +105,30 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await click('#spin3d', 900); await move({ x: 940, y: 520 }, 1200);
   });
   await scene(6, async () => {                                   // benchmarks
-    await click('#navBench', 900); await sleep(1500);
+    await click('#navBench', 800); await sleep(1100);
     const rows = p.locator('table.bench tr'); const at = async (k) => { const bx = await rows.nth(k).boundingBox(); return { x: bx.x + 430, y: bx.y + bx.height / 2 }; };
-    await move(await at(4), 1400); await sleep(3600); await move(await at(5), 1200); await sleep(3400); await move(await at(6), 1200); await sleep(3600);
-    await p.evaluate(() => { document.getElementById('page').scrollTo({ top: 330, behavior: 'smooth' }); }); await sleep(900);
-    await move({ x: 800, y: 420 }, 1200);
+    await move(await at(4), 1200); await sleep(2800); await move(await at(5), 1000); await sleep(2800); await move(await at(6), 1000); await sleep(2800);
+    await p.evaluate(() => { document.getElementById('page').scrollTo({ top: 330, behavior: 'smooth' }); }); await sleep(800);
+    await move({ x: 800, y: 420 }, 1000);
   });
-  await scene(7, async () => {                                   // how it works, and back to the queue
-    await click('#navMethod', 900); await sleep(1200);
-    await p.evaluate(() => { document.getElementById('page').scrollTo({ top: 640, behavior: 'smooth' }); }); await sleep(1300);
-    await move({ x: 760, y: 420 }, 1200); await sleep(3200); await move({ x: 760, y: 640 }, 1800); await sleep(2600);
-    await click('#navQueue', 1000); await sleep(1600); await click('#rows .row[data-id="CHG-0005"]', 900); await move({ x: 940, y: 430 }, 1300);
+  await scene(7, async () => {                                   // how it works
+    await click('#navMethod', 800); await sleep(900);
+    await p.evaluate(() => { document.getElementById('page').scrollTo({ top: 640, behavior: 'smooth' }); }); await sleep(1200);
+    await move({ x: 760, y: 420 }, 1000); await sleep(2600); await move({ x: 760, y: 640 }, 1500); await sleep(2400);
+  });
+  await scene(8, async () => {                                   // the limits table
+    await p.evaluate(() => { const hs = Array.from(document.querySelectorAll('#pageIn h2')), h = hs[hs.length - 2]; if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); await sleep(1300);
+    await move({ x: 720, y: 330 }, 1000); await sleep(2600); await move({ x: 720, y: 470 }, 1500);
+  });
+  await scene(9, async () => {                                   // who it serves: three views of the same queue
+    await click('#navUses', 800); await move({ x: 1150, y: 430 }, 1000); await sleep(3000);
+    await click('.u-list [data-u="grid"]', 800); await move({ x: 1180, y: 400 }, 900); await sleep(1900);
+    await click('.u-list [data-u="watch"]', 800); await sleep(900);
+    await move({ x: 1240, y: 470 }, 900); await p.mouse.down(); await sleep(90); await p.mouse.up(); await sleep(1200);
+  });
+  await scene(10, async () => {                                  // the next three months, and back to the queue
+    await p.evaluate(() => { const l = document.querySelector('.u-left'); if (l) l.scrollTo({ top: 400, behavior: 'smooth' }); }); await move('.u-road', 1200); await sleep(6000);
+    await click('#navQueue', 800); await sleep(900);
   });
   await sleep(400);
   await cdp.send('Page.stopScreencast'); await sleep(300);

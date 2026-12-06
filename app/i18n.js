@@ -1,6 +1,16 @@
 /* Argus interface strings: English, Russian, Uzbek (Latin). {name} marks a value filled in by the page. */
 window.ARGUS_I18N = {
   en: {
+    nav_uses: "Who it serves",
+    u_h1: "One queue, four users",
+    u_lead: "Everything on this page is drawn from the same review queue. Nothing is added to the detection.",
+    uses: {"insp": ["Inspectors", "Which sites to visit first.", "Works today", "1,067 confirmed sites, the first twenty numbered by priority"], "land": ["Land protection", "How much green land was lost, where and when.", "Works today", "Green land cleared for good, in the order it happened"], "grid": ["Utilities and planners", "Where new demand for power, water and roads will appear.", "Works today", "Hectares cleared in every square kilometre since January 2024"], "watch": ["Banks and developers", "What is being built around a plot, and since when.", "A query today, alerts next", "Everything cleared within two kilometres of a point. Click the map to move it."]},
+    u_s_insp: "confirmed sites, {ha} ha, ranked for review",
+    u_s_land: "{n} sites cleared so far",
+    u_s_grid: "square kilometres with 5 ha or more cleared; {ha} ha in all",
+    u_s_watch: "sites in the zone, {ha} ha; the newest since {d}",
+    u_next_h: "The next three months",
+    u_next: [["Month 1", "Sentinel-1 radar, to confirm building on land that was already bare."], ["Month 2", "A pilot with city inspectors and expert labels for a few hundred sites."], ["Month 3", "Watch zones with alerts, quarterly runs, the operator’s own sub-metre imagery."]],
     d3_none: "The photos for the 3D dossier are not downloaded yet. The frames service fetches them on the first start, after the basemap; follow it with: docker compose logs frames. Sites appear here one by one: reload the page.",
     g_title: "Greenness at the summer peak, from Sentinel-2",
     summer: "summer {y}",
@@ -175,6 +185,16 @@ window.ARGUS_I18N = {
   },
 
   ru: {
+    nav_uses: "Кому это нужно",
+    u_h1: "Одна очередь, четыре пользователя",
+    u_lead: "Всё на этой странице построено из той же очереди на проверку. В обнаружение ничего не добавлено.",
+    uses: {"insp": ["Инспекторы", "Какие участки проверять первыми.", "Работает сегодня", "1 067 подтверждённых участков, первые двадцать пронумерованы по приоритету"], "land": ["Защита земель", "Сколько зелёной земли потеряно, где и когда.", "Работает сегодня", "Зелёная земля, расчищенная насовсем, в порядке появления"], "grid": ["Сети и градостроители", "Где появится новая нагрузка на свет, воду и дороги.", "Работает сегодня", "Гектары, расчищенные в каждом квадратном километре с января 2024 года"], "watch": ["Банки и застройщики", "Что строится вокруг участка и с какого времени.", "Сегодня запрос, дальше оповещения", "Всё, что расчищено в двух километрах от точки. Нажмите на карту, чтобы её перенести."]},
+    u_s_insp: "подтверждённых участков, {ha} га, в очереди на проверку",
+    u_s_land: "участков расчищено к этой дате: {n}",
+    u_s_grid: "квадратных километров с расчисткой от 5 га; всего {ha} га",
+    u_s_watch: "участков в зоне, {ha} га; самый свежий с {d}",
+    u_next_h: "Следующие три месяца",
+    u_next: [["Месяц 1", "Радар Sentinel-1: подтверждать стройку на земле, которая и раньше была голой."], ["Месяц 2", "Пилот с городскими инспекторами и экспертная разметка нескольких сотен участков."], ["Месяц 3", "Зоны наблюдения с оповещениями, квартальные прогоны, собственные субметровые снимки оператора."]],
     d3_none: "Снимки для 3D-досье ещё не скачаны. Их загружает служба frames при первом запуске, после подложки; следить можно командой: docker compose logs frames. Участки появляются здесь по одному: обновите страницу.",
     g_title: "Зелень на пике лета, по Sentinel-2",
     summer: "лето {y}",
@@ -349,6 +369,16 @@ window.ARGUS_I18N = {
   },
 
   uz: {
+    nav_uses: "Kimga kerak",
+    u_h1: "Bitta navbat, to‘rt foydalanuvchi",
+    u_lead: "Bu sahifadagi hamma narsa o‘sha tekshiruv navbatidan olingan. Aniqlashga hech narsa qo‘shilmagan.",
+    uses: {"insp": ["Inspektorlar", "Qaysi uchastkalarni birinchi tekshirish kerak.", "Bugun ishlaydi", "1 067 ta tasdiqlangan uchastka, dastlabki yigirmatasi ustuvorlik bo‘yicha raqamlangan"], "land": ["Yerlarni himoya qilish", "Qancha yashil yer yo‘qotilgan, qayerda va qachon.", "Bugun ishlaydi", "Butunlay tozalangan yashil yerlar, paydo bo‘lish tartibida"], "grid": ["Tarmoqlar va shaharsozlar", "Elektr, suv va yo‘llarga yangi yuklama qayerda paydo bo‘ladi.", "Bugun ishlaydi", "2024 yil yanvaridan beri har kvadrat kilometrda tozalangan gektarlar"], "watch": ["Banklar va quruvchilar", "Uchastka atrofida nima qurilmoqda va qachondan beri.", "Bugun so‘rov, keyin ogohlantirishlar", "Nuqtadan ikki kilometr ichida tozalangan hamma narsa. Ko‘chirish uchun xaritani bosing."]},
+    u_s_insp: "ta tasdiqlangan uchastka, {ha} ga, tekshiruv navbatida",
+    u_s_land: "shu sanagacha tozalangan uchastkalar: {n}",
+    u_s_grid: "kvadrat kilometrda 5 ga va undan ko‘p tozalangan; jami {ha} ga",
+    u_s_watch: "ta uchastka zonada, {ha} ga; eng yangisi {d} dan",
+    u_next_h: "Keyingi uch oy",
+    u_next: [["1-oy", "Sentinel-1 radari: avvaldan ochiq bo‘lgan yerdagi qurilishni tasdiqlash."], ["2-oy", "Shahar inspektorlari bilan pilot va bir necha yuz uchastka uchun ekspert belgilari."], ["3-oy", "Ogohlantirishli kuzatuv zonalari, choraklik hisob-kitoblar, operatorning o‘z submetrli suratlari."]],
     d3_none: "3D dosye uchun suratlar hali yuklanmagan. Ularni frames xizmati birinchi ishga tushirishda, asosdan keyin yuklaydi; kuzatish: docker compose logs frames. Uchastkalar bu yerda birma-bir paydo bo‘ladi: sahifani yangilang.",
     g_title: "Yoz cho‘qqisidagi yashillik, Sentinel-2 bo‘yicha",
     summer: "{y} yozi",
